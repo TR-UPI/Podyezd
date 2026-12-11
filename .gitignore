@@ -1,0 +1,10 @@
+# Godot 4
+.godot/
+export/
+*.tmp
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+# Personal Claude settings
+.claude/settings.local.json

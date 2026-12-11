@@ -1,0 +1,12 @@
+{
+  "menu_play":            { "ru": "Играть",                   "en": "Play" },
+  "menu_settings":        { "ru": "Настройки",                "en": "Settings" },
+  "menu_quit":            { "ru": "Выход",                    "en": "Quit" },
+  "obj_find_key":         { "ru": "Найти, чем открыть щиток", "en": "Find a way to open the fuse box" },
+  "obj_find_fuse":        { "ru": "Найти предохранитель",     "en": "Find a fuse" },
+  "obj_power_on":         { "ru": "Включить свет",            "en": "Turn the power on" },
+  "obj_find_code":        { "ru": "Вспомнить код",            "en": "Remember the door code" },
+  "obj_escape":           { "ru": "Выйти",                    "en": "Get out" },
+  "screen_death":         { "ru": "Ты умер",                  "en": "You died" },
+  "screen_win":           { "ru": "Ты выбрался",              "en": "You got out" }
+}
