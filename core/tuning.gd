@@ -64,6 +64,9 @@ const FLASHLIGHT_FLICKER_FRACTION: float = 0.2
 # --- Death scare ---
 const SCARE_DURATION: float = 1.5
 const SCARE_FADE_DURATION: float = 1.0
+const SCARE_TURN_TIME: float = 0.15         # camera snaps to the face this fast
+const SCARE_SHAKE: float = 0.04             # camera shake amplitude, m
+const SCARE_FOV: float = 40.0               # narrower FOV so the face fills the screen
 
 # --- Navigation agent ---
 const NAV_AGENT_RADIUS: float = 0.4

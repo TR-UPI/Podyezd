@@ -27,6 +27,11 @@ func t(key: StringName) -> String:
 	return String(key)
 
 
+## True if `key` exists in data/strings.json (lets callers fall back to a generic key).
+func has(key: StringName) -> bool:
+	return _table.has(String(key))
+
+
 func set_language(lang: String) -> void:
 	if not LANGUAGES.has(lang):
 		push_warning("Strings: unknown language '%s'" % lang)

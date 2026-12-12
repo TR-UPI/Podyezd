@@ -1,5 +1,6 @@
 extends StaticBody3D
-## Pickup stub (C2). The level sets item_id before adding it to the tree. I1 adds sound and polish.
+## Pickup (I1): shows "take <item>" and moves the item into the inventory.
+## The level sets item_id before adding it to the tree. Sound is played by audio/ on Game.item_picked.
 
 const COLORS: Dictionary = {
 	&"panel_key": Color(0.85, 0.7, 0.2),
@@ -18,9 +19,12 @@ func _ready() -> void:
 
 
 func get_prompt() -> StringName:
-	return &"prompt_take"
+	var key := StringName("prompt_take_%s" % item_id)
+	return key if Strings.has(key) else &"prompt_take"
 
 
 func interact(_player: Node) -> void:
+	if is_queued_for_deletion():
+		return
 	Game.add_item(item_id)
 	queue_free()

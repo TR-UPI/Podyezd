@@ -1,11 +1,13 @@
 extends CharacterBody3D
 ## First-person player. Public API is the AGENTS.md §6 contract.
-## P1: walk/sprint/crouch with stamina. P2: footsteps. P3: flashlight battery. P4: interaction (Interactor node). Still a stub: death (P5).
+## P1: walk/sprint/crouch with stamina. P2: footsteps. P3: flashlight battery. P4: interaction (Interactor node). P5: death scare (PlayerDeath node).
 
 ## One per step, on the head-bob dip. surface comes from the floor's "surface" meta, else &"concrete".
 signal footstep(surface: StringName)
 ## Forwarded from the Interactor for the HUD. &"" = nothing to do.
 signal prompt_changed(key: StringName)
+
+const DEATH_SCREEN: String = "res://ui/death_screen.tscn"
 
 var is_hidden: bool = false
 var is_alive: bool = true
@@ -67,17 +69,25 @@ func leave_hiding() -> void:
 	reset_physics_interpolation()
 
 
+## Death scare, then Game.player_died. Works with any Node3D; get_face_anchor() is optional.
 func play_death(monster: Node3D) -> void:
 	if not is_alive:
 		return
 	is_alive = false
-	print("player: caught by ", monster.name)
-	var anchor: Node3D = monster.call("get_face_anchor") if monster.has_method("get_face_anchor") else monster
-	_camera.look_at(anchor.global_position)
+	Game.input_locked = true
+	velocity = Vector3.ZERO
 	Game.deaths += 1
+	var death := PlayerDeath.new()
+	add_child(death)
+	death.finished.connect(_on_death_finished)
+	death.start(_camera, monster)
+
+
+func _on_death_finished() -> void:
 	Game.player_died.emit()
-	# Placeholder until P5 (scare) and U2 (death screen) exist.
-	get_tree().create_timer(2.0).timeout.connect(Game.go_to_menu)
+	# Until U2 adds the death screen nothing else leaves the level.
+	if not ResourceLoader.exists(DEATH_SCREEN):
+		Game.go_to_menu()
 
 
 func _unhandled_input(event: InputEvent) -> void:
