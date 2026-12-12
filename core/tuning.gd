@@ -34,6 +34,8 @@ const MOUSE_SENSITIVITY: float = 0.002      # rad per pixel, multiplied by setti
 const MOUSE_MULTIPLIER_MIN: float = 0.25
 const MOUSE_MULTIPLIER_MAX: float = 3.0
 const INTERACT_DISTANCE: float = 2.0
+const CODE_READ_DISTANCE: float = 3.0       # the door code counts as read from this close...
+const CODE_READ_ANGLE_DEG: float = 20.0     # ...within this angle of the view centre
 
 # --- Noise radii (m) ---
 const NOISE_STEP: float = 3.0

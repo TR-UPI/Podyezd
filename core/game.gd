@@ -21,6 +21,8 @@ var power_on: bool = false:
 var door_code: String = ""
 var deaths: int = 0
 var input_locked: bool = false
+## The player has read the door code (player/code_spotter.gd). Reset every run.
+var code_seen: bool = false
 
 var _objective: StringName = &""
 
@@ -50,10 +52,19 @@ func remove_item(id: StringName) -> void:
 	_update_objective()
 
 
+## Called once the player has read the code on the wall; moves the objective on to "Get out".
+func mark_code_seen() -> void:
+	if code_seen:
+		return
+	code_seen = true
+	_update_objective()
+
+
 ## Starts a fresh run. Does not touch `deaths`.
 func reset() -> void:
 	inventory.clear()
 	input_locked = false
+	code_seen = false
 	door_code = "%03d" % randi_range(0, 999)
 	_objective = &""
 	if power_on:
@@ -80,7 +91,7 @@ func get_objective() -> StringName:
 
 
 func _update_objective() -> void:
-	var next: StringName = Objectives.current(inventory, power_on)
+	var next: StringName = Objectives.current(inventory, power_on, code_seen)
 	if next == _objective:
 		return
 	_objective = next

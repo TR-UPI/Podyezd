@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://player/flashlight.gd" id="2_flashlight"]
 [ext_resource type="Script" path="res://player/interactor.gd" id="3_interactor"]
+[ext_resource type="Script" path="res://player/code_spotter.gd" id="4_code_spotter"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 resource_local_to_scene = true
@@ -37,3 +38,6 @@ light_energy = 4.0
 shadow_enabled = true
 spot_range = 12.0
 spot_angle = 25.0
+
+[node name="CodeSpotter" type="Node" parent="."]
+script = ExtResource("4_code_spotter")

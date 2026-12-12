@@ -91,6 +91,20 @@ custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 text = "100%"
 
+[node name="FullscreenLabel" type="Label" parent="Center/Panel/Box/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fullscreen"
+
+[node name="Fullscreen" type="CheckButton" parent="Center/Panel/Box/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+button_pressed = true
+
+[node name="FullscreenGap" type="Control" parent="Center/Panel/Box/Grid"]
+layout_mode = 2
+
 [node name="LanguageLabel" type="Label" parent="Center/Panel/Box/Grid"]
 unique_name_in_owner = true
 layout_mode = 2

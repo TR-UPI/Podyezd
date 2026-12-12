@@ -42,10 +42,11 @@ func interact(_player: Node) -> void:
 			_click.play()
 		State.OPEN:
 			if Game.has_item(&"fuse"):
-				Game.remove_item(&"fuse")
 				state = State.POWERED
 				_fuse.visible = true
+				# Power first: removing the fuse while still unpowered would flash "find a fuse" in the HUD.
 				Game.power_on = true
+				Game.remove_item(&"fuse")
 				_update_lamp()
 			_click.play()
 

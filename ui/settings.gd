@@ -1,5 +1,5 @@
 extends Control
-## Settings panel (U3): mouse, volume, language. Changes apply at once and are saved on Back.
+## Settings panel (U3): mouse, volume, fullscreen, language. Changes apply at once and are saved on Back.
 ## Opened from the main menu with open(); emits closed when the player goes back.
 
 signal closed
@@ -14,6 +14,8 @@ const LANGUAGE_NAMES: Array[String] = ["Русский", "English"]
 @onready var _volume_label: Label = %VolumeLabel
 @onready var _volume: HSlider = %Volume
 @onready var _volume_value: Label = %VolumeValue
+@onready var _fullscreen_label: Label = %FullscreenLabel
+@onready var _fullscreen: CheckButton = %Fullscreen
 @onready var _language_label: Label = %LanguageLabel
 @onready var _language: OptionButton = %Language
 @onready var _back: Button = %Back
@@ -27,6 +29,7 @@ func _ready() -> void:
 		_language.add_item(name)
 	_mouse.value_changed.connect(_on_mouse)
 	_volume.value_changed.connect(_on_volume)
+	_fullscreen.toggled.connect(_on_fullscreen)
 	_language.item_selected.connect(_on_language)
 	_back.pressed.connect(close)
 	Strings.language_changed.connect(_refresh_texts)
@@ -36,6 +39,7 @@ func _ready() -> void:
 func open() -> void:
 	_mouse.set_value_no_signal(Settings.mouse)
 	_volume.set_value_no_signal(Settings.volume * 100.0)
+	_fullscreen.set_pressed_no_signal(Settings.fullscreen)
 	_language.select(maxi(0, LANGUAGES.find(Strings.language)))
 	_refresh_values()
 	show()
@@ -67,6 +71,11 @@ func _on_volume(value: float) -> void:
 	_refresh_values()
 
 
+func _on_fullscreen(on: bool) -> void:
+	Settings.fullscreen = on
+	Settings.apply()
+
+
 func _on_language(index: int) -> void:
 	Settings.language = LANGUAGES[index]
 	Settings.apply()  # Strings.language_changed refreshes every open screen
@@ -81,5 +90,6 @@ func _refresh_texts() -> void:
 	_title.text = Strings.t(&"menu_settings")
 	_mouse_label.text = Strings.t(&"settings_mouse")
 	_volume_label.text = Strings.t(&"settings_volume")
+	_fullscreen_label.text = Strings.t(&"settings_fullscreen")
 	_language_label.text = Strings.t(&"settings_language")
 	_back.text = Strings.t(&"settings_back")

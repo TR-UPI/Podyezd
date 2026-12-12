@@ -6,6 +6,7 @@
   "settings_mouse":       { "ru": "Мышь",                     "en": "Mouse" },
   "settings_volume":      { "ru": "Громкость",                "en": "Volume" },
   "settings_language":    { "ru": "Язык",                     "en": "Language" },
+  "settings_fullscreen":  { "ru": "Полный экран",             "en": "Fullscreen" },
   "settings_back":        { "ru": "Назад",                    "en": "Back" },
   "obj_find_key":         { "ru": "Найти, чем открыть щиток", "en": "Find a way to open the fuse box" },
   "obj_find_fuse":        { "ru": "Найти предохранитель",     "en": "Find a fuse" },
