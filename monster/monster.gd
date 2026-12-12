@@ -13,6 +13,8 @@ var travel := 0.0
 var next_point := Vector3.INF
 var previous_goal := Vector3.INF
 var points: Array[Node] = []
+var patrol_bag: Array[Node] = []
+var first_sweep := true
 @onready var agent: NavigationAgent3D = $Agent
 
 func _ready() -> void:
@@ -97,6 +99,27 @@ func _perception(delta: float) -> Dictionary:
 			p.sound = _flank(p.sound, rear)
 	return p
 
+# Visit each marker before repeating a route. If the entrance was empty,
+# sweep downstairs first instead of going straight back up the same stairs.
+func _patrol_goal() -> Vector3:
+	if patrol_bag.is_empty():
+		patrol_bag.assign(points)
+		patrol_bag.shuffle()
+	var selected := patrol_bag.size() - 1
+	if first_sweep and brain.state == &"INVESTIGATE":
+		var entrance := get_tree().get_first_node_in_group("interior_entry") as Node3D
+		if entrance and global_position.distance_to(entrance.global_position) < 2.0:
+			for i in patrol_bag.size():
+				var point := patrol_bag[i] as Node3D
+				if point.global_position.y < entrance.global_position.y - 1.0:
+					selected = i
+					break
+	first_sweep = false
+	var goal := patrol_bag.pop_at(selected) as Node3D
+	if goal.global_position.distance_to(global_position) < 0.6 and not patrol_bag.is_empty():
+		goal = patrol_bag.pop_back() as Node3D
+	return goal.global_position
+
 func _physics_process(delta: float) -> void:
 	motion.pose(delta, travel, brain.state == &"CHASE", brain.stalking, brain.state == &"KILL")
 	$FaceAnchor.global_position = motion.head.to_global(Vector3(0,0.105,-0.15))
@@ -105,11 +128,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if NavigationServer3D.map_get_iteration_id(agent.get_navigation_map()) == 0:
 		return
-	if next_point == Vector3.INF:
-		var point := points.pick_random() as Node3D
-		next_point = point.global_position
-		if next_point.distance_to(global_position) < 0.6:
-			next_point = points[(points.find(point)+1) % points.size()].global_position
+	# Do not consume a patrol marker during a chase or an investigation.
+	if next_point == Vector3.INF and (brain.target == Vector3.INF or brain.wait >= 0.0):
+		if brain.target != Vector3.INF or heard == Vector3.INF:
+			next_point = _patrol_goal()
 	var old := brain.state
 	var perception := _perception(delta)
 	var decision := brain.tick(delta, perception)
@@ -122,7 +144,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if brain.state == &"CHASE" and old != brain.state:
 		chase_started.emit()
-	if decision.target == next_point:
+	if brain.state == &"PATROL" and decision.target == next_point:
 		next_point = Vector3.INF
 	if previous_goal == Vector3.INF or previous_goal.distance_to(decision.target) > 0.18:
 		previous_goal = decision.target
