@@ -80,3 +80,5 @@ Only CC0 or CC-BY assets. One line per file.
 | textures/car_paint_beige.png | Claude (procedural, Python) | src/car_textures.py | CC0 |
 | textures/car_paint_green.png | Claude (procedural, Python) | src/car_textures.py | CC0 |
 | textures/car_paint_red.png | Claude (procedural, Python) | src/car_textures.py | CC0 |
+| ../audio/draft.wav, rattle.wav, swing.wav | Codex | Original filtered noise and resonant synthesis for wind, windows and playground | CC0 |
+| ../audio/radiator.wav, drain.wav, timber.wav, relay.wav | Codex | Original modal synthesis for pipes, water drops, floorboards and a switch | CC0 |
