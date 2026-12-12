@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/level.tscn" id="1_level"]
+[ext_resource type="Script" path="res://world/main.gd" id="2_main"]
+
+[ext_resource type="PackedScene" path="res://monster/monster.tscn" id="monster"]
+[ext_resource type="Shader" path="res://fx/psx_post.gdshader" id="post"]
+[ext_resource type="Script" path="res://audio/audio_manager.gd" id="sound"]
+[ext_resource type="PackedScene" path="res://scares/scares.tscn" id="scares"]
+
+[sub_resource type="ShaderMaterial" id="PSX"]
+shader = ExtResource("post")
+
+[node name="Main" type="Node"]
+script = ExtResource("2_main")
+
+[node name="World" type="SubViewportContainer" parent="."]
+material = SubResource("PSX")
+offset_right = 320.0
+offset_bottom = 240.0
+texture_filter = 1
+stretch = true
+stretch_shrink = 1
+
+[node name="SubViewport" type="SubViewport" parent="World"]
+size = Vector2i(320, 240)
+audio_listener_enable_3d = true
+render_target_update_mode = 4
+
+[node name="Level" parent="World/SubViewport" instance=ExtResource("1_level")]
+
+[node name="Monster" parent="World/SubViewport" instance=ExtResource("monster")]
+position = Vector3(-2.25, 9.05, 1.65)
+ai_enabled = false
+visible = false
+
+[node name="Audio" type="Node3D" parent="World/SubViewport"]
+script = ExtResource("sound")
+
+[node name="Scares" parent="World/SubViewport" instance=ExtResource("scares")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Overlays" type="CanvasLayer" parent="."]
+layer = 5
