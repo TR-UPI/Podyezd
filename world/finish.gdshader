@@ -137,7 +137,12 @@ void fragment() {
 		}
 	}
 	if (kind == 9) {
-		paint = texture(surface_map,local.xz / vec2(2.32,3.15)+0.5).rgb;
+		// The hanging rug uses its vertical plane, not a single row of floor texels.
+		vec2 weave = axis.x > 0.71 ? local.zy / vec2(2.99,1.51) : local.xz / vec2(2.32,3.15);
+		paint = texture(surface_map,weave+0.5).rgb;
+		if (axis.x > 0.71) {
+			paint *= 0.87 + 0.12*sin(29.0*local.z + 2.0*local.y);
+		}
 	}
 	if (kind == 10 && horizontal) {
 		paint *= 0.63 + texture(soffit, coord*0.17).g * 0.74;
@@ -152,10 +157,11 @@ void fragment() {
 		float pane = smoothstep(0.012,0.085,min(u,abs(v-0.39))) * (1.0-smoothstep(-0.08,0.08,edge));
 		EMISSION += vec3(0.034,0.088,0.19)*paint*pane;
 	}
-	// The curtain leaves a narrow moonlit strip over the boards and the rug.
-	if ((kind == 3 || kind == 9) && norm.y > 0.7 && abs(pos.y-6.0) < 0.03 && pos.x > 8.2) {
+	// The three flats use different window positions.
+	if ((kind == 3 || kind == 9) && norm.y > 0.7 && pos.x > 4.2 && pos.y > 2.9 && pos.y < 9.1) {
 		float reach = pos.z + 3.4;
-		float across = pos.x - 9.75 + 0.22*reach;
+		float window_x = pos.y < 4.5 ? 5.62 : (pos.y > 7.5 ? 8.04 : 9.78);
+		float across = pos.x - window_x + 0.22*reach;
 		float pane = (1.0-smoothstep(0.70,0.87,abs(across))) * smoothstep(0.02,0.13,abs(across));
 		float ends = smoothstep(1.15,1.38,reach)*(1.0-smoothstep(3.85,4.12,reach));
 		EMISSION += vec3(0.04,0.105,0.245)*paint*pane*ends;

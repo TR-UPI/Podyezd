@@ -36,3 +36,15 @@ Godot 4.8 stable, Windows. Run each with `godot --headless --fixed-fps 60 --path
 | audio/test_audio | Ambience, footfalls, doors, isolation, search, reacquisition and bus cleanup |
 
 All seven passed locally. Vulkan captures used the RTX 2050 with dummy sound. Windows also logged its existing root certificate store error on startup.
+
+## Follow-up after 4dfe7cb
+
+![Apartment and service room inspection](beta_interiors.png)
+
+- W7. From the first-floor fuse box, go through the west arch into the service vestibule. The metal door leads to a refuse chute, a bin and the fourth hiding spot. The new patrol route has ten reachable destinations. The tenant can open the door from either side. In all four closets, hiding during a chase within 4 m still results in capture.
+- W8. In flat 16, use E to slide the cabinet panel, pick up the battery and close the panel. The panel blocks interaction while shut and makes a step-sized noise. Check discoverability on a first run. Inspect the wall rug in flat 8, the telephone and sideboard in flat 12 and the tracksuit in flat 16.
+- F3. Window light, light under the doors and brass handles help identify accessible flats. The service lamp has a visible filament glow.
+- A2. Each floor gets one or two randomly selected closed doors with a one-shot sound at 1.5 m. There is an 11–19 s shared cooldown. These sounds do not alert the tenant. Check the mix and chase fade with headphones.
+
+All seven suites above passed again, including both directions of the service route, all four closet captures, restarts and cabinet occlusion. Menu and main each ran for 120 frames headless. The grid uses staged in-game camera views from the 320×240 world viewport before final post-processing and HUD, with dummy audio. A full manual run and listening pass are still pending.
+

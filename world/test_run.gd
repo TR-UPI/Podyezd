@@ -67,6 +67,28 @@ func use_item(slot: String, feet: Vector3) -> void:
 		target.call("interact",actor)
 	await frames(2)
 
+func check_stash() -> void:
+	var panel := level.get_node("NavigationRegion3D/Interior/Flat16/SlidingPanel") as Node3D
+	var feet := Vector3(8.34,9.01,-0.81)
+	actor.global_position = feet
+	var camera := actor.call("get_camera") as Camera3D
+	var ray := camera.get_node("InteractRay") as RayCast3D
+	camera.look_at(item("Battery16").get_node("Shape").global_position)
+	ray.force_raycast_update()
+	check(ray.get_collider() == panel and panel.call("get_prompt") == &"prompt_open", "Battery exposed through the panel")
+	panel.call("interact",actor)
+	check(panel.call("get_prompt") == &"", "Moving panel still interactive")
+	await frames(34)
+	check(panel.call("get_prompt") == &"prompt_close", "Panel failed to slide")
+	await use_item("Battery16",feet)
+	check(level.get_node("Items/Battery16").get_child_count() == 0, "Battery stayed in stash")
+	camera.look_at(panel.global_position)
+	ray.force_raycast_update()
+	check(ray.get_collider() == panel, "Cannot close stash")
+	panel.call("interact",actor)
+	await frames(34)
+	check(panel.call("get_prompt") == &"prompt_open", "Panel stayed open")
+
 func code(text: String) -> void:
 	var pad := get_first_node_in_group("keypad")
 	for digit in text:
@@ -93,19 +115,25 @@ func check_door_route() -> void:
 			await frames(35)
 	check(not item("ExitDoor").get("is_open"), "Tenant unlocked exit")
 
-func check_closet_capture() -> void:
-	var closet := item("ClosetFlat")
+func check_closet_capture(slot: String, offset: Vector3) -> void:
+	var closet := item(slot)
 	actor.global_position = closet.to_global(Vector3(0, 0.01, 1.15))
-	tenant.global_position = closet.to_global(Vector3(0, 0.01, 3.1))
+	tenant.global_position = closet.to_global(offset)
 	tenant.look_at(actor.global_position)
+	# Entering before the tenant arrives must be safe, even within four metres.
+	closet.call("interact", actor)
+	var perception: Dictionary = tenant.call("_perception", 1.0 / 60.0)
+	check(perception.hidden and not perception.sees and not perception.light, "Exposed in " + slot)
+	actor.call("leave_hiding")
 	actor.look_at(tenant.global_position)
 	tenant.set("ai_enabled", true)
 	await frames(3)
-	check(tenant.call("get_state") == &"CHASE", "No chase at closet")
+	check(tenant.call("get_state") == &"CHASE", "No chase at " + slot)
 	closet.call("interact", actor)
 	check(closet.get_node("Inside").visible, "Missing closet interior")
 	await frames(85)
-	check(not actor.get("is_alive"), "Tenant lost witnessed hiding spot")
+	print(slot, " capture ", tenant.call("get_state"), " at ", tenant.position)
+	check(not actor.get("is_alive"), "Tenant lost witnessed hiding spot " + slot)
 	check(not closet.get_node("Inside").visible, "Closet doors block death camera")
 	await frames(360)
 
@@ -133,9 +161,12 @@ func run() -> void:
 	check(item("FlatDoor").get("is_open"), "Apartment locked")
 	await use_item("Door8",Vector3(2.85,3.01,1.51))
 	await use_item("Door16",Vector3(2.85,9.01,1.51))
-	await use_item("Battery16",Vector3(8.28,9.01,-1.05))
-	for slot: String in ["ClosetFlat","ClosetCellar","Closet8"]:
-		var from := item(slot).global_position + Vector3(0,0.01,-1.5)
+	await check_stash()
+	await use_item("ServiceDoor",Vector3(-6.1,0.01,1.3))
+	await frames(32)
+	check(item("ServiceDoor").get("is_open"), "Service door blocked")
+	for slot: String in ["ClosetFlat","ClosetCellar","Closet8","ServiceLocker"]:
+		var from := item(slot).to_global(Vector3(0,0.01,1.5))
 		await use_item(slot,from)
 		check(actor.get("is_hidden"),slot)
 		actor.call("leave_hiding")
@@ -193,7 +224,13 @@ func run() -> void:
 	check(deaths == 1 and wins == 1 and current_scene.scene_file_path == "res://ui/main_menu.tscn","Death or return to menu")
 	await begin()
 	check(game.get("deaths") == 1 and not item("ExitDoor").get("is_open"),"Restart state")
-	await check_closet_capture()
+	await check_closet_capture("ClosetFlat", Vector3(0,0.01,3.1))
+	await begin()
+	await check_closet_capture("ServiceLocker", Vector3(1.0,0.01,2.35))
+	await begin()
+	await check_closet_capture("Closet8", Vector3(1.86,0.01,2.6))
+	await begin()
+	await check_closet_capture("ClosetCellar", Vector3(1.31,0.01,2.58))
 	await begin()
 	await check_door_route()
 	game.call("go_to_menu")

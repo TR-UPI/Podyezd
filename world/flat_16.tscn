@@ -1,4 +1,6 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://world/sliding_panel.gd" id="slide"]
+[ext_resource type="PackedScene" path="res://art/models/well_tracksuit.glb" id="tracksuit"]
 
 [ext_resource type="PackedScene" path="res://art/models/well_sixteen.glb" id="lived_in"]
 
@@ -11,6 +13,14 @@
 [ext_resource type="Material" path="res://world/mat_carpet.tres" id="carpet"]
 [ext_resource type="Material" path="res://world/mat_oak.tres" id="oak"]
 [ext_resource type="Material" path="res://world/mat_wardrobe.tres" id="wardrobe"]
+
+[sub_resource type="BoxShape3D" id="PanelShape"]
+size = Vector3(0.044, 0.572, 0.853)
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.81, 0.63, 0.33, 1)
+metallic = 0.35
+roughness = 0.51
 
 [node name="Flat16" type="Node3D"]
 
@@ -91,8 +101,8 @@ material = ExtResource("paper")
 use_collision = true
 
 [node name="Shelf" type="CSGBox3D" parent="."]
-position = Vector3(7.11, 0.63, -1.2)
-size = Vector3(0.58, 1.26, 1.76)
+position = Vector3(7.11, 0.325, -1.2)
+size = Vector3(0.58, 0.65, 1.76)
 material = ExtResource("wood")
 use_collision = true
 
@@ -131,3 +141,74 @@ position = Vector3(5.31, 2.06, 0.1)
 light_color = Color(1, 0.645, 0.393, 1)
 light_energy = 0.19
 omni_range = 5.6
+
+[node name="tracksuit" parent="." instance=ExtResource("tracksuit")]
+
+[node name="CurtainBounce" type="OmniLight3D" parent="."]
+position = Vector3(10.42, 1.81, -1.01)
+light_color = Color(0.47, 0.58, 0.79, 1)
+light_energy = 0.11
+omni_range = 2.82
+
+[node name="ShelfTop" type="CSGBox3D" parent="."]
+position = Vector3(7.11, 1.235, -1.2)
+size = Vector3(0.61, 0.05, 1.8)
+material = ExtResource("oak")
+use_collision = true
+
+[node name="ShelfBack" type="CSGBox3D" parent="."]
+position = Vector3(6.846, 0.93, -1.2)
+size = Vector3(0.05, 0.56, 1.74)
+material = ExtResource("wood")
+
+[node name="ShelfSideA" type="CSGBox3D" parent="."]
+position = Vector3(7.11, 0.93, -0.344)
+size = Vector3(0.58, 0.56, 0.048)
+material = ExtResource("wood")
+use_collision = true
+
+[node name="ShelfSideB" type="CSGBox3D" parent="."]
+position = Vector3(7.11, 0.93, -2.056)
+size = Vector3(0.58, 0.56, 0.048)
+material = ExtResource("wood")
+use_collision = true
+
+[node name="ShelfFixedPanel" type="CSGBox3D" parent="."]
+position = Vector3(7.364, 0.93, -1.616)
+size = Vector3(0.048, 0.568, 0.836)
+material = ExtResource("wardrobe")
+use_collision = true
+
+[node name="ShelfPartition" type="CSGBox3D" parent="."]
+position = Vector3(7.11, 0.93, -1.215)
+size = Vector3(0.51, 0.56, 0.034)
+material = ExtResource("wood")
+
+[node name="ShelfBottomTrim" type="CSGBox3D" parent="."]
+position = Vector3(7.412, 0.61, -1.2)
+size = Vector3(0.054, 0.05, 1.76)
+material = ExtResource("oak")
+
+[node name="SlidingPanel" type="AnimatableBody3D" parent="." groups=["interactable"]]
+position = Vector3(7.422, 0.93, -0.783)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("slide")
+
+[node name="Shape" type="CollisionShape3D" parent="SlidingPanel"]
+shape = SubResource("PanelShape")
+
+[node name="Leaf" type="CSGBox3D" parent="SlidingPanel"]
+size = Vector3(0.044, 0.57, 0.851)
+material = ExtResource("oak")
+
+[node name="Inset" type="CSGBox3D" parent="SlidingPanel"]
+position = Vector3(0.026, 0, 0)
+size = Vector3(0.016, 0.475, 0.757)
+material = ExtResource("wardrobe")
+
+[node name="Grip" type="CSGBox3D" parent="SlidingPanel"]
+position = Vector3(0.052, 0, 0.285)
+size = Vector3(0.077, 0.175, 0.041)
+material = SubResource("Brass")
+

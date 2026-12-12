@@ -102,3 +102,12 @@ Only CC0 or CC-BY assets. One line per file.
 | models/well_eight.glb | Codex | Original procedural geometry, src/flats.mjs | CC0 |
 | models/well_twelve.glb | Codex | Original procedural geometry, src/flats.mjs | CC0 |
 | models/well_sixteen.glb | Codex | Original procedural geometry, src/flats.mjs | CC0 |
+| models/well_refuse.glb | Codex | Original procedural geometry, src/flats.mjs | CC0 |
+| models/well_telephone.glb | Codex | Original procedural geometry, src/flats.mjs | CC0 |
+| models/well_cabinet.glb | Codex | Original procedural geometry, src/flats.mjs | CC0 |
+| models/well_tracksuit.glb | Codex | Original procedural geometry, src/flats.mjs | CC0 |
+| ../audio/peephole.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |
+| ../audio/cough.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |
+| ../audio/tap.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |
+| ../audio/compressor.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |
+| ../audio/chute.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |

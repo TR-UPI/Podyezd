@@ -103,6 +103,25 @@ func run() -> void:
 	var relay := audio.get_child(-1) as AudioStreamPlayer3D
 	check(relay.stream.resource_path.ends_with("relay.wav"), "No relay at fuse box")
 	audio.set_physics_process(false)
+	var nearby: Dictionary = audio.get("neighbours")
+	check(nearby.size() >= 5 and nearby.size() <= 10, "Unexpected number of active apartments")
+	var panel := nearby.keys()[0] as Node3D
+	var before := nearby.size()
+	var feet := player.position
+	player.position = panel.global_position - Vector3.UP
+	audio.set("neighbour_delay", 0.0)
+	audio.call("_neighbour_event", 0.2)
+	check(nearby.size() == before - 1 and not nearby.has(panel), "Neighbour did not react")
+	var cue_at_door := audio.get("detail") as AudioStreamPlayer3D
+	check(is_instance_valid(cue_at_door) and cue_at_door.playing and cue_at_door.bus == audio.get("scene_bus"), "Missing door sound")
+	audio.call("_hush")
+	audio.set("neighbour_delay", 0.0)
+	audio.call("_neighbour_event", 0.2)
+	check(nearby.size() == before - 1, "Door repeated")
+	player.position = feet
+	for sound: String in ["chute","cough","tap","compressor","peephole"]:
+		var clip := load("res://audio/" + sound + ".wav") as AudioStreamWAV
+		check(clip and clip.get_length() > 1.0, "Invalid house sound " + sound)
 	var tenant := view.get_node("Monster") as Node3D
 	var brain: RefCounted = tenant.get("brain")
 	var bus_name: StringName = audio.get("scene_bus")

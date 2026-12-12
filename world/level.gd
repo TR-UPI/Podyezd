@@ -24,6 +24,10 @@ func _ready() -> void:
 	if game:
 		game.connect("power_changed", _power)
 		_power(game.get("power_on"))
+	# Set the first apartment back behind the service vestibule.
+	for part: String in ["West", "WestPaint", "FrameDoor0", "Panel0", "Knob0", "Doormat0"]:
+		var node := interior.get_node("Floor1/" + part) as Node3D
+		node.position.x -= 4.0
 	# The second floor alone has a back passage through the return wall.
 	for part: String in ["ReturnR", "ReturnRPaint"]:
 		var wall := interior.get_node("Floor2/" + part) as CSGBox3D
@@ -50,8 +54,8 @@ func _place_items() -> void:
 		if not ResourceLoader.exists(path):
 			continue
 		var instance := (load(path) as PackedScene).instantiate() as Node3D
-		if slot.has_meta("number"):
-			instance.set("width", 1.38)
+		if slot.has_meta("number") or slot.has_meta("width"):
+			instance.set("width", slot.get_meta("width", 1.38))
 		if slot.has_meta("item"):
 			instance.set("item_id", StringName(slot.get_meta("item")))
 		if slot.name == &"ExitDoor":

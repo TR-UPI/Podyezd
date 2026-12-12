@@ -45,13 +45,16 @@ func run() -> void:
 		print(point.name, " ", route.size(), " ends ", route[-1] if route.size() else Vector3.ZERO)
 		if route.is_empty() or route[-1].distance_to(point.global_position) > 1.4:
 			errors += 1
-	if points.size() != 9:
+	if points.size() != 10:
 		errors += 1
 	var steps: Array[Vector3] = [actor.position]
 	for i in range(-1,4):
 		var y := i*3.0
 		steps.append_array([Vector3(-1,y,1),Vector3(-1,y+1.5,-4),Vector3(1,y+1.5,-4),Vector3(1,y+3,1)])
-		if i == 0:
+		if i == -1:
+			steps.append_array([Vector3(1,0,1.55), Vector3(-6.1,0,1.55), Vector3(-6.1,0,-1.55),
+				Vector3(-7.28,0,-1.55), Vector3(-6.1,0,-1.55), Vector3(-6.1,0,1.55), Vector3(1,0,1.55)])
+		elif i == 0:
 			steps.append_array([Vector3(1,3,1.5), Vector3(7.9,3,1.5), Vector3(7.9,3,-1.8),
 				Vector3(3.1,3,-1.8), Vector3(3.1,3,1.5), Vector3(1,3,1.5)])
 		elif i == 1:

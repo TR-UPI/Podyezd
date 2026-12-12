@@ -12,7 +12,6 @@ var tube: ShaderMaterial
 var glow: OmniLight3D
 var played := false
 var static_time := 0.0
-var behind_doors: Array[Node3D] = []
 
 func _ready() -> void:
 	var level := get_parent() as Node3D
@@ -34,7 +33,6 @@ func _ready() -> void:
 	# One neighbour is awake. Keep the glow below the door and away from the stairs.
 	_door_gap(hall.get_node("Floor2/Panel2"))
 	neighbour = _door_gap(hall.get_node("Floor4/Panel1"))
-	behind_doors.assign([hall.get_node("Floor2/Panel2"), hall.get_node("Floor5/Panel0")])
 	_install_tv(hall.get_node("Flat16/Television"))
 	snow = _drift_material(Vector3(43.0, 9.5, 28.3), true)
 	snow.set_shader_parameter("porch", yard.get_node("Entrance/EntryShape").global_position + Vector3.UP)
@@ -103,14 +101,6 @@ func _room_events(delta: float) -> void:
 		var power := smoothstep(0.0, 0.22, static_time) * (0.83 + 0.17 * sin(41.0 * clock))
 		tube.set_shader_parameter("signal_gain", power)
 		glow.light_energy = 0.46 * power
-	if quiet:
-		for panel: Node3D in behind_doors:
-			if (panel.global_position - at - Vector3.UP).length() < 1.85:
-				var voice := audio.call("play_at", "timber" if at.y > 10.0 else "television",
-						panel.global_position, 4.5, -19.0) as AudioStreamPlayer3D
-				voice.pitch_scale = 0.78
-				behind_doors.erase(panel)
-				break
 
 # The bare bulb replaced the old LightCover box: light only its glass surface.
 func _glow_bulb(lamp: Node3D, glass: StandardMaterial3D) -> void:

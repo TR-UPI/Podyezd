@@ -42,9 +42,12 @@ var finished_run := false
 const DETAILS := {
 	"outside": ["swing", "draft"],
 	"stairwell": ["radiator", "rattle", "draft"],
-	"room": ["timber", "rattle"],
+	"room": ["timber", "rattle", "tap", "compressor"],
 	"underground": ["drain", "radiator"]
 }
+const NEIGHBOUR_CLIPS := ["television", "cough", "peephole", "timber", "compressor"]
+var neighbours: Dictionary[Node3D, String] = {}
+var neighbour_delay := 3.0
 var detail: AudioStreamPlayer3D
 var last_detail := ""
 var detail_delay := 0.0
@@ -72,6 +75,8 @@ func _location() -> String:
 	if not inside:
 		return "outside"
 	var at := actor.global_position
+	if at.x < -4.2 and at.z < 0.0 and absf(at.y) < 1.0:
+		return "underground"
 	var height := roundf(at.y / 3.0) * 3.0
 	if PASSAGE.has_point(at) or (height >= 3 and height <= 9 and FLAT.has_point(at - Vector3.UP * height)):
 		return "room"
@@ -97,9 +102,13 @@ func _detail_origin(clip: String) -> Vector3:
 				return swing.to_global(swing.get_aabb().get_center())
 		return actor.global_position + Vector3(-3, 2, -4)
 	if zone == "underground":
+		if actor.global_position.x < -4.2:
+			return level.to_global(Vector3(-4.92, 1.04, -2.77))
 		return level.to_global(Vector3(3.65, -0.65, 3.8) if clip == "drain" else Vector3(-3.64, -0.7, 6.2))
 	if zone == "room":
 		var height := roundf(actor.global_position.y / 3.0) * 3.0
+		if clip in ["tap", "compressor"]:
+			return level.to_global(Vector3(5.36, height + 0.85, -0.63 if height == 3.0 else -2.91))
 		return level.to_global(Vector3(10.25, height + 0.1, 2.75) if clip == "timber" else Vector3(9.78, height + 1.66, -3.4))
 	var floor_id := clampi(roundi(level.to_local(actor.global_position).y / 3.0) + 1, 1, 5)
 	var landing := level.get_node("NavigationRegion3D/Interior/Floor%d" % floor_id)
@@ -107,15 +116,58 @@ func _detail_origin(clip: String) -> Vector3:
 		return landing.get_node("Panel0").global_position
 	return landing.get_node("Window").global_position
 
+# Only a subset of the occupied flats will react in a run. All sources use
+# the ambient detail voice so a chase can cut them without emitting AI noise.
+func _bind_neighbours() -> void:
+	var hall := get_node("../Level/NavigationRegion3D/Interior")
+	for floor_id in range(1, 6):
+		var options: Array[Node3D] = []
+		for j in 3:
+			options.append(hall.get_node("Floor%d/Panel%d" % [floor_id, j]))
+		var east := hall.get_node_or_null("EastDoor%d" % (floor_id - 1)) as Node3D
+		if east:
+			options.append(east)
+		for i in rng.randi_range(1, 2):
+			var panel := options.pop_at(rng.randi_range(0, options.size() - 1)) as Node3D
+			neighbours[panel] = NEIGHBOUR_CLIPS[_draw("neighbours", NEIGHBOUR_CLIPS.size())]
+
+func _neighbour_event(delta: float) -> void:
+	neighbour_delay -= delta
+	if neighbour_delay > 0.0 or zone != "stairwell" or tension >= 0.15 or is_instance_valid(detail):
+		return
+	neighbour_delay = 0.18
+	var ear := actor.global_position + Vector3.UP * 1.32
+	for panel: Node3D in neighbours:
+		var at := panel.global_position
+		if ear.distance_squared_to(at) > 2.25:
+			continue
+		var clip := neighbours[panel]
+		neighbours.erase(panel)
+		detail = play_at(clip, at, 4.6, -13.0 if clip != "television" else -18.0)
+		detail.attenuation_filter_cutoff_hz = 1250.0
+		detail.attenuation_filter_db = -14.0
+		detail.unit_size = 1.75
+		detail.pitch_scale = rng.randf_range(0.82, 0.97)
+		last_detail = clip
+		detail_delay = maxf(detail_delay, 9.0)
+		neighbour_delay = rng.randf_range(11.0, 19.0)
+		return
+
 func _house_sounds(delta: float) -> void:
 	if finished_run or (inside and (monster.call("get_state") in [&"CHASE", &"KILL"] or _quiet_approach())):
 		_hush()
 		detail_delay = maxf(detail_delay, 7.0)
 		return
+	if inside:
+		_neighbour_event(delta)
 	detail_delay -= delta
 	if detail_delay > 0.0 or is_instance_valid(detail):
 		return
 	var clips: Array = DETAILS[zone].duplicate()
+	if zone == "underground" and actor.global_position.x < -4.2:
+		clips = ["drain", "chute"]
+	if zone == "room" and actor.global_position.y > 8.0:
+		clips.erase("tap")
 	clips.erase(last_detail)
 	var clip: String = clips[rng.randi_range(0, clips.size()-1)]
 	var at := _detail_origin(clip)
@@ -206,6 +258,7 @@ func _physics_process(delta: float) -> void:
 func bind_actor(player: Node3D) -> void:
 	actor = player
 	_setup_mix()
+	_bind_neighbours()
 	pulse = _personal("pulse")
 	air = _personal("winded")
 	sting = _personal("spotted")
@@ -227,12 +280,17 @@ func bind_actor(player: Node3D) -> void:
 		actor.connect(&"died", _silence_tenant)
 	if actor.has_signal("footstep"):
 		actor.connect("footstep", _footstep)
-	for slot: String in ["ExitDoor", "FlatDoor", "Door8", "Door16"]:
+	for slot: String in ["ExitDoor", "FlatDoor", "Door8", "Door16", "ServiceDoor"]:
 		var marker := get_node_or_null("../Level/Items/" + slot)
 		if marker and marker.get_child_count() > 0:
 			var door := marker.get_child(0) as Node3D
 			if door and "is_open" in door:
 				doors[door] = door.get("is_open")
+	var cabinet := get_node("../Level/NavigationRegion3D/Interior/Flat16/SlidingPanel") as Node3D
+	cabinet.connect("slid", func() -> void:
+		var wood := play_at("timber", cabinet.global_position, 4.0, -9.0)
+		wood.pitch_scale = 1.19 if cabinet.get("opened") else 0.92
+	)
 	monster.connect("step", _monster_step)
 	monster.connect("chase_started", _pursue)
 	var noise := get_node_or_null("/root/Noise")
@@ -366,7 +424,11 @@ func _update_pursuit(delta: float) -> void:
 	# No distance cues during unseen patrol, investigation or stalking.
 	var target := 0.45 if searching else 0.0
 	if chasing:
-		target = lerpf(1.0, 0.72, smoothstep(2.0, 13.0, distance))
+		var camera := get_viewport().get_camera_3d()
+		var in_frame := not obstructed and camera and camera.is_position_in_frustum(monster.global_position + Vector3.UP * 1.5)
+		target = lerpf(0.92, 0.64, smoothstep(2.0, 13.0, distance))
+		if in_frame:
+			target += 0.08
 	tension = move_toward(tension, target, delta / (0.32 if target > tension else 7.0))
 	var hidden := bool(actor.get("is_hidden"))
 	var sprint := not hidden and "is_sprinting" in actor and bool(actor.get("is_sprinting"))

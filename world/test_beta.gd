@@ -19,7 +19,7 @@ func frames(n: int) -> void:
 
 func visit(slot: String, at: Vector3) -> void:
 	var door := level.get_node("Items/" + slot).get_child(0)
-	var start := Vector3(2.33, at.y, 1.51)
+	var start := Vector3(-2.45 if at.x < 0 else 2.33, at.y, 1.51)
 	tenant.position = start
 	for target: Vector3 in [at, start]:
 		tenant.set("ai_enabled", true)
@@ -93,6 +93,8 @@ func run() -> void:
 	actor.position = Vector3(-2,0,1)
 	await visit("Door8", Vector3(8.3,3.05,-0.85))
 	await visit("Door16", Vector3(9.45,9.05,1.25))
+	actor.position = Vector3(2,0.01,2)
+	await visit("ServiceDoor", Vector3(-6.16,0.05,-1.55))
 	main.queue_free()
 	await frames(5)
 	OS.delay_msec(150)

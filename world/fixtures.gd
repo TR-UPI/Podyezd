@@ -11,11 +11,17 @@ const FLAT_TRIM := preload("res://art/models/well_flat.glb")
 var dark := StandardMaterial3D.new()
 var brass := StandardMaterial3D.new()
 var paper := StandardMaterial3D.new()
+var reflector := StandardMaterial3D.new()
 
 func dress(interior: Node3D, slots: Node3D) -> void:
 	dark.albedo_color = Color("1c2120")
 	brass.albedo_color = Color("b5945d")
 	brass.metallic = 0.45
+	reflector.albedo_color = brass.albedo_color
+	reflector.metallic = 0.35
+	reflector.emission_enabled = true
+	reflector.emission = Color("bf9359")
+	reflector.emission_energy_multiplier = 0.072
 	paper.albedo_color = Color("c7bb94")
 	for i in 5:
 		var floor_node := interior.get_node("Floor%d" % (i+1)) as Node3D
@@ -64,6 +70,8 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 			&"ExitDoor", &"FlatDoor", &"Door8", &"Door16":
 				mesh.material_override = ENTRY if slot.name == &"ExitDoor" else WOOD
 				var width := (mesh.mesh as BoxMesh).size.x
+				if slot.name != &"ExitDoor":
+					_threshold(mesh, width, slot.name == &"Door16")
 				if slot.has_meta("number"):
 					for side: float in [-1.0,1.0]:
 						_box(slot,Vector3(side*0.745,1.1,-0.08),Vector3(0.11,2.2,0.26),CABINET)
@@ -78,11 +86,18 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 						_box(slot,Vector3(side*0.65,1.12,-0.05),Vector3(0.30,2.24,0.25),CABINET)
 					_box(slot,Vector3(0,2.17,-0.05),Vector3(1.0,0.14,0.25),CABINET)
 				for side: float in [-1.0,1.0]:
-					_handle(mesh,Vector3(width*0.5-0.13,-0.06,side*0.065))
-			&"ClosetFlat", &"ClosetCellar", &"Closet8":
-				mesh.material_override = CABINET
+					_handle(mesh,Vector3(width*0.5-0.13,-0.06,side*0.065),true)
+			&"ServiceDoor":
+				mesh.material_override = STEEL
 				for side: float in [-1.0,1.0]:
-					_box(mesh,Vector3(0.075*side,-0.09,0.475),Vector3(0.022,0.19,0.04),brass)
+					_box(slot, Vector3(side*0.79,1.05,-0.17), Vector3(0.10,2.1,0.23), STEEL)
+					_handle(mesh,Vector3(0.58,-0.06,side*0.065),true)
+					for i in 6:
+						_box(mesh,Vector3(0,-0.8+i*0.045,side*0.035),Vector3(0.76,0.024,0.025),dark)
+			&"ServiceLocker", &"ClosetFlat", &"ClosetCellar", &"Closet8":
+				mesh.material_override = STEEL if slot.name == &"ServiceLocker" else CABINET
+				for side: float in [-1.0,1.0]:
+					_box(mesh,Vector3(0.075*side,-0.09,0.475),Vector3(0.022,0.19,0.04),reflector)
 			&"Intercom":
 				mesh.material_override = STEEL
 				_box(mesh,Vector3(0,0.148,0.087),Vector3(0.24,0.091,0.018),dark)
@@ -93,14 +108,29 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 		_box(box,Vector3(-0.056,-0.036,0.099),Vector3(0.133,0.057,0.01),paper)
 		_number(box,Vector3(-0.056,-0.036,0.106),i+1,0.00092,dark.albedo_color)
 
+# Warm light from the occupied rooms, cold from the TV flat. Attach the
+# sliver to the leaf so the light never hangs across an open doorway.
+func _threshold(leaf: MeshInstance3D, width: float, cold: bool) -> void:
+	var leak := StandardMaterial3D.new()
+	leak.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	leak.albedo_color = Color("7996b2") if cold else Color("ba8552")
+	_box(leaf, Vector3(0,-1.034,0.035), Vector3(width-0.08,0.021,0.012), leak)
+	var bounce := OmniLight3D.new()
+	bounce.name = "ThresholdGlow"
+	bounce.omni_range = 1.72
+	bounce.light_energy = 0.10
+	bounce.light_color = leak.albedo_color
+	bounce.position = Vector3(0,-0.91,0.21)
+	leaf.add_child(bounce)
+
 func _plate(anchor: Node3D, number: int) -> void:
 	_box(anchor,Vector3.ZERO,Vector3(0.225,0.118,0.022),dark)
 	_number(anchor,Vector3(0,0,0.015),number,0.0024,paper.albedo_color)
 	_box(anchor,Vector3(0,-0.18,0.01),Vector3(0.035,0.035,0.024),brass)
 
-func _handle(parent: Node3D, at: Vector3) -> void:
-	_box(parent,at,Vector3(0.062,0.184,0.036),brass)
-	_box(parent,at+Vector3(-0.057,0.03,0),Vector3(0.182,0.032,0.066),STEEL)
+func _handle(parent: Node3D, at: Vector3, usable := false) -> void:
+	_box(parent,at,Vector3(0.062,0.184,0.036),reflector if usable else brass)
+	_box(parent,at+Vector3(-0.057,0.03,0),Vector3(0.182,0.032,0.066),reflector if usable else STEEL)
 
 func _number(parent: Node3D, at: Vector3, number: int, scale_px: float, color: Color) -> void:
 	var label := Label3D.new()

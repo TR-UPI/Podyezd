@@ -1,0 +1,197 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://art/models/well_refuse.glb" id="refuse"]
+
+[ext_resource type="Material" path="res://world/mat_cellar.tres" id="cellar"]
+[ext_resource type="Material" path="res://world/mat_plaster.tres" id="plaster"]
+[ext_resource type="Material" path="res://world/mat_paint.tres" id="paint"]
+[ext_resource type="Material" path="res://world/mat_steel.tres" id="steel"]
+[ext_resource type="Material" path="res://world/mat_tiles.tres" id="tiles"]
+[ext_resource type="Material" path="res://world/mat_soffit.tres" id="soffit"]
+
+[sub_resource type="StandardMaterial3D" id="Filament"]
+albedo_color = Color(0.85, 0.55, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.54, 0.16, 1)
+emission_energy_multiplier = 1.25
+
+[sub_resource type="SphereMesh" id="LampGlass"]
+material = SubResource("Filament")
+radius = 0.062
+height = 0.155
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="UtilityGlass"]
+emission_enabled = true
+emission = Color(0.58, 0.86, 0.72, 1)
+emission_energy_multiplier = 0.72
+
+[sub_resource type="BoxMesh" id="Strip"]
+material = SubResource("UtilityGlass")
+size = Vector3(1.08, 0.036, 0.155)
+
+[node name="Service" type="Node3D"]
+
+[node name="Vestibule" type="CSGBox3D" parent="."]
+position = Vector3(-6, -0.09, 1.95)
+size = Vector3(4, 0.18, 3.9)
+material = ExtResource("tiles")
+use_collision = true
+
+[node name="Storage" type="CSGBox3D" parent="."]
+position = Vector3(-6.1, -0.09, -1.76)
+size = Vector3(3.8, 0.18, 3.52)
+material = ExtResource("cellar")
+use_collision = true
+
+[node name="Ceiling" type="CSGBox3D" parent="."]
+position = Vector3(-6.1, 2.91, 0.19)
+size = Vector3(4.2, 0.18, 7.42)
+material = ExtResource("soffit")
+use_collision = true
+
+[node name="EntryL" type="CSGBox3D" parent="."]
+position = Vector3(-4.1, 1.41, 0.36)
+size = Vector3(0.2, 2.82, 0.72)
+material = ExtResource("plaster")
+use_collision = true
+
+[node name="EntryLPaint" type="CSGBox3D" parent="."]
+position = Vector3(-4.1, 0.7, 0.36)
+size = Vector3(0.212, 1.4, 0.732)
+material = ExtResource("paint")
+
+[node name="EntryR" type="CSGBox3D" parent="."]
+position = Vector3(-4.1, 1.41, 3.14)
+size = Vector3(0.2, 2.82, 1.52)
+material = ExtResource("plaster")
+use_collision = true
+
+[node name="EntryRPaint" type="CSGBox3D" parent="."]
+position = Vector3(-4.1, 0.7, 3.14)
+size = Vector3(0.212, 1.4, 1.532)
+material = ExtResource("paint")
+
+[node name="South" type="CSGBox3D" parent="."]
+position = Vector3(-6.1, 1.41, 4)
+size = Vector3(4, 2.82, 0.2)
+material = ExtResource("plaster")
+use_collision = true
+
+[node name="SouthPaint" type="CSGBox3D" parent="."]
+position = Vector3(-6.1, 0.7, 4)
+size = Vector3(4.012, 1.4, 0.212)
+material = ExtResource("paint")
+
+[node name="JambL" type="CSGBox3D" parent="."]
+position = Vector3(-7.47, 1.41, -0.1)
+size = Vector3(1.06, 2.82, 0.2)
+material = ExtResource("plaster")
+use_collision = true
+
+[node name="JambLPaint" type="CSGBox3D" parent="."]
+position = Vector3(-7.47, 0.7, -0.1)
+size = Vector3(1.072, 1.4, 0.212)
+material = ExtResource("paint")
+
+[node name="JambR" type="CSGBox3D" parent="."]
+position = Vector3(-4.73, 1.41, -0.1)
+size = Vector3(1.06, 2.82, 0.2)
+material = ExtResource("plaster")
+use_collision = true
+
+[node name="JambRPaint" type="CSGBox3D" parent="."]
+position = Vector3(-4.73, 0.7, -0.1)
+size = Vector3(1.072, 1.4, 0.212)
+material = ExtResource("paint")
+
+[node name="Arch" type="CSGBox3D" parent="."]
+position = Vector3(-4.1, 2.55, 1.55)
+size = Vector3(0.2, 0.54, 1.66)
+material = ExtResource("plaster")
+use_collision = true
+
+[node name="Head" type="CSGBox3D" parent="."]
+position = Vector3(-6.1, 2.46, -0.1)
+size = Vector3(1.68, 0.72, 0.2)
+material = ExtResource("steel")
+use_collision = true
+
+[node name="North" type="CSGBox3D" parent="."]
+position = Vector3(-6.1, 1.41, -3.62)
+size = Vector3(4.2, 2.82, 0.2)
+material = ExtResource("cellar")
+use_collision = true
+
+[node name="West" type="CSGBox3D" parent="."]
+position = Vector3(-8.1, 1.41, -1.76)
+size = Vector3(0.2, 2.82, 3.52)
+material = ExtResource("cellar")
+use_collision = true
+
+[node name="East" type="CSGBox3D" parent="."]
+position = Vector3(-4.1, 1.41, -1.86)
+size = Vector3(0.2, 2.82, 3.32)
+material = ExtResource("cellar")
+use_collision = true
+
+[node name="Bin" type="CSGBox3D" parent="."]
+position = Vector3(-4.92, 0.49, -2.77)
+size = Vector3(1.21, 0.98, 1.26)
+material = ExtResource("steel")
+use_collision = true
+
+[node name="LockerFootprint" type="CSGBox3D" parent="."]
+position = Vector3(-7.28, 1.05, -2.9)
+size = Vector3(1.14, 2.1, 0.91)
+material = ExtResource("steel")
+use_collision = true
+visible = false
+collision_layer = 32
+collision_mask = 0
+
+[node name="Chute" type="CSGCylinder3D" parent="."]
+position = Vector3(-4.91, 2.04, -2.91)
+radius = 0.42
+height = 1.58
+sides = 12
+material = ExtResource("steel")
+
+[node name="ServicePatrol" type="Marker3D" parent="." groups=["patrol_point"]]
+position = Vector3(-6.16, 0.05, -1.55)
+
+[node name="UtilityLight" type="OmniLight3D" parent="."]
+position = Vector3(-5.3, 2.24, -1.84)
+light_color = Color(0.56, 0.85, 0.74, 1)
+light_energy = 0.29
+omni_range = 4.1
+
+[node name="ArchLight" type="OmniLight3D" parent="."]
+position = Vector3(-6.14, 2.07, 1.1)
+light_color = Color(1, 0.67, 0.38, 1)
+light_energy = 0.26
+omni_range = 4.4
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+position = Vector3(-6.14, 2.205, 1.1)
+mesh = SubResource("LampGlass")
+cast_shadow = 0
+
+[node name="Diffuser" type="MeshInstance3D" parent="."]
+position = Vector3(-5.61, 2.603, -1.71)
+mesh = SubResource("Strip")
+cast_shadow = 0
+
+[node name="LockerBounce" type="OmniLight3D" parent="."]
+position = Vector3(-6.91, 1.57, -1.41)
+light_color = Color(0.49, 0.68, 0.6, 1)
+light_energy = 0.095
+omni_range = 2.44
+
+[node name="ArchSpill" type="OmniLight3D" parent="."]
+position = Vector3(-3.68, 1.87, 1.5)
+light_color = Color(1, 0.68, 0.41, 1)
+light_energy = 0.098
+omni_range = 2.57
+
+[node name="refuse" parent="." instance=ExtResource("refuse")]

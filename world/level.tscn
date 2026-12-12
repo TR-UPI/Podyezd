@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://world/service.tscn" id="service"]
 
 [ext_resource type="PackedScene" path="res://art/models/well_guard.glb" id="well_guard"]
 [ext_resource type="PackedScene" path="res://art/models/well_lobby.glb" id="well_lobby"]
@@ -104,6 +105,8 @@ position = Vector3(0, 0.05, 2.25)
 
 [node name="Floor1" parent="NavigationRegion3D/Interior" instance=ExtResource("floor_typical")]
 position = Vector3(0, 0, 0)
+
+[node name="Service" parent="NavigationRegion3D/Interior" instance=ExtResource("service")]
 
 [node name="Stairs0" parent="NavigationRegion3D/Interior" instance=ExtResource("flights")]
 position = Vector3(0, -3, 0)
@@ -473,6 +476,15 @@ modulate = Color(0.94, 0.8, 0.52, 1)
 
 [node name="Items" type="Node3D" parent="."]
 
+[node name="ServiceDoor" type="Marker3D" parent="Items"]
+position = Vector3(-6.1, 0, 0.07)
+metadata/scene = "door"
+metadata/width = 1.48
+
+[node name="ServiceLocker" type="Marker3D" parent="Items"]
+position = Vector3(-7.28, 0, -2.9)
+metadata/scene = "hide_closet"
+
 [node name="Door8" type="Marker3D" parent="Items"]
 position = Vector3(4.05, 3, 1.51)
 rotation = Vector3(0, -1.5708, 0)
@@ -491,7 +503,7 @@ rotation = Vector3(0, 3.14159, 0)
 metadata/scene = "hide_closet"
 
 [node name="Battery16" type="Marker3D" parent="Items"]
-position = Vector3(7.25, 10.26, -1.05)
+position = Vector3(7.216, 9.652, -0.81)
 metadata/scene = "pickup"
 metadata/item = "battery"
 
