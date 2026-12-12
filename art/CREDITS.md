@@ -82,3 +82,15 @@ Only CC0 or CC-BY assets. One line per file.
 | textures/car_paint_red.png | Claude (procedural, Python) | src/car_textures.py | CC0 |
 | ../audio/draft.wav, rattle.wav, swing.wav | Codex | Original filtered noise and resonant synthesis for wind, windows and playground | CC0 |
 | ../audio/radiator.wav, drain.wav, timber.wav, relay.wav | Codex | Original modal synthesis for pipes, water drops, floorboards and a switch | CC0 |
+| models/well_rails.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| models/well_casement.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| models/well_wiring.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| models/well_guard.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| models/well_lobby.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| models/well_notices.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| models/well_bicycle.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| models/well_skis.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| models/well_service.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| models/well_fuse.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| models/well_sign.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| models/well_flat.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
