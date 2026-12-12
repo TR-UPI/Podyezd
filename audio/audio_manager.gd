@@ -19,6 +19,16 @@ var chase_delay := 0.0
 var breath_delay := 4.0
 var breathing: AudioStreamPlayer3D
 var finished_run := false
+# House sounds are cosmetic. Never send them to the AI's Noise bus.
+const DETAILS := {
+	"outside": ["swing", "draft"],
+	"stairwell": ["radiator", "rattle", "draft"],
+	"room": ["timber", "rattle"],
+	"underground": ["drain", "radiator"]
+}
+var detail: AudioStreamPlayer3D
+var last_detail := ""
+var detail_delay := 0.0
 var zone := ""
 var remaining := 0.0
 var quiet := 0.0
@@ -50,7 +60,60 @@ func _location() -> String:
 		return "underground"
 	return "stairwell"
 
+func _hush() -> void:
+	if is_instance_valid(detail) and not detail.is_queued_for_deletion():
+		var voice := detail
+		detail = null
+		var fade := voice.create_tween()
+		fade.tween_property(voice, "volume_db", -65.0, 0.35)
+		fade.tween_callback(voice.queue_free)
+
+func _detail_origin(clip: String) -> Vector3:
+	var level := get_node("../Level") as Node3D
+	if zone == "outside":
+		if clip == "swing":
+			var swing := level.get_node("Yard/Model").find_child("Качели*", true, false) as MeshInstance3D
+			if swing:
+				return swing.to_global(swing.get_aabb().get_center())
+		return actor.global_position + Vector3(-3, 2, -4)
+	if zone == "underground":
+		return level.to_global(Vector3(3.65, -0.65, 3.8) if clip == "drain" else Vector3(-3.64, -0.7, 6.2))
+	if zone == "room":
+		return level.to_global(Vector3(10.25, 6.1, 2.75) if clip == "timber" else Vector3(9.78, 7.66, -3.4))
+	var floor_id := clampi(roundi(level.to_local(actor.global_position).y / 3.0) + 1, 1, 5)
+	var landing := level.get_node("NavigationRegion3D/Interior/Floor%d" % floor_id)
+	if clip == "radiator":
+		return landing.get_node("Panel0").global_position
+	return landing.get_node("Window").global_position
+
+func _house_sounds(delta: float) -> void:
+	if finished_run or (inside and (monster.call("get_state") in [&"CHASE", &"KILL"] or _quiet_approach())):
+		_hush()
+		detail_delay = maxf(detail_delay, 7.0)
+		return
+	detail_delay -= delta
+	if detail_delay > 0.0 or is_instance_valid(detail):
+		return
+	var clips: Array = DETAILS[zone].duplicate()
+	clips.erase(last_detail)
+	var clip: String = clips[rng.randi_range(0, clips.size()-1)]
+	var at := _detail_origin(clip)
+	var radius := 23.0 if zone == "outside" else 12.0
+	detail = play_at(clip, at, radius, -9.0 if clip in ["drain","rattle"] else -12.0)
+	detail.unit_size = 5.0
+	detail.pitch_scale = rng.randf_range(0.84, 1.07)
+	last_detail = clip
+	detail_delay = rng.randf_range(15.0, 31.0)
+
+func _power_click(on: bool) -> void:
+	if on and inside and not finished_run:
+		var panel := get_node("../Level/Items/FuseBox") as Node3D
+		play_at("relay", panel.global_position, 7.5, -10.0)
+
 func _cue(id: String) -> void:
+	if id != zone:
+		_hush()
+		detail_delay = rng.randf_range(2.5, 5.0) if id != "stairwell" else rng.randf_range(6.0, 10.0)
 	zone = id
 	quiet = 0.0
 	var bed := tracks[id]
@@ -95,6 +158,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(actor):
 		return
 	_ambience(delta)
+	_house_sounds(delta)
 	if inside:
 		_check_doors()
 		if finished_run:
@@ -128,6 +192,7 @@ func bind_actor(player: Node3D) -> void:
 	var game := get_node_or_null("/root/Game")
 	if game:
 		game.connect("item_picked", _pickup)
+		game.connect("power_changed", _power_click)
 		game.connect("player_escaped", _exit)
 		game.connect("player_died", _silence_tenant)
 	if actor.has_signal(&"died"):
@@ -152,6 +217,7 @@ func _pickup(item: StringName) -> void:
 
 func _silence_tenant() -> void:
 	finished_run = true
+	_hush()
 	if is_instance_valid(pursuit):
 		pursuit.stop()
 		pursuit.queue_free()
@@ -164,6 +230,7 @@ func _exit() -> void:
 	play_at("unlock", Vector3(0,1,3.55), 8.0, -2.0)
 
 func _pursue() -> void:
+	_hush()
 	if not finished_run and chase_delay <= 0.0 and not is_instance_valid(pursuit):
 		chase_delay = rng.randf_range(25.0, 40.0)
 		pursuit = play_at("pursuit", monster.global_position, 18.0, -8.0)

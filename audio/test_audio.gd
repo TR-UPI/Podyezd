@@ -26,6 +26,22 @@ func check_steps(audio: Node, player: Node3D, bank: String) -> void:
 		voice.stop()
 		voice.queue_free()
 
+func check_details(audio: Node, location: String) -> void:
+	check(audio.get("zone") == location, "Unexpected zone " + location)
+	for i in 3:
+		var previous: String = audio.get("last_detail")
+		audio.set("detail_delay", 0.0)
+		audio.call("_house_sounds", 0.01)
+		var sound := audio.get("detail") as AudioStreamPlayer3D
+		check(is_instance_valid(sound) and sound.playing, "Silent detail in " + location)
+		if not is_instance_valid(sound):
+			return
+		var clip: String = audio.get("last_detail")
+		check(clip != previous and sound.stream is AudioStreamWAV, "Repeating detail " + clip)
+		check(audio.get("detail_delay") >= 15.0 and sound.volume_db <= -15.0, "Detail mix")
+		audio.call("_hush")
+		check(audio.get("detail") == null, "Detail not released")
+
 func run() -> void:
 	var main := (load("res://main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
@@ -35,6 +51,7 @@ func run() -> void:
 	var tracks: Dictionary = audio.get("tracks")
 	player.set_physics_process(false)
 	check(tracks.outside.playing, "Exterior ambience")
+	check_details(audio, "outside")
 	for file: String in ["keys","locked","unlock","open","shut","pursuit","omen","snow0","snow1","snow2","road0","road1","road2","snow3","snow4","snow5","road3","road4","road5"]:
 		var voice := audio.call("play_at",file,player.position,5.0,-70.0) as AudioStreamPlayer3D
 		check(voice.stream is AudioStreamOggVorbis and voice.playing and voice.stream.get_length() > 0.2, file)
@@ -61,10 +78,12 @@ func run() -> void:
 	for i in 110:
 		await physics_frame
 	check(tracks.underground.playing and not tracks.stairwell.playing and not tracks.outside.playing, "Cellar mix")
+	check_details(audio, "underground")
 	player.position = Vector3(8,6,2)
 	for i in 80:
 		await physics_frame
 	check(tracks.room.playing and not tracks.underground.playing, "Apartment")
+	check_details(audio, "room")
 	check_steps(audio, player, "road")
 	var section: int = audio.get("previous")["room"]
 	audio.set("remaining", 0.01)
@@ -79,6 +98,10 @@ func run() -> void:
 	for i in 80:
 		await physics_frame
 	check(tracks.stairwell.playing and not tracks.room.playing, "Return to stairwell")
+	check_details(audio, "stairwell")
+	audio.call("_power_click", true)
+	var relay := audio.get_child(-1) as AudioStreamPlayer3D
+	check(relay.stream.resource_path.ends_with("relay.wav"), "No relay at fuse box")
 	audio.set_physics_process(false)
 	for node: Node in main.find_children("*","AudioStreamPlayer",true,false) + main.find_children("*","AudioStreamPlayer3D",true,false):
 		node.call("stop")
