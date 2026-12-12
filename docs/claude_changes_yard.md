@@ -44,3 +44,9 @@ godot --headless --path . --script res://art/src/sample_yard_tops.gd -- art/src/
 ## Не делал
 - Туман двора (`Outside`, конец 14 м) не трогал. Дальние дома с горящими окнами в игре почти
   не видны. Если поднять `fog_depth_end` до ~25–30 м, окна проступят в темноте. Решать вам.
+
+## Car cabins (follow-up)
+- The lower body is now a hollow tub: the cabin is cut out down to a floor at 0.42 m, wheel arches are cut only through the side panels and lined with black wells.
+- New interior inside the glasshouse: floor, door cards (`khr_trim`), bevelled front seats with headrests and runners, rear bench, parcel shelf, dash with binnacle and gauges, raked steering wheel on a column, gear lever.
+- The glass hull has no bottom face and is clearer (alpha 0.5), so the interior reads through it instead of seats sticking out of a solid body.
+- `Model.hull(..., open_bottom=True)` and box cutters (`("box", centre, size)`) in `Model.solid` were added for this.

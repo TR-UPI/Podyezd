@@ -68,9 +68,10 @@ MATERIALS = {
     "khr_cardboard": ((0.36, 0.27, 0.16), 1.0, 0.0),
     "khr_cream_rug": ((0.38, 0.31, 0.2), 1.0, 0.0),
     "khr_wood": ((0.3, 0.22, 0.13), 0.9, 0.0),
-    "khr_car_glass": ((0.07, 0.085, 0.095), 0.12, 0.3, 0.72),
+    "khr_car_glass": ((0.07, 0.085, 0.095), 0.12, 0.3, 0.5),
     "khr_rim": ((0.2, 0.2, 0.2), 0.6, 0.5),
     "khr_seat": ((0.12, 0.07, 0.05), 0.7, 0.0),
+    "khr_trim": ((0.07, 0.06, 0.055), 0.8, 0.0),
     "khr_lamp": ((0.7, 0.7, 0.62), 0.1, 0.3),
     "khr_taillight": ((0.4, 0.03, 0.02), 0.2, 0.0),
     "khr_amber": ((0.6, 0.3, 0.05), 0.2, 0.0),
@@ -132,18 +133,27 @@ class Model:
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation((a + b) / 2) @ rot, verts=verts)
         self._paint(verts, mat)
 
-    def hull(self, points, mat):
-        """Convex hull of the given points."""
+    def hull(self, points, mat, open_bottom=False):
+        """Convex hull of the given points; open_bottom drops the downward-facing faces."""
         verts = [self.bm.verts.new(Vector(p)) for p in points]
         res = bmesh.ops.convex_hull(self.bm, input=verts)
         waste = list({g for g in res["geom_interior"] + res["geom_unused"] if isinstance(g, bmesh.types.BMVert)})
         bmesh.ops.delete(self.bm, geom=waste, context="VERTS")
-        self._paint([g for g in res["geom"] if isinstance(g, bmesh.types.BMVert)], mat)
+        faces = [g for g in res["geom"] if isinstance(g, bmesh.types.BMFace) and g.is_valid]
+        self._paint([g for g in res["geom"] if isinstance(g, bmesh.types.BMVert) and g.is_valid], mat)
+        if open_bottom:
+            centre = sum((f.calc_center_median() for f in faces), Vector()) / len(faces)
+            for f in faces:
+                f.normal_update()
+                if (f.calc_center_median() - centre).dot(f.normal) < 0:
+                    f.normal_flip()
+            bmesh.ops.delete(self.bm, geom=[f for f in faces if f.normal.y < -0.9], context="FACES_ONLY")
 
     def solid(self, build, mat, cutters=(), bevel=0.0, segs=2):
         """Builds geometry in a scratch model, cuts cylinders out of it and rounds its edges.
 
-        cutters: (centre, radius, length, axis) cylinders subtracted with an exact boolean.
+        cutters: (centre, radius, length, axis) cylinders or ("box", centre, size) boxes,
+        subtracted with an exact boolean.
         """
         scratch = Model("_solid")
         build(scratch)
@@ -153,9 +163,13 @@ class Model:
         obj = bpy.data.objects.new("_solid", mesh)
         bpy.context.scene.collection.objects.link(obj)
         temp = [obj]
-        for centre, radius, length, axis in cutters:
+        for cutter in cutters:
             cut = Model("_cut")
-            cut.cyl(centre, radius, length, mat, axis=axis, segs=20)
+            if cutter[0] == "box":
+                cut.box(cutter[1], cutter[2], mat)
+            else:
+                centre, radius, length, axis = cutter
+                cut.cyl(centre, radius, length, mat, axis=axis, segs=20)
             cut_mesh = bpy.data.meshes.new("_cut")
             cut.bm.to_mesh(cut_mesh)
             cut.bm.free()
@@ -507,12 +521,16 @@ def _car(m, paint, snow, drift):
                     (sx * W, 0.64, 2.07), (sx * W, 0.66, -2.07), (sx * WT, 0.8, 2.03), (sx * WT, 0.85, -2.04),
                     (sx * WT, 0.87, 0.95), (sx * WT, 0.87, -1.2)]
         t.hull(pts, paint)
-    arches = [((0, 0.3, z), 0.37, 2.0, "x") for z in (1.21, -1.21)]
-    m.solid(lower, paint, cutters=arches, bevel=0.045, segs=2)
+    # Wheel arches only at the sides; the cabin is hollowed out down to a low floor.
+    cuts = [((sx * 0.8, 0.3, z), 0.37, 0.42, "x") for z in (1.21, -1.21) for sx in (-1, 1)]
+    cuts.append(("box", (0, 0.86, -0.15), (1.46, 0.9, 1.9)))
+    m.solid(lower, paint, cutters=cuts, bevel=0.03, segs=2)
     for z in (1.21, -1.21):
-        m.box((0, 0.5, z), (1.22, 0.36, 0.76), "khr_black")
+        for sx in (-1, 1):
+            m.box((sx * 0.6, 0.5, z), (0.04, 0.36, 0.76), "khr_black")
+            m.box((sx * 0.7, 0.69, z), (0.2, 0.04, 0.76), "khr_black")
     # Glasshouse: translucent dusty glass, roof and pillars in paint, the cabin inside.
-    m.hull(_cabin_ring(0.86) + _cabin_ring(1.375), "khr_car_glass")
+    m.hull(_cabin_ring(0.86) + _cabin_ring(1.375), "khr_car_glass", open_bottom=True)
     m.solid(lambda t: t.hull(_cabin_ring(1.365, 0.016) + _cabin_ring(1.425, -0.01), paint), paint, bevel=0.03)
     for sx in (-1, 1):
         for a, b, thick in (((0.765, 0.87, 0.9), (0.648, 1.38, 0.255), 0.065),
@@ -563,15 +581,39 @@ def _car(m, paint, snow, drift):
                     "khr_rubber", bevel=0.05, segs=2)
             m.cyl((sx * 0.755, 0.3, z), 0.19, 0.02, "khr_rim", axis="x", segs=12)
             m.cyl((sx * 0.765, 0.3, z), 0.08, 0.02, "khr_alu", axis="x", segs=8)
-    # Cabin interior seen through the glass.
-    # Everything stays inside the glasshouse (front screen ~z 0.54 and rear ~z -0.99 at 1.15 m).
+    # Cabin interior: floor, door cards, seats on runners, dash with binnacle, raked wheel.
+    m.box((0, 0.42, -0.15), (1.44, 0.03, 1.88), "khr_rubber")
     for sx in (-1, 1):
-        m.box((sx * 0.3, 0.72, 0.02), (0.44, 0.12, 0.46), "khr_seat")
-        m.box((sx * 0.3, 0.98, -0.2), (0.44, 0.48, 0.1), "khr_seat", rot=(-0.15, 0, 0))
-    m.box((0, 0.72, -0.72), (1.2, 0.12, 0.4), "khr_seat")
-    m.box((0, 0.97, -0.88), (1.2, 0.42, 0.1), "khr_seat")
-    m.box((0, 0.9, 0.64), (1.36, 0.1, 0.2), "khr_seat")
-    _tyre_arc(m, (-0.3, 1.0, 0.42), 0.14, 0.02, "khr_black", 0, 2 * math.pi, 10)
+        m.box((sx * 0.715, 0.62, -0.15), (0.02, 0.4, 1.8), "khr_trim")
+        m.box((sx * 0.7, 0.76, 0.2), (0.05, 0.04, 0.35), "khr_seat")
+        x = sx * 0.3
+        m.box((x, 0.49, 0.06), (0.36, 0.1, 0.4), "khr_black")
+        m.solid(lambda t, x=x: t.box((x, 0.6, 0.06), (0.48, 0.13, 0.5), "khr_seat", rot=(0.08, 0, 0)),
+                "khr_seat", bevel=0.03)
+        m.solid(lambda t, x=x: t.box((x, 0.93, -0.22), (0.48, 0.6, 0.11), "khr_seat", rot=(-0.18, 0, 0)),
+                "khr_seat", bevel=0.03)
+        m.box((x, 1.27, -0.29), (0.26, 0.15, 0.08), "khr_seat", rot=(-0.18, 0, 0))
+    m.solid(lambda t: t.box((0, 0.62, -0.72), (1.2, 0.14, 0.5), "khr_seat"), "khr_seat", bevel=0.03)
+    m.solid(lambda t: t.box((0, 0.9, -0.94), (1.2, 0.5, 0.1), "khr_seat", rot=(-0.15, 0, 0)), "khr_seat", bevel=0.03)
+    m.box((0, 0.885, -1.08), (1.36, 0.02, 0.16), "khr_trim")
+    m.box((0, 0.82, 0.68), (1.42, 0.2, 0.26), "khr_trim")
+    m.box((0, 0.73, 0.6), (1.38, 0.04, 0.1), "khr_black")
+    m.box((-0.3, 0.94, 0.6), (0.36, 0.09, 0.12), "khr_black")
+    for gx in (-0.38, -0.22):
+        m.cyl((gx, 0.94, 0.535), 0.045, 0.01, "khr_alu", axis="z", segs=8)
+    m.box((0.32, 0.79, 0.545), (0.32, 0.1, 0.01), "khr_black")
+    # Steering column and a wheel raked back towards the driver.
+    m.rod3((-0.3, 0.78, 0.7), (-0.3, 0.98, 0.45), 0.04, "khr_black")
+    centre, r, rake = Vector((-0.3, 1.0, 0.43)), 0.17, math.radians(28)
+    up = Vector((0, math.cos(rake), math.sin(rake)))
+    ring = [centre + r * (math.cos(a) * Vector((1, 0, 0)) + math.sin(a) * up)
+            for a in (2 * math.pi * i / 12 for i in range(13))]
+    for a, b in zip(ring, ring[1:]):
+        m.rod3(a, b, 0.025, "khr_black", segs=4)
+    for k in (0, 6):
+        m.rod3(centre, ring[k], 0.02, "khr_black", segs=4)
+    m.rod3((0, 0.43, 0.3), (0.02, 0.72, 0.25), 0.02, "khr_alu", segs=4)
+    m.ball((0.02, 0.74, 0.25), 0.03, "khr_black", segs=6, rings=4)
     # Wipers parked at the screen base, antenna on the wing.
     for x in (-0.45, 0.12):
         m.rod3((x, 0.885, 0.88), (x + 0.42, 0.9, 0.85), 0.015, "khr_black", segs=4)
