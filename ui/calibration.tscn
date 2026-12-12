@@ -1,0 +1,84 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/calibration.gd" id="1_calibration"]
+[ext_resource type="Theme" path="res://ui/pixel_theme.tres" id="2_theme"]
+
+[node name="Calibration" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_calibration")
+
+[node name="Black" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Brightness"
+horizontal_alignment = 1
+
+[node name="Figures" type="Control" parent="Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 200)
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+text = "The left figure should be barely visible, the right one not at all"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Row" type="HBoxContainer" parent="Center/Box"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 20
+
+[node name="Slider" type="HSlider" parent="Center/Box/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 24)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 50.0
+max_value = 150.0
+step = 5.0
+value = 100.0
+
+[node name="Value" type="Label" parent="Center/Box/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+text = "100%"
+
+[node name="Done" type="Button" parent="Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(200, 0)
+text = "Done"

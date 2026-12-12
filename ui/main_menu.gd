@@ -15,6 +15,7 @@ const MARGIN: float = 40.0  # title and buttons, from the left edge of the pictu
 @onready var _settings_button: Button = %SettingsButton
 @onready var _quit: Button = %Quit
 @onready var _settings: Control = %Settings
+@onready var _calibration: Control = %Calibration
 
 
 func _ready() -> void:
@@ -26,9 +27,13 @@ func _ready() -> void:
 	_settings_button.pressed.connect(_open_settings)
 	_quit.pressed.connect(get_tree().quit)
 	_settings.connect(&"closed", _on_settings_closed)
+	_calibration.connect(&"closed", _on_calibration_closed)
 	Strings.language_changed.connect(_refresh_texts)
 	_refresh_texts()
 	_play.grab_focus()
+	if not Settings.calibrated:  # U4: first launch asks for brightness before anything else
+		_buttons.hide()
+		_calibration.call(&"open")
 
 
 ## Index of the MenuSpot the Tenant stands on: one step closer per death, at most the last.
@@ -73,6 +78,11 @@ func _open_settings() -> void:
 func _on_settings_closed() -> void:
 	_buttons.show()
 	_settings_button.grab_focus()
+
+
+func _on_calibration_closed() -> void:
+	_buttons.show()
+	_play.grab_focus()
 
 
 func _refresh_texts() -> void:

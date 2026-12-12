@@ -91,6 +91,27 @@ custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 text = "100%"
 
+[node name="BrightnessLabel" type="Label" parent="Center/Panel/Box/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Brightness"
+
+[node name="Brightness" type="HSlider" parent="Center/Panel/Box/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 24)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 50.0
+max_value = 150.0
+step = 5.0
+value = 100.0
+
+[node name="BrightnessValue" type="Label" parent="Center/Panel/Box/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+text = "100%"
+
 [node name="FullscreenLabel" type="Label" parent="Center/Panel/Box/Grid"]
 unique_name_in_owner = true
 layout_mode = 2

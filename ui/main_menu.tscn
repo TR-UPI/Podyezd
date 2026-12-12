@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://ui/pixel_theme.tres" id="2_theme"]
 [ext_resource type="Shader" path="res://fx/psx_post.gdshader" id="3_post"]
 [ext_resource type="PackedScene" path="res://ui/settings.tscn" id="4_settings"]
+[ext_resource type="PackedScene" path="res://ui/calibration.tscn" id="5_calibration"]
 
 [sub_resource type="ShaderMaterial" id="PSX"]
 shader = ExtResource("3_post")
@@ -86,5 +87,9 @@ layout_mode = 2
 text = "Quit"
 
 [node name="Settings" parent="." instance=ExtResource("4_settings")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="Calibration" parent="." instance=ExtResource("5_calibration")]
 unique_name_in_owner = true
 layout_mode = 1

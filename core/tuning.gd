@@ -33,6 +33,10 @@ const STAMINA_RESUME_FRACTION: float = 0.3  # may sprint again once above this
 const MOUSE_SENSITIVITY: float = 0.002      # rad per pixel, multiplied by settings
 const MOUSE_MULTIPLIER_MIN: float = 0.25
 const MOUSE_MULTIPLIER_MAX: float = 3.0
+const BRIGHTNESS_MIN: float = 0.5           # gamma for fx/psx_post.gdshader; 1.0 = as authored
+const BRIGHTNESS_MAX: float = 1.5
+const CALIBRATION_VISIBLE: float = 0.045    # calibration figure that should stay barely visible...
+const CALIBRATION_HIDDEN: float = 0.015     # ...and the one that should disappear (grey before gamma)
 const INTERACT_DISTANCE: float = 2.0
 const CODE_READ_DISTANCE: float = 3.0       # the door code counts as read from this close...
 const CODE_READ_ANGLE_DEG: float = 20.0     # ...within this angle of the view centre

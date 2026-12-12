@@ -1,6 +1,6 @@
 class_name Settings
 extends RefCounted
-## Player settings (U3): mouse sensitivity multiplier, master volume, language, fullscreen.
+## Player settings (U3, U4): mouse sensitivity multiplier, master volume, language, fullscreen, brightness.
 ## Kept in user://settings.cfg. Game loads them at startup; ui/settings.tscn edits and saves them.
 
 const PATH: String = "user://settings.cfg"
@@ -14,6 +14,10 @@ static var volume: float = 1.0
 static var language: String = ""
 ## Fullscreen by default (project.godot starts fullscreen); false = a window of the base size.
 static var fullscreen: bool = true
+## Gamma of the 3D picture, Tuning.BRIGHTNESS_MIN..MAX. fx/exposure.gd reads it every frame.
+static var brightness: float = 1.0
+## False until the player confirms the brightness screen; the menu shows it on first launch.
+static var calibrated: bool = false
 
 
 ## Reads the file (missing file = defaults) and applies everything.
@@ -24,7 +28,10 @@ static func load_and_apply() -> void:
 		volume = config.get_value(SECTION, "volume", volume)
 		language = config.get_value(SECTION, "language", language)
 		fullscreen = config.get_value(SECTION, "fullscreen", fullscreen)
+		brightness = config.get_value(SECTION, "brightness", brightness)
+		calibrated = config.get_value(SECTION, "calibrated", calibrated)
 	mouse = clampf(mouse, Tuning.MOUSE_MULTIPLIER_MIN, Tuning.MOUSE_MULTIPLIER_MAX)
+	brightness = clampf(brightness, Tuning.BRIGHTNESS_MIN, Tuning.BRIGHTNESS_MAX)
 	volume = clampf(volume, 0.0, 1.0)
 	apply()
 
@@ -42,6 +49,8 @@ static func save() -> void:
 	config.set_value(SECTION, "volume", volume)
 	config.set_value(SECTION, "language", language)
 	config.set_value(SECTION, "fullscreen", fullscreen)
+	config.set_value(SECTION, "brightness", brightness)
+	config.set_value(SECTION, "calibrated", calibrated)
 	var err: Error = config.save(PATH)
 	if err != OK:
 		push_error("Settings: cannot save %s (%s)" % [PATH, error_string(err)])
