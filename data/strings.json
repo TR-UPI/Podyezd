@@ -15,5 +15,6 @@
   "prompt_open":          { "ru": "Открыть",                  "en": "Open" },
   "prompt_close":         { "ru": "Закрыть",                  "en": "Close" },
   "prompt_locked":        { "ru": "Заперто",                  "en": "Locked" },
-  "prompt_hide":          { "ru": "Спрятаться",               "en": "Hide" }
+  "prompt_hide":          { "ru": "Спрятаться",               "en": "Hide" },
+  "prompt_leave":         { "ru": "Выйти",                    "en": "Get out" }
 }

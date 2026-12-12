@@ -1,9 +1,11 @@
 extends CharacterBody3D
 ## First-person player. Public API is the AGENTS.md §6 contract.
-## P1: walk/sprint/crouch with stamina. P2: footsteps. P3: flashlight battery. Still stubs: interactor (P4), death (P5).
+## P1: walk/sprint/crouch with stamina. P2: footsteps. P3: flashlight battery. P4: interaction (Interactor node). Still a stub: death (P5).
 
 ## One per step, on the head-bob dip. surface comes from the floor's "surface" meta, else &"concrete".
 signal footstep(surface: StringName)
+## Forwarded from the Interactor for the HUD. &"" = nothing to do.
+signal prompt_changed(key: StringName)
 
 var is_hidden: bool = false
 var is_alive: bool = true
@@ -14,8 +16,10 @@ var flashlight_on: bool:
 	set(value):
 		if _flashlight and _flashlight.switched_on != value:
 			_flashlight.toggle()
-## Prompt key of the interactable under the crosshair (&"" = nothing). Read by the HUD.
-var current_prompt: StringName = &""
+## Prompt key under the crosshair (&"" = nothing).
+var current_prompt: StringName:
+	get:
+		return _interactor.current_prompt if _interactor else &""
 var stamina: Stamina = Stamina.new()
 var is_sprinting: bool = false
 var is_crouching: bool = false
@@ -27,15 +31,14 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _hide_return: Transform3D
 
 @onready var _camera: Camera3D = $Camera
-@onready var _ray: RayCast3D = $Camera/InteractRay
+@onready var _interactor: Interactor = $Camera/InteractRay
 @onready var _flashlight: PlayerFlashlight = $Camera/Flashlight
 @onready var _shape: CollisionShape3D = $Shape
 @onready var _capsule: CapsuleShape3D = $Shape.shape
 
 
 func _ready() -> void:
-	_ray.target_position = Vector3.FORWARD * Tuning.INTERACT_DISTANCE
-	_ray.add_exception(self)
+	_interactor.prompt_changed.connect(prompt_changed.emit)
 	_camera.fov = Tuning.CAMERA_FOV
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -92,22 +95,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_camera.rotation.x = clampf(_camera.rotation.x - motion.relative.y * Tuning.MOUSE_SENSITIVITY, -1.5, 1.5)
 	elif event.is_action_pressed(&"flashlight"):
 		_flashlight.toggle()
-	elif event.is_action_pressed(&"interact"):
-		if is_hidden:
-			leave_hiding()
-		else:
-			var target := _target()
-			if target:
-				target.call("interact", self)
 
 
 func _physics_process(delta: float) -> void:
-	current_prompt = &""
 	if not is_alive or is_hidden:
 		return
-	var target := _target()
-	if target:
-		current_prompt = target.call("get_prompt")
 	var input := Vector2.ZERO
 	var wants_crouch: bool = false
 	var wants_sprint: bool = false
@@ -195,10 +187,3 @@ func _blocked_above() -> bool:
 	# thin trimesh slabs when the probe centre ends up inside them.
 	var rise: float = Tuning.STAND_HEIGHT - _capsule.height
 	return rise > 0.0 and test_move(global_transform, Vector3.UP * rise)
-
-
-func _target() -> Node:
-	var hit := _ray.get_collider() as Node
-	if hit and hit.is_in_group(&"interactable"):
-		return hit
-	return null
