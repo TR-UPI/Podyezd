@@ -49,7 +49,6 @@ func _place_items() -> void:
 
 func _on_entered() -> void:
 	$Environment.environment = interior_environment
-	$DoorSlam.play()
 	var monster := get_node_or_null("../Monster") as Node3D
 	if monster:
 		monster.show()
@@ -57,3 +56,9 @@ func _on_entered() -> void:
 	var audio := get_node_or_null("../Audio")
 	if audio:
 		audio.call("start_interior")
+		$DoorSlam.stream = preload("res://audio/shut.ogg")
+		var close := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		close.tween_interval(0.52)
+		close.tween_callback($DoorSlam.play)
+	else:
+		$DoorSlam.play()
