@@ -11,6 +11,8 @@ var scan := 0.0
 var stride := 0.0
 var motion := preload("res://monster/motion.gd").new()
 var travel := 0.0
+var recognition := 0.0
+var startle_cooldown := 0.0
 var next_point := Vector3.INF
 var previous_goal := Vector3.INF
 var points: Array[Node] = []
@@ -153,9 +155,13 @@ func _physics_process(delta: float) -> void:
 			next_point = _patrol_goal()
 	var old := brain.state
 	var perception := _perception(delta)
+	var was_stalking := brain.stalking
 	var decision := brain.tick(delta, perception)
+	startle_cooldown = maxf(0.0, startle_cooldown - delta)
+	recognition = maxf(0.0, recognition - delta)
 	if brain.state == &"KILL":
 		velocity = Vector3.ZERO
+		motion.reach = smoothstep(0.75, 1.15, float(perception.distance))
 		var facing: Vector3 = (perception.player - global_position).slide(Vector3.UP)
 		if facing.length_squared() > 0.001:
 			rotation.y = atan2(-facing.x, -facing.z)
@@ -170,7 +176,12 @@ func _physics_process(delta: float) -> void:
 		get_tree().get_first_node_in_group("player").call("play_death", self)
 		return
 	if brain.state == &"CHASE" and old != brain.state:
+		if not was_stalking and old != &"SEARCH" and startle_cooldown <= 0.0:
+			recognition = 0.38
+			startle_cooldown = 5.0
 		chase_started.emit()
+	if brain.state != &"CHASE":
+		recognition = 0.0
 	if brain.state == &"PATROL" and decision.target == next_point:
 		next_point = Vector3.INF
 	if previous_goal == Vector3.INF or previous_goal.distance_to(decision.target) > 0.18:
@@ -182,9 +193,13 @@ func _physics_process(delta: float) -> void:
 		dir.y = 0.0
 		dir = dir.normalized()
 		if dir.length_squared() > 0.01:
-			rotation.y = atan2(-dir.x, -dir.z)
+			var heading := atan2(-dir.x, -dir.z)
+			rotation.y = rotate_toward(rotation.y, heading, delta * (10.0 if brain.state == &"CHASE" else 4.5))
+			motion.look = clampf(angle_difference(rotation.y, heading), -0.72, 0.72)
 	elif decision.looking:
 		rotate_y(delta * 1.85)
+	if recognition > 0.0:
+		dir = Vector3.ZERO
 	velocity = dir * float(decision.speed)
 	velocity.y = -0.3 if is_on_floor() else -3.5
 	move_and_slide()

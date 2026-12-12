@@ -11,18 +11,25 @@ var clock := 0.0
 var move := 0.0
 var attack := 0.0
 var creep := 0.0
+var look := 0.0
+var jaw: Node3D
+var caught_time := 0.0
+var reach := 1.0
+var face_material := ShaderMaterial.new()
 
 func bind(model: Node3D) -> void:
 	pelvis = model.get_node("Pelvis")
 	spine = pelvis.get_node("Spine")
 	head = spine.get_node("Skull")
+	jaw = head.get_node_or_null("Jaw")
 	for side: String in ["L", "R"]:
 		legs.append(pelvis.get_node("Thigh" + side))
 		arms.append(spine.get_node("Arm" + side))
 	var worn := ShaderMaterial.new()
 	worn.shader = SURFACE
+	face_material.shader = SURFACE
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		part.material_override = worn
+		part.material_override = face_material if part == head or part == jaw else worn
 
 func pose(delta: float, travel: float, running: bool, stalking: bool, caught: bool) -> void:
 	clock += delta
@@ -30,14 +37,29 @@ func pose(delta: float, travel: float, running: bool, stalking: bool, caught: bo
 	move = move_toward(move, clampf(travel / maxf(delta,0.001) / 1.5, 0.0, 1.0), 6.0*delta)
 	attack = move_toward(attack, 1.0 if running or caught else 0.0, 5.0*delta)
 	creep = move_toward(creep, 1.0 if stalking else 0.0, 4.0*delta)
-	var breath := sin(clock*1.85)
-	var swing := sin(phase)*move
-	var lunge := 0.17 if caught else 0.0
-	pelvis.position.y = 0.99 - 0.03*absf(swing) - 0.035*creep
-	pelvis.rotation.y = swing*0.10
-	spine.rotation = Vector3(-0.125+0.109*attack-0.12*creep-lunge+0.018*breath,-0.20*swing,0.026*sin(clock)+0.037*swing)
-	head.rotation = Vector3(-0.17 + 0.11*attack + 0.19*creep + 0.025*breath,
-		0.1*swing + 0.064*sin(clock*0.73), -0.16+0.08*attack+0.04*sin(clock*2.4))
+	caught_time = caught_time + delta if caught else 0.0
+	var breath := sin(clock * 1.85)
+	var sway := (0.7 * sin(clock * 1.78) + 0.3 * sin(clock * 3.8)) * (1.0 - attack)
+	var swing := sin(phase + (1.0 - attack) * 0.26 * cos(phase)) * move
+	var snap := smoothstep(0.03, 0.23, caught_time)
+	var lunge := 0.39 * snap * reach
+	if caught:
+		face_material.set_shader_parameter("shock", snap * (0.86 + 0.14 * sin(26.0 * caught_time)))
+	var twitch := sin(caught_time * 52.0) * exp(-caught_time * 3.0)
+	pelvis.position.x = 0.023 * sway
+	pelvis.position.y = 0.99 - (0.025 - 0.016 * attack) * absf(swing) - 0.035 * creep
+	pelvis.rotation.y = swing * 0.10
+	spine.rotation = Vector3(-0.17 + 0.15 * attack - 0.12 * creep - lunge + 0.018 * breath,
+		-0.2 * swing, 0.095 * sway + 0.036 * swing)
+	var idle := Vector3(-0.13 + 0.19 * creep + 0.032 * breath, 0.12 * swing + 0.22 * sin(clock * 0.73),
+		-0.14 + 0.07 * sin(clock * 2.4))
+	# Counter-rotate against the torso so the gaze barely bobs in a sprint.
+	var fixed := Vector3(-0.035 + lunge * 0.61 + twitch * 0.13, 0.1 * swing, -spine.rotation.z - 0.055 - 0.21 * snap + twitch * 0.18)
+	head.rotation = idle.lerp(fixed, attack)
+	head.rotation.y += look
+	look = move_toward(look, 0.0, delta * 3.0)
+	if jaw:
+		jaw.rotation.x = -0.014 * (1.0 + breath) - 0.024 * attack - 0.41 * snap + twitch * 0.09
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
 		var knee := move * (0.21+0.68*attack) * maxf(0.0,-side*cos(phase))
@@ -46,6 +68,6 @@ func pose(delta: float, travel: float, running: bool, stalking: bool, caught: bo
 		var shin := legs[i].get_child(0) as Node3D
 		shin.rotation.x = -knee-0.19*creep
 		shin.get_child(0).rotation.x = -thigh-shin.rotation.x+0.3*knee
-		arms[i].rotation = Vector3(0.11-swing*side*(0.29+0.16*attack)+attack*0.35+lunge*3.0,
+		arms[i].rotation = Vector3(0.11-swing*side*(0.27-0.21*attack)+attack*0.12+lunge*3.0,
 			0.06*side,side*(0.028+attack*0.12))
 		arms[i].get_child(0).rotation.x = 0.06+0.21*attack+0.04*breath

@@ -5,6 +5,7 @@ render_mode cull_disabled, fog_disabled;
 varying vec3 local;
 // Pale skin barely glows, so the face shows out of total darkness at close range; cloth does not.
 uniform float skin_glow = 0.08;
+uniform float shock = 0.0;
 uniform float fade_begin = 5.0;
 uniform float fade_end = 13.0;
 
@@ -33,5 +34,8 @@ void fragment() {
 	SPECULAR = cloth ? 0.31 : 0.17;
 	float fade = 1.0 - smoothstep(fade_begin, fade_end, length(VERTEX));
 	EMISSION = cloth ? vec3(0.0) : ALBEDO * skin_glow * fade;
+	// Cold off-axis fill on the face during capture. Keep the sockets dark.
+	float side = max(0.0, dot(NORMAL, normalize(vec3(-0.68, -0.53, 0.51))));
+	EMISSION += ALBEDO * vec3(0.47, 0.77, 0.92) * shock * (0.2 + side);
 	ALBEDO *= fade;
 }

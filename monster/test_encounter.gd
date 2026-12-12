@@ -69,7 +69,7 @@ func encounter(route: String) -> void:
 	check(found, "Encounter failed: %s, tenant %s, player %s" % [route, tenant.position, player.position])
 	tenant.set("ai_enabled",false)
 	main.process_mode = Node.PROCESS_MODE_DISABLED
-	for voice: Node in main.find_children("*","AudioStreamPlayer3D",true,false):
+	for voice: Node in main.find_children("*","AudioStreamPlayer3D",true,false) + main.find_children("*","AudioStreamPlayer",true,false):
 		voice.call("stop")
 	OS.delay_msec(100)
 	main.queue_free()
