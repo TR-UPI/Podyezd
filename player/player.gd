@@ -1,17 +1,19 @@
 extends CharacterBody3D
 ## First-person player. Public API is the AGENTS.md §6 contract.
-## P1: walk/sprint/crouch with stamina. P2: footsteps. Still stubs: flashlight battery (P3), interactor (P4), death (P5).
+## P1: walk/sprint/crouch with stamina. P2: footsteps. P3: flashlight battery. Still stubs: interactor (P4), death (P5).
 
 ## One per step, on the head-bob dip. surface comes from the floor's "surface" meta, else &"concrete".
 signal footstep(surface: StringName)
 
 var is_hidden: bool = false
 var is_alive: bool = true
-var flashlight_on: bool = false:
+## True only while the light really burns (switched on and charged). The monster reads this.
+var flashlight_on: bool:
+	get:
+		return _flashlight != null and _flashlight.is_lit()
 	set(value):
-		flashlight_on = value
-		if is_node_ready():
-			_flashlight.visible = value
+		if _flashlight and _flashlight.switched_on != value:
+			_flashlight.toggle()
 ## Prompt key of the interactable under the crosshair (&"" = nothing). Read by the HUD.
 var current_prompt: StringName = &""
 var stamina: Stamina = Stamina.new()
@@ -26,7 +28,7 @@ var _hide_return: Transform3D
 
 @onready var _camera: Camera3D = $Camera
 @onready var _ray: RayCast3D = $Camera/InteractRay
-@onready var _flashlight: SpotLight3D = $Camera/Flashlight
+@onready var _flashlight: PlayerFlashlight = $Camera/Flashlight
 @onready var _shape: CollisionShape3D = $Shape
 @onready var _capsule: CapsuleShape3D = $Shape.shape
 
@@ -34,7 +36,6 @@ var _hide_return: Transform3D
 func _ready() -> void:
 	_ray.target_position = Vector3.FORWARD * Tuning.INTERACT_DISTANCE
 	_ray.add_exception(self)
-	_flashlight.visible = flashlight_on
 	_camera.fov = Tuning.CAMERA_FOV
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -90,7 +91,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		rotate_y(-motion.relative.x * Tuning.MOUSE_SENSITIVITY)
 		_camera.rotation.x = clampf(_camera.rotation.x - motion.relative.y * Tuning.MOUSE_SENSITIVITY, -1.5, 1.5)
 	elif event.is_action_pressed(&"flashlight"):
-		flashlight_on = not flashlight_on
+		_flashlight.toggle()
 	elif event.is_action_pressed(&"interact"):
 		if is_hidden:
 			leave_hiding()

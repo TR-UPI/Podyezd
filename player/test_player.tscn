@@ -25,14 +25,17 @@ script/source = "extends Label
 
 func _ready() -> void:
 	get_node(\"/root/Noise\").set(\"log_noise\", true)
+	# Flashlight drains x10 here: dies in 12 s, flickers from ~9.6 s.
+	get_tree().get_first_node_in_group(&\"player\").get_node(\"Camera/Flashlight\").drain_scale = 10.0
 
 func _process(_delta: float) -> void:
 	var p := get_tree().get_first_node_in_group(&\"player\")
 	if p:
-		text = \"stamina %3d%%%s  %s%s  y=%.2f\" % [
+		var light = p.get_node(\"Camera/Flashlight\")
+		text = \"stamina %3d%%%s  %s%s  y=%.2f  light %.0fs%s\" % [
 			roundi(p.stamina.value * 100.0), \" (tired)\" if p.stamina.exhausted else \"\",
 			\"SPRINT\" if p.is_sprinting else \"\", \" CROUCH\" if p.is_crouching else \"\",
-			p.global_position.y]
+			p.global_position.y, light.battery.charge, \" ON\" if p.flashlight_on else \"\"]
 "
 
 [node name="TestPlayer" type="Node3D"]
