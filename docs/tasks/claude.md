@@ -3,6 +3,7 @@
 Читать вместе с `AGENTS.md`. Твои папки: `project.godot`, `core/`, `player/`, `items/`, `ui/`, `data/strings.json`.
 Формат задачи: **файлы → что сделать → готово, когда → зависит от**.
 Берёшь задачу — пишешь напарнику «беру P3». Коммит начинается с ID.
+Порядок и время по минутам — в `claude_steps.md`.
 
 ---
 
@@ -13,7 +14,7 @@
 3. `Game.start_run()` / `go_to_menu()` через `get_tree().change_scene_to_file`. Пока `main.tscn` нет — `push_warning`.
 4. `tuning.gd` — `class_name Tuning`, все числа из §3 как `const`.
 5. `Strings`: грузит JSON, `t()` возвращает ключ, если перевода нет (чтобы сразу видеть пропуски).
-6. Input Map (§6) и имена слоёв уже частично в `project.godot` — добавить действия ввода через редактор.
+6. Имена слоёв уже в `project.godot`; Input Map (§6) дописать туда же текстом и проверить в редакторе.
 7. Главная сцена — временная `ui/main_menu.tscn` с одной кнопкой «Играть».
 
 **Готово, когда:** проект запускается без ошибок; из консоли `Game.add_item(&"fuse")` → `Game.has_item(&"fuse") == true`.
@@ -57,7 +58,7 @@
 **Готово, когда:** наводишься на заглушку предмета — в выводе ключ подсказки; `E` вызывает метод.
 
 ## P5 — скример
-**Файлы:** `player/player.gd`, `player/death.gd`, `art/sounds/scream.ogg`.
+**Файлы:** `player/player.gd`, `player/death.gd`, `art/sounds/scream.wav`.
 - `play_death(monster)`: `is_alive = false`, `input_locked = true`, камера за 0.15 с поворачивается к `monster.get_face_anchor()`, лёгкая тряска, звук 1.5 с, затемнение 1 с, `Game.deaths += 1`, `Game.player_died.emit()`.
 - Скример должен работать и с заглушкой монстра (если `get_face_anchor` нет — смотреть на `global_position + Vector3.UP * 1.8`).
 
