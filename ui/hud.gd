@@ -67,8 +67,11 @@ func _fit_picture() -> void:
 	var source := Vector2(Tuning.RENDER_WIDTH, Tuning.RENDER_HEIGHT)
 	var picture: Vector2 = source * minf(screen.x / source.x, screen.y / source.y)
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
-	position = ((screen - picture) * 0.5).floor()
+	# Size first: with grow direction BOTH, resizing after positioning shifts the rect by half the change.
+	grow_horizontal = Control.GROW_DIRECTION_END
+	grow_vertical = Control.GROW_DIRECTION_END
 	size = picture.floor()
+	position = ((screen - picture) * 0.5).floor()
 
 
 func _show_objective(key: StringName) -> void:
