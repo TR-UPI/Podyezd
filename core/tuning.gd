@@ -42,6 +42,11 @@ const NOISE_CROUCH: float = 0.0
 const NOISE_DOOR: float = 10.0
 const NOISE_BOTTLE: float = 14.0
 
+# --- Bottle (m/s, m, s) ---
+const BOTTLE_THROW_SPEED: float = 8.0
+const BOTTLE_SPAWN_AHEAD: float = 0.4       # in front of the camera, so it does not start inside the player
+const BOTTLE_LIFETIME: float = 10.0         # removed if it never hits anything
+
 # --- Doors (deg, s) ---
 const DOOR_OPEN_ANGLE_DEG: float = 90.0
 const DOOR_OPEN_TIME: float = 0.4

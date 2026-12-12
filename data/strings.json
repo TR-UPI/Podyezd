@@ -19,6 +19,7 @@
   "pause_menu":           { "ru": "В меню",                   "en": "Main menu" },
   "hud_light":            { "ru": "Фонарик",                  "en": "Torch" },
   "hud_stamina":          { "ru": "Дыхание",                  "en": "Breath" },
+  "hud_bottle":           { "ru": "[ЛКМ] Бросить бутылку",    "en": "[LMB] Throw a bottle" },
   "prompt_enter":         { "ru": "Войти",                    "en": "Enter" },
   "prompt_take":          { "ru": "Взять",                    "en": "Take" },
   "prompt_take_panel_key": { "ru": "Взять ключ от щитка",      "en": "Take the fuse box key" },

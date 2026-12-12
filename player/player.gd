@@ -12,6 +12,10 @@ signal stamina_changed(value: float)
 signal light_changed(fraction: float, lit: bool)
 ## The death scare has started (Game.player_died follows after the fade).
 signal died
+## A bottle left the inventory and is flying (I5). For the HUD's bottle count.
+signal bottle_thrown
+
+const BOTTLE: PackedScene = preload("res://items/bottle_thrown.tscn")
 
 const DEATH_SCREEN: String = "res://ui/death_screen.tscn"
 
@@ -128,6 +132,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		_camera.rotation.x = clampf(_camera.rotation.x - turn.y, -1.5, 1.5)
 	elif event.is_action_pressed(&"flashlight"):
 		_flashlight.toggle()
+	elif event.is_action_pressed(&"throw"):
+		throw_bottle()
+
+
+## Throws one bottle from the inventory where the camera looks. False if there is none to throw.
+func throw_bottle() -> bool:
+	if not is_alive or is_hidden or not Game.has_item(&"bottle"):
+		return false
+	Game.remove_item(&"bottle")
+	var bottle := BOTTLE.instantiate() as RigidBody3D
+	var forward: Vector3 = -_camera.global_basis.z
+	get_parent().add_child(bottle)
+	bottle.global_position = _camera.global_position + forward * Tuning.BOTTLE_SPAWN_AHEAD
+	bottle.call(&"launch", forward, velocity)
+	bottle_thrown.emit()
+	return true
 
 
 func _physics_process(delta: float) -> void:

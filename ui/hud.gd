@@ -1,6 +1,7 @@
 extends Control
 ## HUD (U1), drawn at full resolution over the 320x240 world (AGENTS.md §7).
-## Objective, flashlight charge, stamina (only when not full), interaction prompt, crosshair.
+## Objective, flashlight charge, stamina (only when not full), interaction prompt, crosshair,
+## and the bottle throw hint (I5) while bottles are carried.
 ## Everything updates from signals; _process only runs until the player is found.
 
 const LOW_LIGHT: Color = Color(0.9, 0.25, 0.2)
@@ -17,6 +18,7 @@ const DOT_ACTIVE: Color = Color(1, 1, 1, 0.9)
 @onready var _stamina_box: Control = %StaminaBox
 @onready var _stamina_label: Label = %StaminaLabel
 @onready var _stamina_bar: ProgressBar = %StaminaBar
+@onready var _bottles: Label = %Bottles
 
 var _player: Node = null
 var _prompt_key: StringName = &""
@@ -31,6 +33,7 @@ func _ready() -> void:
 	_light_bar.add_theme_stylebox_override(&"fill", _light_fill)
 	_stamina_box.modulate.a = 0.0
 	Game.objective_changed.connect(_show_objective)
+	Game.item_picked.connect(func(_id: StringName) -> void: _show_bottles())
 	Strings.language_changed.connect(_refresh_texts)
 	_objective_key = Game.get_objective()
 	_refresh_texts()
@@ -46,6 +49,7 @@ func _process(_delta: float) -> void:
 	player.connect(&"stamina_changed", _show_stamina)
 	player.connect(&"light_changed", _show_light)
 	player.connect(&"died", hide)
+	player.connect(&"bottle_thrown", _show_bottles)
 	_show_prompt(player.get(&"current_prompt"))
 	var light: Node = player.get_node_or_null(^"Camera/Flashlight")
 	if light:
@@ -88,8 +92,16 @@ func _show_light(fraction: float, lit: bool) -> void:
 	_light_fill.bg_color = LOW_LIGHT if low else (LIGHT_ON if lit else LIGHT_OFF)
 
 
+## Throw hint with the count, only while there is a bottle to throw.
+func _show_bottles() -> void:
+	var count: int = Game.inventory.count(&"bottle")
+	_bottles.visible = count > 0
+	_bottles.text = "%s x%d" % [Strings.t(&"hud_bottle"), count]
+
+
 func _refresh_texts() -> void:
 	_show_objective(_objective_key)
 	_show_prompt(_prompt_key)
 	_light_label.text = Strings.t(&"hud_light")
 	_stamina_label.text = Strings.t(&"hud_stamina")
+	_show_bottles()
