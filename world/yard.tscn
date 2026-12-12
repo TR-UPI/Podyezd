@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/models/dvor17.glb" id="1_model"]
+[ext_resource type="Script" path="res://world/yard_entrance.gd" id="2_entry"]
+
+[sub_resource type="BoxShape3D" id="Box_Ground"]
+size = Vector3(43.8, 0.5, 30.7)
+
+[sub_resource type="BoxShape3D" id="Box_House17"]
+size = Vector3(44.4, 16, 9.3)
+
+[sub_resource type="BoxShape3D" id="Box_House15"]
+size = Vector3(9.3, 16, 32.4)
+
+[sub_resource type="BoxShape3D" id="Box_House19"]
+size = Vector3(9.3, 16, 32.4)
+
+[sub_resource type="BoxShape3D" id="Box_Garages"]
+size = Vector3(44.5, 4.2, 7.3)
+
+[sub_resource type="BoxShape3D" id="Box_Porch15"]
+size = Vector3(2.43, 3.1, 5.7)
+
+[sub_resource type="BoxShape3D" id="Box_Porch19"]
+size = Vector3(2.43, 3.1, 5.7)
+
+[sub_resource type="BoxShape3D" id="Box_Porch17Floor"]
+size = Vector3(3.66, 0.45, 1.5)
+
+[sub_resource type="BoxShape3D" id="Box_Porch17Ramp"]
+size = Vector3(3.66, 0.1, 0.84)
+
+[sub_resource type="BoxShape3D" id="Box_Porch17WallL"]
+size = Vector3(0.25, 2.8, 1.6)
+
+[sub_resource type="BoxShape3D" id="Box_Porch17WallR"]
+size = Vector3(0.25, 2.8, 1.6)
+
+[sub_resource type="BoxShape3D" id="Box_EntryShape"]
+size = Vector3(1.3, 2.1, 0.2)
+
+[node name="Yard" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, 12)
+
+[node name="Bounds" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Ground" type="CollisionShape3D" parent="Bounds"]
+position = Vector3(0, -0.25, -0.55)
+shape = SubResource("Box_Ground")
+
+[node name="House17" type="CollisionShape3D" parent="Bounds"]
+position = Vector3(0, 8, -20.55)
+shape = SubResource("Box_House17")
+
+[node name="House15" type="CollisionShape3D" parent="Bounds"]
+position = Vector3(-26.55, 8, 0)
+shape = SubResource("Box_House15")
+
+[node name="House19" type="CollisionShape3D" parent="Bounds"]
+position = Vector3(26.55, 8, 0)
+shape = SubResource("Box_House19")
+
+[node name="Garages" type="CollisionShape3D" parent="Bounds"]
+position = Vector3(0.25, 2.1, 18.45)
+shape = SubResource("Box_Garages")
+
+[node name="Porch15" type="CollisionShape3D" parent="Bounds"]
+position = Vector3(-20.9, 1.55, 0)
+shape = SubResource("Box_Porch15")
+
+[node name="Porch19" type="CollisionShape3D" parent="Bounds"]
+position = Vector3(20.9, 1.55, 0)
+shape = SubResource("Box_Porch19")
+
+[node name="Porch17Floor" type="CollisionShape3D" parent="Bounds"]
+position = Vector3(0, 0.225, -15.15)
+shape = SubResource("Box_Porch17Floor")
+
+[node name="Porch17Ramp" type="CollisionShape3D" parent="Bounds"]
+position = Vector3(0, 0.17, -14.05)
+shape = SubResource("Box_Porch17Ramp")
+rotation = Vector3(0.57072267, 0, 0)
+
+[node name="Porch17WallL" type="CollisionShape3D" parent="Bounds"]
+position = Vector3(-1.7, 1.4, -15.2)
+shape = SubResource("Box_Porch17WallL")
+
+[node name="Porch17WallR" type="CollisionShape3D" parent="Bounds"]
+position = Vector3(1.7, 1.4, -15.2)
+shape = SubResource("Box_Porch17WallR")
+
+[node name="Entrance" type="StaticBody3D" parent="." node_paths=PackedStringArray("yard_root") groups=["interactable"]]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("2_entry")
+yard_root = NodePath("..")
+
+[node name="EntryShape" type="CollisionShape3D" parent="Entrance"]
+position = Vector3(0, 1.52, -15.7)
+shape = SubResource("Box_EntryShape")
+
+[node name="Transition" type="CanvasLayer" parent="."]
+layer = 95
+
+[node name="Black" type="ColorRect" parent="Transition"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

@@ -1,0 +1,527 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/yard.tscn" id="1_yard"]
+[ext_resource type="Script" path="res://world/level.gd" id="2_level"]
+[ext_resource type="AudioStream" path="res://audio/yard_slam.wav" id="3_slam"]
+
+[ext_resource type="PackedScene" path="res://world/floor_typical.tscn" id="floor_typical"]
+[ext_resource type="PackedScene" path="res://world/flights.tscn" id="flights"]
+[ext_resource type="PackedScene" path="res://world/basement.tscn" id="basement"]
+[ext_resource type="PackedScene" path="res://world/flat_12.tscn" id="flat_12"]
+[ext_resource type="NavigationMesh" path="res://world/stairs_nav.tres" id="Nav"]
+[ext_resource type="Script" path="res://world/door_code_label.gd" id="code"]
+[sub_resource type="Environment" id="Outside"]
+background_mode = 1
+background_color = Color(0.08, 0.105, 0.16, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.1, 0.12, 0.18, 1)
+ambient_light_energy = 0.3
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.1, 0.13, 0.19, 1)
+fog_density = 0.75
+fog_depth_begin = 5.0
+fog_depth_end = 37.0
+
+[sub_resource type="Environment" id="Inside"]
+background_mode = 1
+background_color = Color(0.01, 0.014, 0.021, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.11, 0.13, 0.2, 1)
+ambient_light_energy = 0.25
+
+fog_enabled = true
+fog_mode = 1
+fog_depth_begin = 2.0
+fog_depth_end = 12.0
+fog_density = 1.0
+fog_light_color = Color(0.021,0.029,0.04,1)
+[sub_resource type="StandardMaterial3D" id="Lime"]
+albedo_color = Color(0.663, 0.639, 0.541, 1)
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.157, 0.161, 0.192, 1)
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.345, 0.243, 0.184, 1)
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.741, 0.576, 0.337, 1)
+
+[sub_resource type="StandardMaterial3D" id="Enamel"]
+albedo_color = Color(0.329, 0.404, 0.376, 1)
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.071, 0.078, 0.102, 1)
+
+[node name="Level" type="Node3D"]
+script = ExtResource("2_level")
+interior_environment = SubResource("Inside")
+
+[node name="Yard" parent="." instance=ExtResource("1_yard")]
+position = Vector3(0, 0, 100)
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Outside")
+
+[node name="DoorSlam" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 1.2, 3.25)
+stream = ExtResource("3_slam")
+volume_db = -6.0
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("Nav")
+
+[node name="Interior" type="Node3D" parent="NavigationRegion3D" groups=["navmesh_source"]]
+
+[node name="InteriorEntry" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["interior_entry"]]
+position = Vector3(0, 0.05, 2.25)
+
+[node name="Floor1" parent="NavigationRegion3D/Interior" instance=ExtResource("floor_typical")]
+position = Vector3(0, 0, 0)
+
+[node name="Stairs0" parent="NavigationRegion3D/Interior" instance=ExtResource("flights")]
+position = Vector3(0, -3, 0)
+
+[node name="Point1" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["patrol_point"]]
+position = Vector3(2.33, 0.05, 1.75)
+
+[node name="EastDoor0" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(4.08, 1.12, 1.51)
+size = Vector3(0.22, 2.24, 1.61)
+material = SubResource("Wood")
+use_collision = true
+
+[node name="PowerLamp" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(0, 2.5, 1.75)
+light_color = Color(1, 0.69, 0.32, 1)
+light_energy = 0
+omni_range = 5.3
+
+[node name="Number0" type="Label3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.06, 2.15, 0.025)
+text = "1"
+font_size = 85
+pixel_size = 0.005
+modulate = Color(0.59,0.69,0.61,1)
+
+[node name="Floor2" parent="NavigationRegion3D/Interior" instance=ExtResource("floor_typical")]
+position = Vector3(0, 3, 0)
+
+[node name="Stairs1" parent="NavigationRegion3D/Interior" instance=ExtResource("flights")]
+position = Vector3(0, 0, 0)
+
+[node name="Point2" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["patrol_point"]]
+position = Vector3(-2.33, 3.05, 1.75)
+
+[node name="EastDoor1" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(4.08, 4.12, 1.51)
+size = Vector3(0.22, 2.24, 1.61)
+material = SubResource("Wood")
+use_collision = true
+
+[node name="Flicker1" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(0, 5.5, 1.75)
+light_color = Color(1, 0.69, 0.32, 1)
+light_energy = 0.46
+omni_range = 5.3
+
+[node name="Number1" type="Label3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.65, 4.8, 0.025)
+text = "2"
+font_size = 85
+pixel_size = 0.005
+modulate = Color(0.59,0.69,0.61,1)
+
+[node name="Floor3" parent="NavigationRegion3D/Interior" instance=ExtResource("floor_typical")]
+position = Vector3(0, 6, 0)
+
+[node name="Stairs2" parent="NavigationRegion3D/Interior" instance=ExtResource("flights")]
+position = Vector3(0, 3, 0)
+
+[node name="Point3" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["patrol_point"]]
+position = Vector3(2.33, 6.05, 1.75)
+
+[node name="Flicker2" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(0, 8.5, 1.75)
+light_color = Color(1, 0.69, 0.32, 1)
+light_energy = 0.46
+omni_range = 5.3
+
+[node name="Number2" type="Label3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.65, 7.8, 0.025)
+text = "3"
+font_size = 85
+pixel_size = 0.005
+modulate = Color(0.59,0.69,0.61,1)
+
+[node name="Floor4" parent="NavigationRegion3D/Interior" instance=ExtResource("floor_typical")]
+position = Vector3(0, 9, 0)
+
+[node name="Stairs3" parent="NavigationRegion3D/Interior" instance=ExtResource("flights")]
+position = Vector3(0, 6, 0)
+
+[node name="Point4" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["patrol_point"]]
+position = Vector3(-2.33, 9.05, 1.75)
+
+[node name="EastDoor3" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(4.08, 10.12, 1.51)
+size = Vector3(0.22, 2.24, 1.61)
+material = SubResource("Wood")
+use_collision = true
+
+[node name="Number3" type="Label3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.65, 10.8, 0.025)
+text = "4"
+font_size = 85
+pixel_size = 0.005
+modulate = Color(0.59,0.69,0.61,1)
+
+[node name="Floor5" parent="NavigationRegion3D/Interior" instance=ExtResource("floor_typical")]
+position = Vector3(0, 12, 0)
+
+[node name="Stairs4" parent="NavigationRegion3D/Interior" instance=ExtResource("flights")]
+position = Vector3(0, 9, 0)
+
+[node name="Point5" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["patrol_point"]]
+position = Vector3(2.33, 12.05, 1.75)
+
+[node name="EastDoor4" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(4.08, 13.12, 1.51)
+size = Vector3(0.22, 2.24, 1.61)
+material = SubResource("Wood")
+use_collision = true
+
+[node name="Number4" type="Label3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.65, 13.8, 0.025)
+text = "5"
+font_size = 85
+pixel_size = 0.005
+modulate = Color(0.59,0.69,0.61,1)
+
+[node name="Roof" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(0, 14.91, -0.65)
+size = Vector3(8.3, 0.18, 9.5)
+material = SubResource("Lime")
+use_collision = true
+
+[node name="TopRail" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(-1, 12.5, 0.024)
+size = Vector3(2, 0.99, 0.09)
+material = SubResource("Enamel")
+use_collision = true
+
+[node name="Basement" parent="NavigationRegion3D/Interior" instance=ExtResource("basement")]
+position = Vector3(0, -3, 0)
+
+[node name="Flat12" parent="NavigationRegion3D/Interior" instance=ExtResource("flat_12")]
+position = Vector3(0, 6, 0)
+
+[node name="PointCellarA" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["patrol_point"]]
+position = Vector3(-2.6, -2.95, 2.53)
+
+[node name="PointCellarB" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["patrol_point"]]
+position = Vector3(2.65, -2.95, 6.97)
+
+[node name="Chute" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(-3.47, 13.4, 0.55)
+size = Vector3(0.7, 2.8, 0.76)
+material = SubResource("Iron")
+use_collision = true
+
+[node name="Hatch" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(-3.47, 13, 0.99)
+size = Vector3(0.58, 0.47, 0.18)
+material = SubResource("Enamel")
+
+[node name="Code" type="Label3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(-2.53, 13.52, 0.045)
+script = ExtResource("code")
+font_size = 72
+pixel_size = 0.0065
+outline_size = 3
+modulate = Color(0.95,0.84,0.62,1)
+
+[node name="ClosedDoor" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(0, 1.09, 3.81)
+size = Vector3(1.31, 2.18, 0.14)
+material = SubResource("Iron")
+
+[node name="Handle" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(0.48, 0.96, 3.69)
+size = Vector3(0.23, 0.06, 0.13)
+material = SubResource("Brass")
+
+[node name="IntercomCase" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(-1.1, 1.36, 3.78)
+size = Vector3(0.35, 0.56, 0.16)
+material = SubResource("Enamel")
+
+[node name="IntercomLight" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(-1.1, 1.44, 3.55)
+light_color = Color(0.21,1,0.45, 1)
+light_energy = 0
+omni_range = 0.92
+
+[node name="Mailbox0" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.33,1.14,0.15)
+size = Vector3(0.35,0.38,0.19)
+material = SubResource("Enamel")
+
+[node name="Slot0" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.33,1.23,0.251)
+size = Vector3(0.24,0.032,0.03)
+material = SubResource("Dark")
+
+[node name="Lock0" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.44,1.07,0.26)
+size = Vector3(0.043,0.044,0.03)
+material = SubResource("Brass")
+
+[node name="Mailbox1" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.69,1.14,0.15)
+size = Vector3(0.35,0.38,0.19)
+material = SubResource("Enamel")
+
+[node name="Slot1" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.69,1.23,0.251)
+size = Vector3(0.24,0.032,0.03)
+material = SubResource("Dark")
+
+[node name="Lock1" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.8,1.07,0.26)
+size = Vector3(0.043,0.044,0.03)
+material = SubResource("Brass")
+
+[node name="Mailbox2" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.05,1.14,0.15)
+size = Vector3(0.35,0.38,0.19)
+material = SubResource("Enamel")
+
+[node name="Slot2" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.05,1.23,0.251)
+size = Vector3(0.24,0.032,0.03)
+material = SubResource("Dark")
+
+[node name="Lock2" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.16,1.07,0.26)
+size = Vector3(0.043,0.044,0.03)
+material = SubResource("Brass")
+
+[node name="Mailbox3" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.41,1.14,0.15)
+size = Vector3(0.35,0.38,0.19)
+material = SubResource("Enamel")
+
+[node name="Slot3" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.41,1.23,0.251)
+size = Vector3(0.24,0.032,0.03)
+material = SubResource("Dark")
+
+[node name="Lock3" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.52,1.07,0.26)
+size = Vector3(0.043,0.044,0.03)
+material = SubResource("Brass")
+
+[node name="Mailbox4" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.77,1.14,0.15)
+size = Vector3(0.35,0.38,0.19)
+material = SubResource("Enamel")
+
+[node name="Slot4" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.77,1.23,0.251)
+size = Vector3(0.24,0.032,0.03)
+material = SubResource("Dark")
+
+[node name="Lock4" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.88,1.07,0.26)
+size = Vector3(0.043,0.044,0.03)
+material = SubResource("Brass")
+
+[node name="Mailbox5" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.33,1.54,0.15)
+size = Vector3(0.35,0.38,0.19)
+material = SubResource("Enamel")
+
+[node name="Slot5" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.33,1.63,0.251)
+size = Vector3(0.24,0.032,0.03)
+material = SubResource("Dark")
+
+[node name="Lock5" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.44,1.47,0.26)
+size = Vector3(0.043,0.044,0.03)
+material = SubResource("Brass")
+
+[node name="Mailbox6" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.69,1.54,0.15)
+size = Vector3(0.35,0.38,0.19)
+material = SubResource("Enamel")
+
+[node name="Slot6" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.69,1.63,0.251)
+size = Vector3(0.24,0.032,0.03)
+material = SubResource("Dark")
+
+[node name="Lock6" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(2.8,1.47,0.26)
+size = Vector3(0.043,0.044,0.03)
+material = SubResource("Brass")
+
+[node name="Mailbox7" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.05,1.54,0.15)
+size = Vector3(0.35,0.38,0.19)
+material = SubResource("Enamel")
+
+[node name="Slot7" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.05,1.63,0.251)
+size = Vector3(0.24,0.032,0.03)
+material = SubResource("Dark")
+
+[node name="Lock7" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.16,1.47,0.26)
+size = Vector3(0.043,0.044,0.03)
+material = SubResource("Brass")
+
+[node name="Mailbox8" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.41,1.54,0.15)
+size = Vector3(0.35,0.38,0.19)
+material = SubResource("Enamel")
+
+[node name="Slot8" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.41,1.63,0.251)
+size = Vector3(0.24,0.032,0.03)
+material = SubResource("Dark")
+
+[node name="Lock8" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.52,1.47,0.26)
+size = Vector3(0.043,0.044,0.03)
+material = SubResource("Brass")
+
+[node name="Mailbox9" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.77,1.54,0.15)
+size = Vector3(0.35,0.38,0.19)
+material = SubResource("Enamel")
+
+[node name="Slot9" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.77,1.63,0.251)
+size = Vector3(0.24,0.032,0.03)
+material = SubResource("Dark")
+
+[node name="Lock9" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.88,1.47,0.26)
+size = Vector3(0.043,0.044,0.03)
+material = SubResource("Brass")
+
+
+[node name="FlatNumber" type="Label3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.976, 8.47, 1.51)
+rotation = Vector3(0, -1.5708, 0)
+text = "12"
+font_size = 68
+pixel_size = 0.004
+modulate = Color(0.94, 0.8, 0.52, 1)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="PanelKey" type="Marker3D" parent="Items"]
+position = Vector3(10.45, 6.92, -2.8)
+rotation = Vector3(0, 0, 0)
+metadata/scene = "pickup"
+metadata/item = "panel_key"
+
+[node name="Fuse" type="Marker3D" parent="Items"]
+position = Vector3(-3.49, -2.04, 7.4)
+rotation = Vector3(0, 0, 0)
+metadata/scene = "pickup"
+metadata/item = "fuse"
+
+[node name="Battery2" type="Marker3D" parent="Items"]
+position = Vector3(0.4, 3.8, -4.97)
+rotation = Vector3(0, 0, 0)
+metadata/scene = "pickup"
+metadata/item = "battery"
+
+[node name="Battery4" type="Marker3D" parent="Items"]
+position = Vector3(-2.6, 9.15, 0.49)
+rotation = Vector3(0, 0, 0)
+metadata/scene = "pickup"
+metadata/item = "battery"
+
+[node name="BatteryB" type="Marker3D" parent="Items"]
+position = Vector3(2.45, -2.85, 7.21)
+rotation = Vector3(0, 0, 0)
+metadata/scene = "pickup"
+metadata/item = "battery"
+
+[node name="Bottle2" type="Marker3D" parent="Items"]
+position = Vector3(-3.4, 3.15, 2.82)
+rotation = Vector3(0, 0, 0)
+metadata/scene = "pickup"
+metadata/item = "bottle"
+
+[node name="BottleA" type="Marker3D" parent="Items"]
+position = Vector3(1.96, -2.85, 3.66)
+rotation = Vector3(0, 0, 0)
+metadata/scene = "pickup"
+metadata/item = "bottle"
+
+[node name="BottleB" type="Marker3D" parent="Items"]
+position = Vector3(-2.96, -2.85, 1.17)
+rotation = Vector3(0, 0, 0)
+metadata/scene = "pickup"
+metadata/item = "bottle"
+
+[node name="BottleC" type="Marker3D" parent="Items"]
+position = Vector3(2.27, -2.85, 5.51)
+rotation = Vector3(0, 0, 0)
+metadata/scene = "pickup"
+metadata/item = "bottle"
+
+[node name="FuseBox" type="Marker3D" parent="Items"]
+position = Vector3(-2.71, 1.38, 0.22)
+rotation = Vector3(0, 0, 0)
+metadata/scene = "fuse_box"
+
+[node name="Intercom" type="Marker3D" parent="Items"]
+position = Vector3(-1.1, 1.37, 3.61)
+rotation = Vector3(0, 3.14159, 0)
+metadata/scene = "intercom"
+
+[node name="ExitDoor" type="Marker3D" parent="Items"]
+position = Vector3(0, 0, 3.64)
+rotation = Vector3(0, 3.14159, 0)
+metadata/scene = "door"
+
+[node name="FlatDoor" type="Marker3D" parent="Items"]
+position = Vector3(4.05, 6, 1.51)
+rotation = Vector3(0, -1.5708, 0)
+metadata/scene = "door"
+
+[node name="ClosetFlat" type="Marker3D" parent="Items"]
+position = Vector3(10.48, 6, 3.25)
+rotation = Vector3(0, 3.14159, 0)
+metadata/scene = "hide_closet"
+
+[node name="ClosetFlatFootprint" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(10.48, 7.05, 3.25)
+visible = false
+size = Vector3(1.14, 2.1, 0.91)
+use_collision = true
+collision_layer = 32
+collision_mask = 0
+
+[node name="ClosetCellar" type="Marker3D" parent="Items"]
+position = Vector3(3.35, -3, 3.76)
+rotation = Vector3(0, 3.14159, 0)
+metadata/scene = "hide_closet"
+
+[node name="ClosetCellarFootprint" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.35, -1.95, 3.76)
+visible = false
+size = Vector3(1.14, 2.1, 0.91)
+use_collision = true
+collision_layer = 32
+collision_mask = 0
+
+[connection signal="entered" from="Yard/Entrance" to="." method="_on_entered"]

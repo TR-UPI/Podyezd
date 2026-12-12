@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.271, 0.275, 0.267, 1)
+
+[sub_resource type="StandardMaterial3D" id="Paint"]
+albedo_color = Color(0.161, 0.329, 0.278, 1)
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.157, 0.161, 0.192, 1)
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.345, 0.243, 0.184, 1)
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.071, 0.078, 0.102, 1)
+
+[node name="Flights" type="Node3D"]
+
+[node name="HalfLanding" type="CSGBox3D" parent="."]
+position = Vector3(0, 1.41, -4.1)
+size = Vector3(4, 0.18, 2.2)
+material = SubResource("Stone")
+use_collision = true
+
+[node name="Step0_0" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 0.03, -0.15)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step0_1" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 0.18, -0.45)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step0_2" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 0.33, -0.75)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step0_3" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 0.48, -1.05)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step0_4" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 0.63, -1.35)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step0_5" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 0.78, -1.65)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step0_6" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 0.93, -1.95)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step0_7" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 1.08, -2.25)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step0_8" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 1.23, -2.55)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step0_9" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 1.38, -2.85)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Ramp0" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 0.683, -1.5)
+size = Vector3(1.92, 0.12, 3.3541)
+material = SubResource("Dark")
+use_collision = true
+rotation = Vector3(0.46365, 0, 0)
+visible = false
+
+[node name="Stringer0" type="CSGBox3D" parent="."]
+position = Vector3(-1.04, 0.59, -1.5)
+size = Vector3(1.92, 0.115, 3.3541)
+material = SubResource("Paint")
+rotation = Vector3(0.46365, 0, 0)
+
+[node name="Handrail0" type="CSGBox3D" parent="."]
+position = Vector3(-0.085, 1.73, -1.5)
+size = Vector3(0.1, 0.09, 3.39)
+material = SubResource("Wood")
+rotation = Vector3(0.46365, 0, 0)
+
+[node name="Bar0_0" type="CSGBox3D" parent="."]
+position = Vector3(-0.085, 0.47, -0.05)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Bar0_1" type="CSGBox3D" parent="."]
+position = Vector3(-0.085, 0.76, -0.63)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Bar0_2" type="CSGBox3D" parent="."]
+position = Vector3(-0.085, 1.05, -1.21)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Bar0_3" type="CSGBox3D" parent="."]
+position = Vector3(-0.085, 1.34, -1.79)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Bar0_4" type="CSGBox3D" parent="."]
+position = Vector3(-0.085, 1.63, -2.37)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Bar0_5" type="CSGBox3D" parent="."]
+position = Vector3(-0.085, 1.92, -2.95)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Step1_0" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 1.53, -2.85)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step1_1" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 1.68, -2.55)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step1_2" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 1.83, -2.25)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step1_3" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 1.98, -1.95)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step1_4" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 2.13, -1.65)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step1_5" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 2.28, -1.35)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step1_6" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 2.43, -1.05)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step1_7" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 2.58, -0.75)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step1_8" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 2.73, -0.45)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Step1_9" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 2.88, -0.15)
+size = Vector3(1.92, 0.18, 0.3)
+material = SubResource("Stone")
+
+[node name="Ramp1" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 2.183, -1.5)
+size = Vector3(1.92, 0.12, 3.3541)
+material = SubResource("Dark")
+use_collision = true
+rotation = Vector3(-0.46365, 0, 0)
+visible = false
+
+[node name="Stringer1" type="CSGBox3D" parent="."]
+position = Vector3(1.04, 2.09, -1.5)
+size = Vector3(1.92, 0.115, 3.3541)
+material = SubResource("Paint")
+rotation = Vector3(-0.46365, 0, 0)
+
+[node name="Handrail1" type="CSGBox3D" parent="."]
+position = Vector3(0.085, 3.23, -1.5)
+size = Vector3(0.1, 0.09, 3.39)
+material = SubResource("Wood")
+rotation = Vector3(-0.46365, 0, 0)
+
+[node name="Bar1_0" type="CSGBox3D" parent="."]
+position = Vector3(0.085, 1.97, -2.95)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Bar1_1" type="CSGBox3D" parent="."]
+position = Vector3(0.085, 2.26, -2.37)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Bar1_2" type="CSGBox3D" parent="."]
+position = Vector3(0.085, 2.55, -1.79)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Bar1_3" type="CSGBox3D" parent="."]
+position = Vector3(0.085, 2.84, -1.21)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Bar1_4" type="CSGBox3D" parent="."]
+position = Vector3(0.085, 3.13, -0.63)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Bar1_5" type="CSGBox3D" parent="."]
+position = Vector3(0.085, 3.42, -0.05)
+size = Vector3(0.04, 1.1, 0.04)
+material = SubResource("Iron")
+
+[node name="Spine" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(0, 1.5, -1.5)
+size = Vector3(0.13, 3, 3)
+material = SubResource("Dark")
+use_collision = true

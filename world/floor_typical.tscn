@@ -1,0 +1,233 @@
+[gd_scene format=3]
+
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.271, 0.275, 0.267, 1)
+
+[sub_resource type="StandardMaterial3D" id="Paint"]
+albedo_color = Color(0.161, 0.329, 0.278, 1)
+
+[sub_resource type="StandardMaterial3D" id="Lime"]
+albedo_color = Color(0.663, 0.639, 0.541, 1)
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.157, 0.161, 0.192, 1)
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.345, 0.243, 0.184, 1)
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.741, 0.576, 0.337, 1)
+
+[sub_resource type="StandardMaterial3D" id="Enamel"]
+albedo_color = Color(0.329, 0.404, 0.376, 1)
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+albedo_color = Color(0.349, 0.463, 0.639, 1)
+emission_enabled = true
+emission = Color(0.349, 0.463, 0.639, 1)
+emission_energy_multiplier = 0.55
+
+[node name="FloorTypical" type="Node3D"]
+
+[node name="Landing" type="CSGBox3D" parent="."]
+position = Vector3(0, -0.09, 1.95)
+size = Vector3(8, 0.18, 3.9)
+material = SubResource("Stone")
+use_collision = true
+
+[node name="West" type="CSGBox3D" parent="."]
+position = Vector3(-4.1, 1.5, 1.95)
+size = Vector3(0.2, 3, 3.9)
+material = SubResource("Lime")
+use_collision = true
+
+[node name="WestPaint" type="CSGBox3D" parent="."]
+position = Vector3(-4.1, 0.7, 1.95)
+size = Vector3(0.212, 1.4, 3.912)
+material = SubResource("Paint")
+
+[node name="South" type="CSGBox3D" parent="."]
+position = Vector3(0, 1.5, 4)
+size = Vector3(8.4, 3, 0.2)
+material = SubResource("Lime")
+use_collision = true
+
+[node name="SouthPaint" type="CSGBox3D" parent="."]
+position = Vector3(0, 0.7, 4)
+size = Vector3(8.412, 1.4, 0.212)
+material = SubResource("Paint")
+
+[node name="ReturnL" type="CSGBox3D" parent="."]
+position = Vector3(-3.1, 1.5, -0.1)
+size = Vector3(2.2, 3, 0.2)
+material = SubResource("Lime")
+use_collision = true
+
+[node name="ReturnLPaint" type="CSGBox3D" parent="."]
+position = Vector3(-3.1, 0.7, -0.1)
+size = Vector3(2.212, 1.4, 0.212)
+material = SubResource("Paint")
+
+[node name="StairwellL" type="CSGBox3D" parent="."]
+position = Vector3(-2.1, 1.5, -2.6)
+size = Vector3(0.2, 3, 5.2)
+material = SubResource("Lime")
+use_collision = true
+
+[node name="StairwellLPaint" type="CSGBox3D" parent="."]
+position = Vector3(-2.1, 0.7, -2.6)
+size = Vector3(0.212, 1.4, 5.212)
+material = SubResource("Paint")
+
+[node name="ReturnR" type="CSGBox3D" parent="."]
+position = Vector3(3.1, 1.5, -0.1)
+size = Vector3(2.2, 3, 0.2)
+material = SubResource("Lime")
+use_collision = true
+
+[node name="ReturnRPaint" type="CSGBox3D" parent="."]
+position = Vector3(3.1, 0.7, -0.1)
+size = Vector3(2.212, 1.4, 0.212)
+material = SubResource("Paint")
+
+[node name="StairwellR" type="CSGBox3D" parent="."]
+position = Vector3(2.1, 1.5, -2.6)
+size = Vector3(0.2, 3, 5.2)
+material = SubResource("Lime")
+use_collision = true
+
+[node name="StairwellRPaint" type="CSGBox3D" parent="."]
+position = Vector3(2.1, 0.7, -2.6)
+size = Vector3(0.212, 1.4, 5.212)
+material = SubResource("Paint")
+
+[node name="North" type="CSGBox3D" parent="."]
+position = Vector3(0, 1.5, -5.3)
+size = Vector3(4.4, 3, 0.2)
+material = SubResource("Lime")
+use_collision = true
+
+[node name="NorthPaint" type="CSGBox3D" parent="."]
+position = Vector3(0, 0.7, -5.3)
+size = Vector3(4.412, 1.4, 0.212)
+material = SubResource("Paint")
+
+[node name="EastA" type="CSGBox3D" parent="."]
+position = Vector3(4.1, 1.5, 0.36)
+size = Vector3(0.2, 3, 0.72)
+material = SubResource("Lime")
+use_collision = true
+
+[node name="EastAPaint" type="CSGBox3D" parent="."]
+position = Vector3(4.1, 0.7, 0.36)
+size = Vector3(0.212, 1.4, 0.732)
+material = SubResource("Paint")
+
+[node name="EastB" type="CSGBox3D" parent="."]
+position = Vector3(4.1, 1.5, 3.1)
+size = Vector3(0.2, 3, 1.6)
+material = SubResource("Lime")
+use_collision = true
+
+[node name="EastBPaint" type="CSGBox3D" parent="."]
+position = Vector3(4.1, 0.7, 3.1)
+size = Vector3(0.212, 1.4, 1.612)
+material = SubResource("Paint")
+
+[node name="Lintel" type="CSGBox3D" parent="."]
+position = Vector3(4.1, 2.6, 1.51)
+size = Vector3(0.2, 0.8, 1.58)
+material = SubResource("Paint")
+use_collision = true
+
+[node name="Window" type="CSGBox3D" parent="."]
+position = Vector3(0, 1.61, -5.18)
+size = Vector3(2.55, 1.91, 0.06)
+material = SubResource("Glass")
+
+[node name="Frame0" type="CSGBox3D" parent="."]
+position = Vector3(-1.24, 1.61, -5.13)
+size = Vector3(0.065, 1.95, 0.1)
+material = SubResource("Iron")
+
+[node name="Frame1" type="CSGBox3D" parent="."]
+position = Vector3(0, 1.61, -5.13)
+size = Vector3(0.065, 1.95, 0.1)
+material = SubResource("Iron")
+
+[node name="Frame2" type="CSGBox3D" parent="."]
+position = Vector3(1.24, 1.61, -5.13)
+size = Vector3(0.065, 1.95, 0.1)
+material = SubResource("Iron")
+
+[node name="Crossbar" type="CSGBox3D" parent="."]
+position = Vector3(0, 2, -5.12)
+size = Vector3(2.54, 0.05, 0.1)
+material = SubResource("Iron")
+
+[node name="Sill" type="CSGBox3D" parent="."]
+position = Vector3(0, 0.64, -5.05)
+size = Vector3(2.8, 0.1, 0.35)
+material = SubResource("Lime")
+
+[node name="Moon" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.64, -4.84)
+light_color = Color(0.45, 0.62, 1, 1)
+light_energy = 0.65
+omni_range = 5
+
+[node name="LampMount" type="CSGBox3D" parent="."]
+position = Vector3(0, 2.76, 1.75)
+size = Vector3(0.52, 0.06, 0.32)
+material = SubResource("Iron")
+
+[node name="LightCover" type="CSGBox3D" parent="."]
+position = Vector3(0, 2.7, 1.75)
+size = Vector3(0.43, 0.08, 0.25)
+material = SubResource("Lime")
+
+[node name="FrameDoor0" type="CSGBox3D" parent="."]
+position = Vector3(-3.93, 1.09, 1.55)
+size = Vector3(0.12, 2.18, 1.28)
+material = SubResource("Iron")
+
+[node name="Panel0" type="CSGBox3D" parent="."]
+position = Vector3(-3.88, 1.05, 1.55)
+size = Vector3(0.09, 2.1, 1.13)
+material = SubResource("Wood")
+
+[node name="Knob0" type="CSGBox3D" parent="."]
+position = Vector3(-3.79, 0.97, 1.97)
+size = Vector3(0.1, 0.08, 0.1)
+material = SubResource("Brass")
+
+[node name="FrameDoor1" type="CSGBox3D" parent="."]
+position = Vector3(-2.65, 1.09, 3.82)
+size = Vector3(1.28, 2.18, 0.12)
+material = SubResource("Iron")
+
+[node name="Panel1" type="CSGBox3D" parent="."]
+position = Vector3(-2.65, 1.05, 3.77)
+size = Vector3(1.13, 2.1, 0.09)
+material = SubResource("Enamel")
+
+[node name="Knob1" type="CSGBox3D" parent="."]
+position = Vector3(-2.23, 0.97, 3.68)
+size = Vector3(0.1, 0.08, 0.1)
+material = SubResource("Brass")
+
+[node name="FrameDoor2" type="CSGBox3D" parent="."]
+position = Vector3(2.65, 1.09, 3.82)
+size = Vector3(1.28, 2.18, 0.12)
+material = SubResource("Iron")
+
+[node name="Panel2" type="CSGBox3D" parent="."]
+position = Vector3(2.65, 1.05, 3.77)
+size = Vector3(1.13, 2.1, 0.09)
+material = SubResource("Wood")
+
+[node name="Knob2" type="CSGBox3D" parent="."]
+position = Vector3(3.07, 0.97, 3.68)
+size = Vector3(0.1, 0.08, 0.1)
+material = SubResource("Brass")

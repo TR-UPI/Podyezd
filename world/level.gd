@@ -1,0 +1,57 @@
+extends Node3D
+
+const FLICKER := preload("res://fx/flicker_light.gd")
+@onready var interior: Node3D = $NavigationRegion3D/Interior
+@export var interior_environment: Environment
+
+
+func _enter_tree() -> void:
+	var map := get_world_3d().navigation_map
+	NavigationServer3D.map_set_cell_size(map, 0.1)
+	NavigationServer3D.map_set_cell_height(map, 0.05)
+
+
+func _ready() -> void:
+	for lamp: OmniLight3D in $Yard/Model.find_children("Натриевый свет*", "OmniLight3D", true, false):
+		if absf(lamp.position.x + 11.64) < 0.1:
+			lamp.add_child(FLICKER.new())
+			break
+	for lamp: String in ["Flicker1", "Flicker2"]:
+		interior.get_node(lamp).add_child(FLICKER.new())
+	var game := get_node_or_null("/root/Game")
+	if game:
+		game.connect("power_changed", _power)
+		_power(game.get("power_on"))
+	_place_items()
+
+func _power(on: bool) -> void:
+	interior.get_node("PowerLamp").light_energy = 2.0 if on else 0.0
+	interior.get_node("IntercomLight").light_energy = 0.7 if on else 0.0
+
+func _place_items() -> void:
+	# Items are siblings of the baked geometry. Their interaction layers never enter the bake.
+	for slot: Marker3D in $Items.get_children():
+		var path := "res://items/%s.tscn" % slot.get_meta("scene")
+		if not ResourceLoader.exists(path):
+			continue
+		var instance := (load(path) as PackedScene).instantiate() as Node3D
+		if slot.has_meta("item"):
+			instance.set("item_id", StringName(slot.get_meta("item")))
+		if slot.name == &"ExitDoor":
+			instance.set("is_exit", true)
+			interior.get_node("ClosedDoor").hide()
+			interior.get_node("Handle").hide()
+		if slot.name == &"Intercom":
+			interior.get_node("IntercomCase").hide()
+		slot.add_child(instance)
+
+func _on_entered() -> void:
+	$Environment.environment = interior_environment
+	$DoorSlam.play()
+	var monster := get_node_or_null("../Monster") as Node3D
+	if monster:
+		monster.show()
+		monster.set("ai_enabled", true)
+	var audio := get_node_or_null("../Audio")
+	if audio:
+		audio.call("start_interior")
