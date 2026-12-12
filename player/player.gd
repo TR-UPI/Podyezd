@@ -1,6 +1,6 @@
 extends CharacterBody3D
-## Player stub (C2): walk, look, interact, flashlight toggle, hiding and a placeholder death.
-## P1-P5 replace the internals; the public API below is the AGENTS.md §6 contract.
+## First-person player. Public API is the AGENTS.md §6 contract.
+## P1: walk/sprint/crouch with stamina. Still stubs: flashlight battery (P3), interactor (P4), death (P5).
 
 var is_hidden: bool = false
 var is_alive: bool = true
@@ -11,7 +11,13 @@ var flashlight_on: bool = false:
 			_flashlight.visible = value
 ## Prompt key of the interactable under the crosshair (&"" = nothing). Read by the HUD.
 var current_prompt: StringName = &""
+var stamina: Stamina = Stamina.new()
+var is_sprinting: bool = false
+var is_crouching: bool = false
 
+var _crouch: float = 0.0  # 0 = standing, 1 = fully crouched
+var _bob_phase: float = 0.0  # advances PI per step
+var _bob_amount: float = 0.0  # current amplitude, eases to the target
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _hide_return: Transform3D
 
@@ -19,12 +25,14 @@ var _hide_return: Transform3D
 @onready var _ray: RayCast3D = $Camera/InteractRay
 @onready var _flashlight: SpotLight3D = $Camera/Flashlight
 @onready var _shape: CollisionShape3D = $Shape
+@onready var _capsule: CapsuleShape3D = $Shape.shape
 
 
 func _ready() -> void:
 	_ray.target_position = Vector3.FORWARD * Tuning.INTERACT_DISTANCE
 	_ray.add_exception(self)
 	_flashlight.visible = flashlight_on
+	_camera.fov = Tuning.CAMERA_FOV
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -97,14 +105,66 @@ func _physics_process(delta: float) -> void:
 	if target:
 		current_prompt = target.call("get_prompt")
 	var input := Vector2.ZERO
+	var wants_crouch: bool = false
+	var wants_sprint: bool = false
 	if not Game.input_locked:
 		input = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
-	var speed: float = Tuning.SPRINT_SPEED if Input.is_action_pressed(&"sprint") else Tuning.WALK_SPEED
-	var wish := basis * Vector3(input.x, 0.0, input.y)
-	velocity.x = wish.x * speed
-	velocity.z = wish.z * speed
+		wants_crouch = Input.is_action_pressed(&"crouch")
+		wants_sprint = Input.is_action_pressed(&"sprint")
+	_update_crouch(delta, wants_crouch)
+	is_sprinting = stamina.tick(delta, wants_sprint and not is_crouching and input != Vector2.ZERO)
+	var speed: float = Tuning.WALK_SPEED
+	if is_crouching:
+		speed = Tuning.CROUCH_SPEED
+	elif is_sprinting:
+		speed = Tuning.SPRINT_SPEED
+	var wish := basis * Vector3(input.x, 0.0, input.y) * speed
+	var flat := Vector2(velocity.x, velocity.z)
+	var rate: float = Tuning.AIR_ACCELERATION
+	if is_on_floor():
+		rate = Tuning.ACCELERATION if input != Vector2.ZERO else Tuning.DECELERATION
+	flat = flat.move_toward(Vector2(wish.x, wish.z), rate * delta)
+	velocity.x = flat.x
+	velocity.z = flat.y
 	velocity.y = 0.0 if is_on_floor() else velocity.y - _gravity * delta
 	move_and_slide()
+	_update_camera_feel(delta)
+
+
+## Head bob tied to distance walked, plus a slight FOV widening while sprinting.
+func _update_camera_feel(delta: float) -> void:
+	var ground_speed: float = Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0
+	_bob_phase = fmod(_bob_phase + ground_speed * delta * PI / Tuning.HEADBOB_STEP_LENGTH, TAU)
+	var target: float = 0.0
+	if ground_speed > 0.3:
+		target = Tuning.HEADBOB_WALK
+		if is_crouching:
+			target = Tuning.HEADBOB_CROUCH
+		elif is_sprinting:
+			target = Tuning.HEADBOB_SPRINT
+	_bob_amount = lerpf(_bob_amount, target, minf(1.0, delta * 8.0))
+	var eye: float = _capsule.height - Tuning.EYE_BELOW_TOP
+	var dip: float = sin(_bob_phase)
+	_camera.position = Vector3(dip * _bob_amount * 0.5, eye - dip * dip * _bob_amount, 0.0)
+	var fov: float = Tuning.CAMERA_FOV + (Tuning.SPRINT_FOV_BONUS if is_sprinting else 0.0)
+	_camera.fov = lerpf(_camera.fov, fov, minf(1.0, delta * 6.0))
+
+
+## Smoothly changes capsule height; stays down while there is no headroom to stand.
+func _update_crouch(delta: float, wants_crouch: bool) -> void:
+	is_crouching = wants_crouch or (_crouch > 0.0 and _blocked_above())
+	var step: float = delta / Tuning.CROUCH_TRANSITION_TIME
+	_crouch = move_toward(_crouch, 1.0 if is_crouching else 0.0, step)
+	var height: float = lerpf(Tuning.STAND_HEIGHT, Tuning.CROUCH_HEIGHT, _crouch)
+	_capsule.height = height
+	_shape.position.y = height * 0.5
+
+
+func _blocked_above() -> bool:
+	# Sweep the current capsule up by the missing height. A static overlap query misses
+	# thin trimesh slabs when the probe centre ends up inside them.
+	var rise: float = Tuning.STAND_HEIGHT - _capsule.height
+	return rise > 0.0 and test_move(global_transform, Vector3.UP * rise)
 
 
 func _target() -> Node:

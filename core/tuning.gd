@@ -7,6 +7,23 @@ const WALK_SPEED: float = 3.0
 const SPRINT_SPEED: float = 5.5
 const CROUCH_SPEED: float = 1.5
 
+# --- Movement feel (m/s², m, deg) ---
+const ACCELERATION: float = 14.0            # walk speed reached in ~0.2 s
+const DECELERATION: float = 18.0            # stops from walk in ~0.17 s
+const AIR_ACCELERATION: float = 3.0
+const HEADBOB_STEP_LENGTH: float = 1.4      # metres per step (one bob dip)
+const HEADBOB_WALK: float = 0.035           # vertical amplitude; sideways is half
+const HEADBOB_SPRINT: float = 0.06
+const HEADBOB_CROUCH: float = 0.02
+const CAMERA_FOV: float = 70.0
+const SPRINT_FOV_BONUS: float = 6.0
+
+# --- Player body (m, s) ---
+const STAND_HEIGHT: float = 1.8
+const CROUCH_HEIGHT: float = 1.1
+const EYE_BELOW_TOP: float = 0.2            # camera = capsule height - this (1.6 standing)
+const CROUCH_TRANSITION_TIME: float = 0.2   # seconds to go fully down or up
+
 # --- Stamina ---
 const STAMINA_SPRINT_TIME: float = 6.0      # seconds of sprint from full
 const STAMINA_RECOVER_TIME: float = 8.0     # seconds from empty to full
