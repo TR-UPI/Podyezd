@@ -53,6 +53,11 @@ func _on_entered() -> void:
 	if monster:
 		monster.show()
 		monster.set("ai_enabled", true)
+	# Wake the tenant before reporting the entry noise. The yard itself is disabled
+	# after the transition, so use the interior hinge as the sound origin.
+	var noise := get_node_or_null("/root/Noise")
+	if noise:
+		noise.call("emit", $DoorSlam.global_position, Tuning.NOISE_DOOR)
 	var audio := get_node_or_null("../Audio")
 	if audio:
 		audio.call("start_interior")
