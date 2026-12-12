@@ -12,6 +12,7 @@ const PREVIEW := preload("res://world/yard_preview.gd")
 func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_world)
 	_fit_world()
+	$World.material = $World.material.duplicate()
 	($World.material as ShaderMaterial).set_shader_parameter("enabled", psx_enabled)
 	var actor: CharacterBody3D
 	if ResourceLoader.exists(PLAYER):
@@ -22,6 +23,10 @@ func _ready() -> void:
 	actor.name = "Player"
 	actor.transform = spawn.global_transform
 	viewport.add_child(actor)
+	var eyes := preload("res://fx/exposure.gd").new()
+	eyes.name = "Exposure"
+	add_child(eyes)
+	eyes.bind(actor, viewport.get_node("Level"), $World.material)
 	$World/SubViewport/Audio.bind_actor(actor)
 	var game := get_node("/root/Game")
 	game.connect(&"player_escaped", _finish_run)

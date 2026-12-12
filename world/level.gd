@@ -4,6 +4,7 @@ const Finishes := preload("res://world/fixtures.gd")
 const FLICKER := preload("res://fx/flicker_light.gd")
 @onready var interior: Node3D = $NavigationRegion3D/Interior
 @export var interior_environment: Environment
+@export var randomize_key := true
 
 
 func _enter_tree() -> void:
@@ -23,6 +24,18 @@ func _ready() -> void:
 	if game:
 		game.connect("power_changed", _power)
 		_power(game.get("power_on"))
+	# The second floor alone has a back passage through the return wall.
+	for part: String in ["ReturnR", "ReturnRPaint"]:
+		var wall := interior.get_node("Floor2/" + part) as CSGBox3D
+		wall.position.x = 2.22
+		wall.size.x = 0.44 if part == "ReturnR" else 0.45
+	if randomize_key:
+		var spots: Array[Node3D] = []
+		for marker: Node3D in interior.find_children("*", "Marker3D", true, false):
+			if marker.is_in_group(&"key_spot"):
+				spots.append(marker)
+		if not spots.is_empty():
+			$Items/PanelKey.global_position = spots.pick_random().global_position
 	_place_items()
 	Finishes.new().dress(interior, $Items)
 
@@ -37,6 +50,8 @@ func _place_items() -> void:
 		if not ResourceLoader.exists(path):
 			continue
 		var instance := (load(path) as PackedScene).instantiate() as Node3D
+		if slot.has_meta("number"):
+			instance.set("width", 1.38)
 		if slot.has_meta("item"):
 			instance.set("item_id", StringName(slot.get_meta("item")))
 		if slot.name == &"ExitDoor":

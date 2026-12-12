@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://fx/exposure.gd" id="exposure"]
 [ext_resource type="PackedScene" path="res://world/floor_typical.tscn" id="floor"]
 [ext_resource type="PackedScene" path="res://world/flights.tscn" id="stairs"]
 [sub_resource type="Environment" id="Dark"]
@@ -14,6 +15,8 @@ fog_density = 1.0
 fog_depth_begin = 2.5
 fog_depth_end = 10.0
 [node name="MenuBackdrop" type="Node3D"]
+[node name="Exposure" type="Node" parent="."]
+script = ExtResource("exposure")
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Dark")
 [node name="Floor" parent="." instance=ExtResource("floor")]

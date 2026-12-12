@@ -1,10 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://art/models/well_twelve.glb" id="lived_in"]
+
 [ext_resource type="Material" path="res://world/mat_boards.tres" id="mat_boards"]
 [ext_resource type="Material" path="res://world/mat_carpet.tres" id="mat_carpet"]
 [ext_resource type="Material" path="res://world/mat_enamel.tres" id="mat_enamel"]
 [ext_resource type="Material" path="res://world/mat_paper.tres" id="mat_paper"]
-[ext_resource type="Material" path="res://world/mat_soffit.tres" id="mat_soffit"]
 [ext_resource type="Material" path="res://world/mat_window.tres" id="mat_window"]
 [ext_resource type="Material" path="res://world/mat_wood.tres" id="mat_wood"]
 
@@ -17,10 +18,10 @@ size = Vector3(7.1, 0.18, 7.4)
 material = ExtResource("mat_boards")
 use_collision = true
 
-[node name="Ceiling" type="CSGBox3D" parent="."]
-position = Vector3(7.65, 2.91, 0.2)
-size = Vector3(7.1, 0.18, 7.4)
-material = ExtResource("mat_soffit")
+[node name="Threshold" type="CSGBox3D" parent="."]
+position = Vector3(4.05, -0.09, 1.51)
+size = Vector3(0.1, 0.18, 1.58)
+material = ExtResource("mat_boards")
 use_collision = true
 
 [node name="Outer" type="CSGBox3D" parent="."]
@@ -116,3 +117,11 @@ position = Vector3(9.72, 1.9, -3.14)
 light_color = Color(0.4, 0.54, 1, 1)
 light_energy = 0.095
 omni_range = 5.45
+
+[node name="Furniture" parent="." instance=ExtResource("lived_in")]
+
+[node name="BulbSpill" type="OmniLight3D" parent="."]
+position = Vector3(6, 2.06, 1.65)
+light_color = Color(1, 0.645, 0.393, 1)
+light_energy = 0.19
+omni_range = 5.6

@@ -8,6 +8,11 @@ var indoors := false
 var neighbour: MeshInstance3D
 var player: Node3D
 var covers: Dictionary[OmniLight3D, StandardMaterial3D] = {}
+var tube: ShaderMaterial
+var glow: OmniLight3D
+var played := false
+var static_time := 0.0
+var behind_doors: Array[Node3D] = []
 
 func _ready() -> void:
 	var level := get_parent() as Node3D
@@ -29,6 +34,8 @@ func _ready() -> void:
 	# One neighbour is awake. Keep the glow below the door and away from the stairs.
 	_door_gap(hall.get_node("Floor2/Panel2"))
 	neighbour = _door_gap(hall.get_node("Floor4/Panel1"))
+	behind_doors.assign([hall.get_node("Floor2/Panel2"), hall.get_node("Floor5/Panel0")])
+	_install_tv(hall.get_node("Flat16/Television"))
 	snow = _drift_material(Vector3(43.0, 9.5, 28.3), true)
 	snow.set_shader_parameter("porch", yard.get_node("Entrance/EntryShape").global_position + Vector3.UP)
 	_cloud(yard, Vector3(0,4.75,0), snow, 6400)
@@ -36,6 +43,8 @@ func _ready() -> void:
 	for i in 5:
 		_cloud(hall.get_node("Floor%d" % (i + 1)), Vector3(0, -0.24, -4.0), dust, 58)
 	_cloud(hall.get_node("Flat12"), Vector3(9.8, 1.65, -2.15), dust, 82)
+	_cloud(hall.get_node("Flat8"), Vector3(5.7, 1.65, -2.15), dust, 47)
+	_cloud(hall.get_node("Flat16"), Vector3(8.1, 1.65, -2.15), dust, 47)
 	_cloud(hall.get_node("Basement"), Vector3(-2.48, 1.5, 6.8), dust, 47)
 
 func _inside() -> void:
@@ -47,6 +56,8 @@ func _process(delta: float) -> void:
 	var material := dust if indoors else snow
 	material.set_shader_parameter("clock", clock)
 	if indoors:
+		if is_instance_valid(player):
+			_room_events(delta)
 		for lamp: OmniLight3D in covers:
 			covers[lamp].emission_energy_multiplier = minf(1.55, lamp.light_energy * 2.0)
 
@@ -58,6 +69,48 @@ func _process(delta: float) -> void:
 			fade.parallel().tween_property(neighbour, "transparency", 1.0, 0.19)
 			fade.tween_callback(neighbour.hide)
 			neighbour = null
+
+func _install_tv(tv: Node3D) -> void:
+	var screen := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.75,0.54)
+	tube = ShaderMaterial.new()
+	tube.shader = preload("res://world/crt.gdshader")
+	quad.material = tube
+	screen.mesh = quad
+	screen.position = Vector3(-0.1,0,0.37)
+	tv.add_child(screen)
+	glow = OmniLight3D.new()
+	glow.light_color = Color(0.44, 0.67, 1.0)
+	glow.light_energy = 0.0
+	glow.omni_range = 4.3
+	glow.position = Vector3(-0.1,0,0.69)
+	tv.add_child(glow)
+
+func _room_events(delta: float) -> void:
+	var audio := get_node_or_null("../../Audio")
+	if not audio or audio.get("finished_run"):
+		return
+	var at := player.global_position
+	var quiet := float(audio.get("tension")) < 0.15
+	if not played and quiet and at.x > 7.5 and absf(at.y - 9.0) < 0.5 and at.z < 2.85:
+		played = true
+		static_time = 2.9
+		var hiss := audio.call("play_at", "television", glow.global_position, 7.0, -11.0) as AudioStreamPlayer3D
+		hiss.pitch_scale = 1.0
+	if static_time > 0.0:
+		static_time = maxf(0.0, static_time - delta)
+		var power := smoothstep(0.0, 0.22, static_time) * (0.83 + 0.17 * sin(41.0 * clock))
+		tube.set_shader_parameter("signal_gain", power)
+		glow.light_energy = 0.46 * power
+	if quiet:
+		for panel: Node3D in behind_doors:
+			if (panel.global_position - at - Vector3.UP).length() < 1.85:
+				var voice := audio.call("play_at", "timber" if at.y > 10.0 else "television",
+						panel.global_position, 4.5, -19.0) as AudioStreamPlayer3D
+				voice.pitch_scale = 0.78
+				behind_doors.erase(panel)
+				break
 
 # The bare bulb replaced the old LightCover box: light only its glass surface.
 func _glow_bulb(lamp: Node3D, glass: StandardMaterial3D) -> void:

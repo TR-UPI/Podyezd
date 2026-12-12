@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://world/floor_typical.tscn" id="floor_typical"]
 [ext_resource type="PackedScene" path="res://world/flights.tscn" id="flights"]
 [ext_resource type="PackedScene" path="res://world/basement.tscn" id="basement"]
+[ext_resource type="PackedScene" path="res://world/flat_8.tscn" id="flat_8"]
+[ext_resource type="PackedScene" path="res://world/flat_16.tscn" id="flat_16"]
 [ext_resource type="PackedScene" path="res://world/flat_12.tscn" id="flat_12"]
 [ext_resource type="NavigationMesh" path="res://world/stairs_nav.tres" id="Nav"]
 [ext_resource type="Script" path="res://world/door_code_label.gd" id="code"]
@@ -48,7 +50,7 @@ background_mode = 1
 background_color = Color(0, 0, 0, 1)
 ambient_light_source = 3
 ambient_light_color = Color(0.28, 0.31, 0.375, 1)
-ambient_light_energy = 0.14
+ambient_light_energy = 0.17
 
 fog_enabled = true
 fog_mode = 1
@@ -140,11 +142,8 @@ position = Vector3(0, 0, 0)
 [node name="Point2" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["patrol_point"]]
 position = Vector3(-2.33, 3.05, 1.75)
 
-[node name="EastDoor1" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
-position = Vector3(4.08, 4.12, 1.51)
-size = Vector3(0.22, 2.24, 1.61)
-material = ExtResource("mat_oak")
-use_collision = true
+[node name="Flat8" parent="NavigationRegion3D/Interior" instance=ExtResource("flat_8")]
+position = Vector3(0, 3, 0)
 
 [node name="Flicker1" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 5.5, 1.75)
@@ -153,7 +152,7 @@ light_energy = 0.115
 omni_range = 4.6
 
 [node name="Number1" type="Label3D" parent="NavigationRegion3D/Interior"]
-position = Vector3(2.65, 4.8, 0.044)
+position = Vector3(3.12, 5.47, 0.044)
 text = "2"
 shaded = true
 font_size = 78
@@ -194,11 +193,8 @@ position = Vector3(0, 6, 0)
 [node name="Point4" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["patrol_point"]]
 position = Vector3(-2.33, 9.05, 1.75)
 
-[node name="EastDoor3" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
-position = Vector3(4.08, 10.12, 1.51)
-size = Vector3(0.22, 2.24, 1.61)
-material = ExtResource("mat_oak")
-use_collision = true
+[node name="Flat16" parent="NavigationRegion3D/Interior" instance=ExtResource("flat_16")]
+position = Vector3(0, 9, 0)
 
 [node name="Number3" type="Label3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.65, 10.8, 0.044)
@@ -476,6 +472,32 @@ pixel_size = 0.004
 modulate = Color(0.94, 0.8, 0.52, 1)
 
 [node name="Items" type="Node3D" parent="."]
+
+[node name="Door8" type="Marker3D" parent="Items"]
+position = Vector3(4.05, 3, 1.51)
+rotation = Vector3(0, -1.5708, 0)
+metadata/scene = "door"
+metadata/number = 8
+
+[node name="Door16" type="Marker3D" parent="Items"]
+position = Vector3(4.05, 9, 1.51)
+rotation = Vector3(0, -1.5708, 0)
+metadata/scene = "door"
+metadata/number = 16
+
+[node name="Closet8" type="Marker3D" parent="Items"]
+position = Vector3(10.48, 3, 3.25)
+rotation = Vector3(0, 3.14159, 0)
+metadata/scene = "hide_closet"
+
+[node name="Battery16" type="Marker3D" parent="Items"]
+position = Vector3(7.25, 10.26, -1.05)
+metadata/scene = "pickup"
+metadata/item = "battery"
+
+[node name="KeySpot12" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["key_spot"]]
+position = Vector3(10.45, 6.8, -2.8)
+
 
 [node name="PanelKey" type="Marker3D" parent="Items"]
 position = Vector3(10.45, 6.8, -2.8)

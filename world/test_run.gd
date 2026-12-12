@@ -131,7 +131,10 @@ func run() -> void:
 	await use_item("FlatDoor",Vector3(2.85,6.01,1.51))
 	await frames(30)
 	check(item("FlatDoor").get("is_open"), "Apartment locked")
-	for slot: String in ["ClosetFlat","ClosetCellar"]:
+	await use_item("Door8",Vector3(2.85,3.01,1.51))
+	await use_item("Door16",Vector3(2.85,9.01,1.51))
+	await use_item("Battery16",Vector3(8.28,9.01,-1.05))
+	for slot: String in ["ClosetFlat","ClosetCellar","Closet8"]:
 		var from := item(slot).global_position + Vector3(0,0.01,-1.5)
 		await use_item(slot,from)
 		check(actor.get("is_hidden"),slot)
@@ -140,7 +143,9 @@ func run() -> void:
 	await use_item("Intercom",Vector3(-1.1,0.01,2.3))
 	var pad := get_first_node_in_group("keypad") as Control
 	check(not pad.visible,"Dead keypad")
-	await use_item("PanelKey",Vector3(10.4,6.01,-1.7))
+	var key := item("PanelKey").global_position
+	check(get_nodes_in_group("key_spot").size() == 3, "Missing key locations")
+	await use_item("PanelKey",key + Vector3(0,-0.79,1.10))
 	await use_item("FuseBox",Vector3(-2.71,0.01,1.5))
 	check(not game.get("power_on"),"Power without fuse")
 	await use_item("Fuse",Vector3(-2.45,-2.99,7.4))
@@ -165,7 +170,7 @@ func run() -> void:
 	tenant.set("ai_enabled",true)
 	var audio := view.get_node("Audio")
 	audio.call("_pursue")
-	var pursuit := audio.get("pursuit") as AudioStreamPlayer3D
+	var pursuit := audio.get("sting") as AudioStreamPlayer
 	check(is_instance_valid(pursuit) and pursuit.playing, "Missing pursuit cue")
 	code(correct)
 	check(not pursuit.playing, "Pursuit after escape")

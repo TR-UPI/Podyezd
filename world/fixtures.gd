@@ -30,7 +30,7 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 			anchor.rotation.y = PI/2 if j == 0 else PI
 			anchor.position = Vector3(0.051,0.61,0) if j == 0 else Vector3(0,0.61,-0.051)
 			_plate(anchor,i*4+j+1)
-		if i != 2:
+		if interior.has_node("EastDoor%d" % i):
 			var panel := interior.get_node("EastDoor%d" % i) as Node3D
 			var anchor := Node3D.new()
 			panel.add_child(anchor)
@@ -61,9 +61,17 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 		if mesh.material_override:
 			continue
 		match slot.name:
-			&"ExitDoor", &"FlatDoor":
+			&"ExitDoor", &"FlatDoor", &"Door8", &"Door16":
 				mesh.material_override = ENTRY if slot.name == &"ExitDoor" else WOOD
 				var width := (mesh.mesh as BoxMesh).size.x
+				if slot.has_meta("number"):
+					for side: float in [-1.0,1.0]:
+						_box(slot,Vector3(side*0.745,1.1,-0.08),Vector3(0.11,2.2,0.26),CABINET)
+					_box(slot,Vector3(0,2.15,-0.08),Vector3(1.38,0.1,0.26),CABINET)
+					var anchor := Node3D.new()
+					mesh.add_child(anchor)
+					anchor.position = Vector3(0,0.54,0.039)
+					_plate(anchor, int(slot.get_meta("number")))
 				if slot.name == &"FlatDoor":
 					slot.add_child(FLAT_TRIM.instantiate())
 					for side: float in [-1.0, 1.0]:
@@ -71,7 +79,7 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 					_box(slot,Vector3(0,2.17,-0.05),Vector3(1.0,0.14,0.25),CABINET)
 				for side: float in [-1.0,1.0]:
 					_handle(mesh,Vector3(width*0.5-0.13,-0.06,side*0.065))
-			&"ClosetFlat", &"ClosetCellar":
+			&"ClosetFlat", &"ClosetCellar", &"Closet8":
 				mesh.material_override = CABINET
 				for side: float in [-1.0,1.0]:
 					_box(mesh,Vector3(0.075*side,-0.09,0.475),Vector3(0.022,0.19,0.04),brass)
@@ -124,7 +132,11 @@ func _pickup(mesh: MeshInstance3D, kind: StringName) -> void:
 	match kind:
 		&"panel_key":
 			prop.rotation.y = 0.48
-			_box(prop, Vector3(0.04,0.015,0), Vector3(0.17,0.023,0.024), brass)
+			var glint := brass.duplicate() as StandardMaterial3D
+			glint.emission_enabled = true
+			glint.emission = Color("ffc46c")
+			glint.emission_energy_multiplier = 0.16
+			_box(prop, Vector3(0.04,0.015,0), Vector3(0.17,0.023,0.024), glint)
 			for s: float in [-1.0,1.0]:
 				_box(prop,Vector3(-0.075,0.015,s*0.043),Vector3(0.10,0.023,0.021),tint)
 				_box(prop,Vector3(-0.075+s*0.04,0.015,0),Vector3(0.02,0.023,0.077),tint)
