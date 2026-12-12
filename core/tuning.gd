@@ -1,0 +1,59 @@
+class_name Tuning
+extends RefCounted
+## Single source of gameplay numbers (AGENTS.md §3). Change values here, not in scenes.
+
+# --- Player movement (m/s) ---
+const WALK_SPEED: float = 3.0
+const SPRINT_SPEED: float = 5.5
+const CROUCH_SPEED: float = 1.5
+
+# --- Stamina ---
+const STAMINA_SPRINT_TIME: float = 6.0      # seconds of sprint from full
+const STAMINA_RECOVER_TIME: float = 8.0     # seconds from empty to full
+const STAMINA_RESUME_FRACTION: float = 0.3  # may sprint again once above this
+
+# --- Camera / input ---
+const MOUSE_SENSITIVITY: float = 0.002      # rad per pixel, multiplied by settings
+const MOUSE_MULTIPLIER_MIN: float = 0.25
+const MOUSE_MULTIPLIER_MAX: float = 3.0
+const INTERACT_DISTANCE: float = 2.0
+
+# --- Noise radii (m) ---
+const NOISE_STEP: float = 3.0
+const NOISE_SPRINT: float = 10.0
+const NOISE_CROUCH: float = 0.0
+const NOISE_DOOR: float = 10.0
+const NOISE_BOTTLE: float = 14.0
+
+# --- Monster (m/s, m, deg, s) ---
+const MONSTER_PATROL_SPEED: float = 1.8
+const MONSTER_INVESTIGATE_SPEED: float = 2.5
+const MONSTER_CHASE_SPEED: float = 4.8
+const MONSTER_SIGHT_RANGE: float = 15.0
+const MONSTER_SIGHT_ANGLE_DEG: float = 90.0
+const MONSTER_FLASHLIGHT_RANGE: float = 25.0
+const MONSTER_KILL_DISTANCE: float = 1.2
+const MONSTER_CLOSET_DISTANCE: float = 4.0
+const MONSTER_WAIT_MIN: float = 2.0
+const MONSTER_WAIT_MAX: float = 4.0
+const MONSTER_LOOK_AROUND_TIME: float = 3.0
+const MONSTER_SEARCH_TIME: float = 8.0
+
+# --- Flashlight ---
+const FLASHLIGHT_CHARGE: float = 120.0
+const FLASHLIGHT_BATTERY_BONUS: float = 60.0
+const FLASHLIGHT_FLICKER_FRACTION: float = 0.2
+
+# --- Death scare ---
+const SCARE_DURATION: float = 1.5
+const SCARE_FADE_DURATION: float = 1.0
+
+# --- Navigation agent ---
+const NAV_AGENT_RADIUS: float = 0.4
+const NAV_AGENT_HEIGHT: float = 1.9
+const NAV_AGENT_MAX_CLIMB: float = 0.35
+const NAV_AGENT_MAX_SLOPE_DEG: float = 40.0
+
+# --- Rendering ---
+const RENDER_WIDTH: int = 320
+const RENDER_HEIGHT: int = 240

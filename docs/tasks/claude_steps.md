@@ -32,7 +32,7 @@
 | 0:05 | 🤖 **C1.2** `core/game.gd`, `core/noise.gd`, `core/strings.gd` по контракту §6, регистрация автозагрузок в `project.godot` |
 | 0:12 | 🤖 **C1.3** Input Map (§6) прямо в `project.godot` |
 | 0:17 | 🤖 **C1.4** Временный `ui/main_menu.tscn` с кнопкой «Играть», назначить главной сценой |
-| 0:20 | ✅ 🧑 F5 → видно меню с «Играть», в Output нет красного. Project Settings → Input Map: все 11 действий на месте. Project Settings → Globals: `Game`, `Noise`, `Strings` |
+| 0:20 | ✅ 🧑 F5 → видно меню с «Играть», в Output нет красного. Project Settings → Input Map: все 10 действий на месте. Project Settings → Globals: `Game`, `Noise`, `Strings` |
 | 0:25 | 📦 `C1: core autoloads, tuning, input map` · 📣 «C1 в main, делай pull» |
 | 0:30 | 🤖 **C2.1** `player/player.tscn`: капсула, камера на 1.6 м, методы контракта — заглушки |
 | 0:38 | 🤖 **C2.2** `items/pickup.tscn`, `fuse_box.tscn`, `intercom.tscn`, `door.tscn`, `hide_closet.tscn` — серые кубы с группами и слоем 4 |
