@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="2_hud"]
@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://items/fuse_box.tscn" id="6_fuse_box"]
 [ext_resource type="PackedScene" path="res://items/intercom.tscn" id="7_intercom"]
 [ext_resource type="PackedScene" path="res://ui/keypad.tscn" id="8_keypad"]
+[ext_resource type="PackedScene" path="res://ui/pause.tscn" id="9_pause"]
+[ext_resource type="PackedScene" path="res://ui/death_screen.tscn" id="10_death"]
+[ext_resource type="PackedScene" path="res://ui/win_screen.tscn" id="11_win"]
 
 [sub_resource type="StandardMaterial3D" id="Concrete"]
 albedo_color = Color(0.45, 0.45, 0.42, 1)
@@ -180,3 +183,9 @@ theme_override_constants/outline_size = 4
 script = SubResource("Hint")
 
 [node name="Keypad" parent="UI" instance=ExtResource("8_keypad")]
+
+[node name="Pause" parent="UI" instance=ExtResource("9_pause")]
+
+[node name="DeathScreen" parent="UI" instance=ExtResource("10_death")]
+
+[node name="WinScreen" parent="UI" instance=ExtResource("11_win")]

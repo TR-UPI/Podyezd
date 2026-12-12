@@ -72,6 +72,11 @@ const SCARE_TURN_TIME: float = 0.15         # camera snaps to the face this fast
 const SCARE_SHAKE: float = 0.04             # camera shake amplitude, m
 const SCARE_FOV: float = 40.0               # narrower FOV so the face fills the screen
 
+# --- End screens (s) ---
+const DEATH_SCREEN_TIME: float = 3.0        # "You died", then the menu
+const WIN_FADE_TIME: float = 1.0            # the exit door opens while the screen goes black
+const WIN_SCREEN_TIME: float = 4.0          # "You got out", then the menu
+
 # --- Navigation agent ---
 const NAV_AGENT_RADIUS: float = 0.4
 const NAV_AGENT_HEIGHT: float = 1.9
