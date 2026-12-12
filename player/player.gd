@@ -122,8 +122,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
-		rotate_y(-motion.relative.x * Tuning.MOUSE_SENSITIVITY)
-		_camera.rotation.x = clampf(_camera.rotation.x - motion.relative.y * Tuning.MOUSE_SENSITIVITY, -1.5, 1.5)
+		# screen_relative: inside the scaled 320x240 SubViewport, relative is divided by the scale.
+		var turn: Vector2 = motion.screen_relative * Settings.mouse_sensitivity()
+		rotate_y(-turn.x)
+		_camera.rotation.x = clampf(_camera.rotation.x - turn.y, -1.5, 1.5)
 	elif event.is_action_pressed(&"flashlight"):
 		_flashlight.toggle()
 

@@ -26,6 +26,7 @@ var _objective: StringName = &""
 
 
 func _ready() -> void:
+	Settings.load_and_apply()  # Strings is autoloaded before Game, so the language can be set
 	reset()
 
 
