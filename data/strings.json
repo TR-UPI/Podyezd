@@ -20,5 +20,13 @@
   "prompt_close":         { "ru": "Закрыть",                  "en": "Close" },
   "prompt_locked":        { "ru": "Заперто",                  "en": "Locked" },
   "prompt_hide":          { "ru": "Спрятаться",               "en": "Hide" },
+  "prompt_fuse_box_open": { "ru": "Открыть щиток ключом",     "en": "Open the fuse box" },
+  "prompt_insert_fuse":   { "ru": "Вставить предохранитель",  "en": "Insert the fuse" },
+  "prompt_need_fuse":     { "ru": "Нужен предохранитель",     "en": "A fuse is missing" },
+  "prompt_intercom":      { "ru": "Набрать код",              "en": "Dial the code" },
+  "prompt_broken":        { "ru": "Не работает",              "en": "Not working" },
+  "keypad_title":         { "ru": "Домофон",                  "en": "Intercom" },
+  "keypad_enter":         { "ru": "Ввод",                     "en": "Enter" },
+  "keypad_cancel":        { "ru": "Отмена",                   "en": "Cancel" },
   "prompt_leave":         { "ru": "Выйти",                    "en": "Get out" }
 }

@@ -95,7 +95,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		return
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if not Game.input_locked:  # a UI (keypad, pause) owns the cursor
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	if not is_alive or Game.input_locked:
 		return

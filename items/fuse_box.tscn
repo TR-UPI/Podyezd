@@ -1,20 +1,75 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://items/fuse_box.gd" id="1_fuse_box"]
+[ext_resource type="AudioStream" path="res://art/sounds/click.wav" id="2_click"]
 
-[sub_resource type="BoxMesh" id="Mesh"]
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.32, 0.36, 0.34, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Inside"]
+albedo_color = Color(0.08, 0.08, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="FuseRed"]
+albedo_color = Color(0.75, 0.2, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="Case"]
 size = Vector3(0.4, 0.5, 0.12)
+
+[sub_resource type="BoxMesh" id="Back"]
+size = Vector3(0.36, 0.46, 0.01)
+
+[sub_resource type="BoxMesh" id="Door"]
+size = Vector3(0.4, 0.5, 0.02)
+
+[sub_resource type="CylinderMesh" id="FuseMesh"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.1
+
+[sub_resource type="SphereMesh" id="LampMesh"]
+radius = 0.015
+height = 0.03
 
 [sub_resource type="BoxShape3D" id="Shape"]
-size = Vector3(0.4, 0.5, 0.12)
+size = Vector3(0.4, 0.5, 0.14)
 
 [node name="FuseBox" type="StaticBody3D" groups=["interactable"]]
 collision_layer = 8
 collision_mask = 0
 script = ExtResource("1_fuse_box")
 
-[node name="Mesh" type="MeshInstance3D" parent="."]
-mesh = SubResource("Mesh")
+[node name="Case" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.16)
+mesh = SubResource("Case")
+surface_material_override/0 = SubResource("Metal")
+
+[node name="Inside" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.095)
+mesh = SubResource("Back")
+surface_material_override/0 = SubResource("Inside")
+
+[node name="Fuse" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.05, -0.08)
+mesh = SubResource("FuseMesh")
+surface_material_override/0 = SubResource("FuseRed")
+
+[node name="Lamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.26, -0.16)
+mesh = SubResource("LampMesh")
+
+[node name="Hinge" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, -0.09)
+
+[node name="Door" type="MeshInstance3D" parent="Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 0.01)
+mesh = SubResource("Door")
+surface_material_override/0 = SubResource("Metal")
 
 [node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.15)
 shape = SubResource("Shape")
+
+[node name="Click" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2_click")
+max_distance = 8.0
