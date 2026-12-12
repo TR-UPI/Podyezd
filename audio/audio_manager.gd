@@ -15,7 +15,12 @@ var synthetic_steps := false
 var doors: Dictionary[Node3D, bool] = {}
 var door_voices: Dictionary[Node3D, AudioStreamPlayer3D] = {}
 var pursuit: AudioStreamPlayer3D
-var chase_delay := 0.0
+const CLOSE_RANGE := 7.0
+const RELEASE_RANGE := 8.0
+var scene_bus: StringName
+var scene_root: Node
+var isolated := false
+var tail := 0.0
 var breath_delay := 4.0
 var breathing: AudioStreamPlayer3D
 var finished_run := false
@@ -163,7 +168,7 @@ func _physics_process(delta: float) -> void:
 		_check_doors()
 		if finished_run:
 			return
-		chase_delay = maxf(0.0, chase_delay - delta)
+		_update_pursuit(delta)
 		breath_delay -= delta
 		if breath_delay <= 0.0 and monster.global_position.distance_to(actor.global_position) < 5.0 and not _quiet_approach():
 			breathing = play_at("breath", monster.global_position + Vector3.UP * 1.7, 5.0, -8.0)
@@ -181,6 +186,7 @@ func _physics_process(delta: float) -> void:
 
 func bind_actor(player: Node3D) -> void:
 	actor = player
+	_setup_mix()
 	for id: String in BED_DB:
 		var bed := AudioStreamPlayer.new()
 		bed.stream = load("res://audio/" + id + (".wav" if id == "room" else ".ogg"))
@@ -217,6 +223,7 @@ func _pickup(item: StringName) -> void:
 
 func _silence_tenant() -> void:
 	finished_run = true
+	_isolate(false)
 	_hush()
 	if is_instance_valid(pursuit):
 		pursuit.stop()
@@ -229,12 +236,63 @@ func _exit() -> void:
 	_silence_tenant()
 	play_at("unlock", Vector3(0,1,3.55), 8.0, -2.0)
 
+# Route every in-level player, including later door, keypad and pickup
+# sounds, through one local bus. Master remains under the volume slider.
+func _setup_mix() -> void:
+	scene_root = get_parent().get_parent().get_parent()
+	scene_bus = StringName("Level_%d" % get_instance_id())
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(AudioServer.bus_count - 1, scene_bus)
+	for node: Node in scene_root.find_children("*", "", true, false):
+		_route_sound(node)
+	get_tree().node_added.connect(_route_sound)
+
+func _route_sound(node: Node) -> void:
+	if node is AudioStreamPlayer or node is AudioStreamPlayer3D or node is AudioStreamPlayer2D:
+		if node != pursuit and scene_root.is_ancestor_of(node) and node.get("bus") == &"Master":
+			node.set("bus", scene_bus)
+
+func _isolate(on: bool) -> void:
+	if isolated == on:
+		return
+	isolated = on
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(scene_bus), on)
+
 func _pursue() -> void:
+	if finished_run:
+		return
 	_hush()
-	if not finished_run and chase_delay <= 0.0 and not is_instance_valid(pursuit):
-		chase_delay = rng.randf_range(25.0, 40.0)
-		pursuit = play_at("pursuit", monster.global_position, 18.0, -8.0)
-		pursuit.reparent(monster, true)
+	tail = 0.7
+	if is_instance_valid(pursuit):
+		return
+	pursuit = AudioStreamPlayer3D.new()
+	var cue := preload("res://audio/pursuit.ogg").duplicate() as AudioStreamOggVorbis
+	cue.loop = true
+	pursuit.stream = cue
+	pursuit.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	pursuit.panning_strength = 0.0
+	pursuit.volume_db = -13.0
+	monster.add_child(pursuit)
+	pursuit.play()
+
+func _update_pursuit(delta: float) -> void:
+	var tracking: bool = monster.call("get_state") == &"CHASE" or _quiet_approach()
+	if tracking:
+		if not is_instance_valid(pursuit):
+			_pursue()
+		tail = 0.7
+		var distance := actor.global_position.distance_to(monster.global_position)
+		_isolate(distance <= (RELEASE_RANGE if isolated else CLOSE_RANGE))
+		pursuit.volume_db = -13.0 if isolated else -16.0
+		return
+	_isolate(false)
+	if is_instance_valid(pursuit):
+		tail = maxf(0.0, tail - delta)
+		pursuit.volume_db = minf(pursuit.volume_db, -13.0 + linear_to_db(maxf(tail / 0.7, 0.001)))
+		if tail <= 0.0:
+			pursuit.stop()
+			pursuit.queue_free()
+			pursuit = null
 
 # Door hinges own their state. A sprint near a hinge must never play a latch.
 func _check_doors() -> void:
@@ -296,6 +354,11 @@ func play_at(sound: String, at: Vector3, distance: float, volume: float = -4.0) 
 	return voice
 
 func _exit_tree() -> void:
+	if scene_bus != &"":
+		get_tree().node_added.disconnect(_route_sound)
+		var index := AudioServer.get_bus_index(scene_bus)
+		if index > 0:
+			AudioServer.remove_bus(index)
 	for track: AudioStreamPlayer in tracks.values():
 		if is_instance_valid(track):
 			track.stop()
