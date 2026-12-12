@@ -94,3 +94,11 @@ Only CC0 or CC-BY assets. One line per file.
 | models/well_fuse.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
 | models/well_sign.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
 | models/well_flat.glb | Codex | Original procedural geometry, src/stairwell.mjs | CC0 |
+| ../audio/spotted.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |
+| ../audio/pulse.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |
+| ../audio/winded.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |
+| ../audio/television.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |
+| ../monster/neighbour.glb | Codex | Original rigged character, src/neighbour.mjs | CC0 |
+| models/well_eight.glb | Codex | Original procedural geometry, src/flats.mjs | CC0 |
+| models/well_twelve.glb | Codex | Original procedural geometry, src/flats.mjs | CC0 |
+| models/well_sixteen.glb | Codex | Original procedural geometry, src/flats.mjs | CC0 |
