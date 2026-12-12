@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://items/intercom.gd" id="1_intercom"]
+
+[sub_resource type="BoxMesh" id="Mesh"]
+size = Vector3(0.35, 0.56, 0.16)
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.35, 0.56, 0.16)
+
+[node name="Intercom" type="StaticBody3D" groups=["interactable"]]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_intercom")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.17)
+mesh = SubResource("Mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.17)
+shape = SubResource("Shape")

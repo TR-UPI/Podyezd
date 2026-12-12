@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://items/fuse_box.gd" id="1_fuse_box"]
+
+[sub_resource type="BoxMesh" id="Mesh"]
+size = Vector3(0.4, 0.5, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.4, 0.5, 0.12)
+
+[node name="FuseBox" type="StaticBody3D" groups=["interactable"]]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_fuse_box")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
