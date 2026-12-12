@@ -68,3 +68,15 @@ Only CC0 or CC-BY assets. One line per file.
 | models/khr_doormat.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
 | models/khr_flower_pot.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
 | models/khr_chute_hopper.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_car_beige.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_car_green.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_car_red.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_porch_snow.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_carpet_rack.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_tyre_border.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_tyre_swan.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_laundry.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_trash_bags.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| textures/car_paint_beige.png | Claude (procedural, Python) | src/car_textures.py | CC0 |
+| textures/car_paint_green.png | Claude (procedural, Python) | src/car_textures.py | CC0 |
+| textures/car_paint_red.png | Claude (procedural, Python) | src/car_textures.py | CC0 |
