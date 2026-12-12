@@ -10,6 +10,22 @@ func check(ok: bool, label: String) -> void:
 		push_error(label)
 		failures += 1
 
+func check_steps(audio: Node, player: Node3D, bank: String) -> void:
+	var last := ""
+	var heard: Array[String] = []
+	for i in 24:
+		if i % 6 == 0:
+			heard.clear()
+		player.emit_signal("footstep", &"concrete")
+		var voice := audio.get_child(-1) as AudioStreamPlayer3D
+		var clip := voice.stream.resource_path.get_file()
+		check(clip.begins_with(bank) and clip != last, "Unexpected footstep " + clip)
+		check(not heard.has(clip) and voice.volume_db < -10.0, "Step bag / gain")
+		heard.append(clip)
+		last = clip
+		voice.stop()
+		voice.queue_free()
+
 func run() -> void:
 	var main := (load("res://main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
@@ -19,18 +35,40 @@ func run() -> void:
 	var tracks: Dictionary = audio.get("tracks")
 	player.set_physics_process(false)
 	check(tracks.outside.playing, "Exterior ambience")
-	for file: String in ["keys","locked","unlock","open","shut","pursuit","omen","snow0","snow1","snow2","road0","road1","road2"]:
+	for file: String in ["keys","locked","unlock","open","shut","pursuit","omen","snow0","snow1","snow2","road0","road1","road2","snow3","snow4","snow5","road3","road4","road5"]:
 		var voice := audio.call("play_at",file,player.position,5.0,-70.0) as AudioStreamPlayer3D
 		check(voice.stream is AudioStreamOggVorbis and voice.playing and voice.stream.get_length() > 0.2, file)
 		await physics_frame
 		voice.stop()
+	player.position = Vector3(16,0,114)
+	check_steps(audio, player, "snow")
 	view.get_node("Level/Yard/Entrance").call("interact",player)
-	check(not tracks.outside.playing and tracks.stairwell.playing and tracks.underground.playing, "Transition")
+	check(tracks.stairwell.playing and not tracks.underground.playing, "Transition")
+	check_steps(audio, player, "road")
 	view.get_node("Monster").set("ai_enabled",false)
 	player.position = Vector3(2,-3,2)
 	for i in 110:
 		await physics_frame
-	check(tracks.underground.volume_db > tracks.stairwell.volume_db, "Cellar mix")
+	check(tracks.underground.playing and not tracks.stairwell.playing and not tracks.outside.playing, "Cellar mix")
+	player.position = Vector3(8,6,2)
+	for i in 80:
+		await physics_frame
+	check(tracks.room.playing and not tracks.underground.playing, "Apartment")
+	check_steps(audio, player, "road")
+	var section: int = audio.get("previous")["room"]
+	audio.set("remaining", 0.01)
+	await physics_frame
+	await physics_frame
+	check(not tracks.room.playing and audio.get("quiet") > 20.0, "Quiet interval")
+	audio.set("quiet", 0.01)
+	await physics_frame
+	await physics_frame
+	check(tracks.room.playing and audio.get("previous")["room"] != section, "New section")
+	player.position = Vector3(2,6,2)
+	for i in 80:
+		await physics_frame
+	check(tracks.stairwell.playing and not tracks.room.playing, "Return to stairwell")
+	audio.set_physics_process(false)
 	for node: Node in main.find_children("*","AudioStreamPlayer",true,false) + main.find_children("*","AudioStreamPlayer3D",true,false):
 		node.call("stop")
 	for i in 6:
