@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://art/models/well_casement.glb" id="well_casement"]
+[ext_resource type="PackedScene" path="res://art/models/well_wiring.glb" id="well_wiring"]
+
+[ext_resource type="Material" path="res://world/mat_well.tres" id="mat_well"]
 [ext_resource type="Material" path="res://world/mat_enamel.tres" id="mat_enamel"]
 [ext_resource type="Material" path="res://world/mat_green.tres" id="mat_green"]
 [ext_resource type="Material" path="res://world/mat_oak.tres" id="mat_oak"]
@@ -66,13 +70,8 @@ material = ExtResource("mat_paint")
 [node name="StairwellL" type="CSGBox3D" parent="."]
 position = Vector3(-2.1, 1.5, -2.6)
 size = Vector3(0.2, 3, 5.2)
-material = ExtResource("mat_plaster")
+material = ExtResource("mat_well")
 use_collision = true
-
-[node name="StairwellLPaint" type="CSGBox3D" parent="."]
-position = Vector3(-2.1, 0.7, -2.6)
-size = Vector3(0.212, 1.4, 5.212)
-material = ExtResource("mat_paint")
 
 [node name="ReturnR" type="CSGBox3D" parent="."]
 position = Vector3(3.1, 1.5, -0.1)
@@ -88,24 +87,14 @@ material = ExtResource("mat_paint")
 [node name="StairwellR" type="CSGBox3D" parent="."]
 position = Vector3(2.1, 1.5, -2.6)
 size = Vector3(0.2, 3, 5.2)
-material = ExtResource("mat_plaster")
+material = ExtResource("mat_well")
 use_collision = true
-
-[node name="StairwellRPaint" type="CSGBox3D" parent="."]
-position = Vector3(2.1, 0.7, -2.6)
-size = Vector3(0.212, 1.4, 5.212)
-material = ExtResource("mat_paint")
 
 [node name="North" type="CSGBox3D" parent="."]
 position = Vector3(0, 1.5, -5.3)
 size = Vector3(4.4, 3, 0.2)
-material = ExtResource("mat_plaster")
+material = ExtResource("mat_well")
 use_collision = true
-
-[node name="NorthPaint" type="CSGBox3D" parent="."]
-position = Vector3(0, 0.7, -5.3)
-size = Vector3(4.412, 1.4, 0.212)
-material = ExtResource("mat_paint")
 
 [node name="EastA" type="CSGBox3D" parent="."]
 position = Vector3(4.1, 1.5, 0.36)
@@ -140,26 +129,6 @@ position = Vector3(0, 0.11, -5.18)
 size = Vector3(2.55, 1.91, 0.06)
 material = ExtResource("mat_window")
 
-[node name="Frame0" type="CSGBox3D" parent="."]
-position = Vector3(-1.24, 0.11, -5.13)
-size = Vector3(0.065, 1.95, 0.1)
-material = ExtResource("mat_steel")
-
-[node name="Frame1" type="CSGBox3D" parent="."]
-position = Vector3(0, 0.11, -5.13)
-size = Vector3(0.065, 1.95, 0.1)
-material = ExtResource("mat_steel")
-
-[node name="Frame2" type="CSGBox3D" parent="."]
-position = Vector3(1.24, 0.11, -5.13)
-size = Vector3(0.065, 1.95, 0.1)
-material = ExtResource("mat_steel")
-
-[node name="Crossbar" type="CSGBox3D" parent="."]
-position = Vector3(0, 0.5, -5.12)
-size = Vector3(2.54, 0.05, 0.1)
-material = ExtResource("mat_steel")
-
 [node name="Sill" type="CSGBox3D" parent="."]
 position = Vector3(0, -0.86, -5.05)
 size = Vector3(2.8, 0.1, 0.35)
@@ -168,7 +137,7 @@ material = ExtResource("mat_enamel")
 [node name="Moon" type="OmniLight3D" parent="."]
 position = Vector3(0, 0.14, -4.84)
 light_color = Color(0.45, 0.62, 1, 1)
-light_energy = 0.105
+light_energy = 0.22
 omni_range = 5
 
 [node name="LampMount" type="CSGBox3D" parent="."]
@@ -254,3 +223,15 @@ position = Vector3(0, -1.5, -5.2)
 
 [node name="FloorPanel" parent="." instance=ExtResource("khr_floor_panel")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 1, 3.1)
+
+[node name="Casement" parent="." instance=ExtResource("well_casement")]
+
+[node name="Wiring" parent="." instance=ExtResource("well_wiring")]
+
+[node name="WindowBounce" type="OmniLight3D" parent="."]
+position = Vector3(-0.34, 1.93, 0.46)
+light_color = Color(0.52, 0.66, 0.93, 1)
+light_energy = 0.203
+light_specular = 0.24
+omni_attenuation = 1.45
+omni_range = 4.1

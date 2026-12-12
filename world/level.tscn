@@ -1,5 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://art/models/well_guard.glb" id="well_guard"]
+[ext_resource type="PackedScene" path="res://art/models/well_lobby.glb" id="well_lobby"]
+[ext_resource type="PackedScene" path="res://art/models/well_notices.glb" id="well_notices"]
+[ext_resource type="PackedScene" path="res://art/models/well_bicycle.glb" id="well_bicycle"]
+[ext_resource type="PackedScene" path="res://art/models/well_skis.glb" id="well_skis"]
+[ext_resource type="PackedScene" path="res://art/models/well_service.glb" id="well_service"]
+
 [ext_resource type="Material" path="res://world/mat_enamel.tres" id="mat_enamel"]
 [ext_resource type="Material" path="res://world/mat_oak.tres" id="mat_oak"]
 [ext_resource type="Material" path="res://world/mat_soffit.tres" id="mat_soffit"]
@@ -40,13 +47,13 @@ fog_depth_end = 14.0
 background_mode = 1
 background_color = Color(0, 0, 0, 1)
 ambient_light_source = 3
-ambient_light_color = Color(0.11, 0.13, 0.2, 1)
-ambient_light_energy = 0.032
+ambient_light_color = Color(0.28, 0.31, 0.375, 1)
+ambient_light_energy = 0.14
 
 fog_enabled = true
 fog_mode = 1
-fog_depth_begin = 0.7
-fog_depth_end = 4.0
+fog_depth_begin = 1.55
+fog_depth_end = 8.6
 fog_density = 1.0
 fog_light_color = Color(0, 0, 0, 1)
 [sub_resource type="StandardMaterial3D" id="Brass"]
@@ -116,12 +123,13 @@ omni_range = 4.95
 shadow_enabled = true
 
 [node name="Number0" type="Label3D" parent="NavigationRegion3D/Interior"]
-position = Vector3(3.06, 2.15, 0.025)
+position = Vector3(3.06, 2.15, 0.044)
 text = "1"
 shaded = true
-font_size = 85
+font_size = 78
 pixel_size = 0.005
-modulate = Color(0.59,0.69,0.61,1)
+outline_size = 0
+modulate = Color(0.97,0.94,0.79,1)
 
 [node name="Floor2" parent="NavigationRegion3D/Interior" instance=ExtResource("floor_typical")]
 position = Vector3(0, 3, 0)
@@ -145,12 +153,13 @@ light_energy = 0.115
 omni_range = 4.6
 
 [node name="Number1" type="Label3D" parent="NavigationRegion3D/Interior"]
-position = Vector3(2.65, 4.8, 0.025)
+position = Vector3(2.65, 4.8, 0.044)
 text = "2"
 shaded = true
-font_size = 85
+font_size = 78
 pixel_size = 0.005
-modulate = Color(0.59,0.69,0.61,1)
+outline_size = 0
+modulate = Color(0.97,0.94,0.79,1)
 
 [node name="Floor3" parent="NavigationRegion3D/Interior" instance=ExtResource("floor_typical")]
 position = Vector3(0, 6, 0)
@@ -168,12 +177,13 @@ light_energy = 0.115
 omni_range = 5.05
 
 [node name="Number2" type="Label3D" parent="NavigationRegion3D/Interior"]
-position = Vector3(2.65, 7.8, 0.025)
+position = Vector3(2.65, 7.8, 0.044)
 text = "3"
 shaded = true
-font_size = 85
+font_size = 78
 pixel_size = 0.005
-modulate = Color(0.59,0.69,0.61,1)
+outline_size = 0
+modulate = Color(0.97,0.94,0.79,1)
 
 [node name="Floor4" parent="NavigationRegion3D/Interior" instance=ExtResource("floor_typical")]
 position = Vector3(0, 9, 0)
@@ -191,12 +201,13 @@ material = ExtResource("mat_oak")
 use_collision = true
 
 [node name="Number3" type="Label3D" parent="NavigationRegion3D/Interior"]
-position = Vector3(2.65, 10.8, 0.025)
+position = Vector3(2.65, 10.8, 0.044)
 text = "4"
 shaded = true
-font_size = 85
+font_size = 78
 pixel_size = 0.005
-modulate = Color(0.59,0.69,0.61,1)
+outline_size = 0
+modulate = Color(0.97,0.94,0.79,1)
 
 [node name="Floor5" parent="NavigationRegion3D/Interior" instance=ExtResource("floor_typical")]
 position = Vector3(0, 12, 0)
@@ -214,12 +225,13 @@ material = ExtResource("mat_oak")
 use_collision = true
 
 [node name="Number4" type="Label3D" parent="NavigationRegion3D/Interior"]
-position = Vector3(2.65, 13.8, 0.025)
+position = Vector3(2.65, 13.8, 0.044)
 text = "5"
 shaded = true
-font_size = 85
+font_size = 78
 pixel_size = 0.005
-modulate = Color(0.59,0.69,0.61,1)
+outline_size = 0
+modulate = Color(0.97,0.94,0.79,1)
 
 [node name="Roof" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 14.91, -0.65)
@@ -228,6 +240,7 @@ material = ExtResource("mat_soffit")
 use_collision = true
 
 [node name="TopRail" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+visible = false
 position = Vector3(-1, 12.5, 0.024)
 size = Vector3(2, 0.99, 0.09)
 material = ExtResource("mat_enamel")
@@ -258,6 +271,7 @@ light_energy = 0.35
 omni_range = 3.85
 
 [node name="Chute" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+visible = false
 position = Vector3(-3.47, 13.4, 0.55)
 size = Vector3(0.7, 2.8, 0.76)
 material = ExtResource("mat_steel")
@@ -270,15 +284,16 @@ size = Vector3(0.58, 0.47, 0.18)
 material = ExtResource("mat_enamel")
 
 [node name="Code" type="Label3D" parent="NavigationRegion3D/Interior"]
-position = Vector3(-2.53, 13.52, 0.045)
+position = Vector3(-2.53, 13.67, 0.045)
 script = ExtResource("code")
 rotation = Vector3(0, 0, -0.07)
 shaded = true
 texture_filter = 0
 font_size = 72
-pixel_size = 0.0042
-outline_size = 0
-modulate = Color(0.78, 0.76, 0.7, 0.82)
+pixel_size = 0.0046
+outline_size = 3
+outline_modulate = Color(0.09,0.075,0.06,0.85)
+modulate = Color(0.97, 0.93, 0.8, 1)
 
 [node name="ClosedDoor" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 1.09, 3.81)
@@ -453,7 +468,7 @@ material = SubResource("Brass")
 
 
 [node name="FlatNumber" type="Label3D" parent="NavigationRegion3D/Interior"]
-position = Vector3(3.976, 8.47, 1.51)
+position = Vector3(3.931, 8.46, 1.51)
 rotation = Vector3(0, -1.5708, 0)
 text = "12"
 font_size = 68
@@ -563,6 +578,33 @@ collision_layer = 32
 collision_mask = 0
 
 [node name="Dressing" type="Node3D" parent="."]
+
+[node name="TopGuard" parent="Dressing" instance=ExtResource("well_guard")]
+position = Vector3(0, 12, 0)
+
+[node name="EntryTrim" parent="Dressing" instance=ExtResource("well_lobby")]
+
+[node name="Noticeboard" parent="Dressing" instance=ExtResource("well_notices")]
+position = Vector3(-3.957, 1.53, 2.996)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Roadster" parent="Dressing" instance=ExtResource("well_bicycle")]
+position = Vector3(-0.16, 3.002, 3.7)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="WinterSkis" parent="Dressing" instance=ExtResource("well_skis")]
+position = Vector3(0.7, 9.01, 3.783)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="RoofAccess" parent="Dressing" instance=ExtResource("well_service")]
+position = Vector3(0, 12, 0)
+
+[node name="RefusePipe" type="CSGCylinder3D" parent="Dressing"]
+position = Vector3(-3.47, 13.41, 0.55)
+radius = 0.385
+height = 2.82
+sides = 16
+material = ExtResource("mat_steel")
 
 [node name="RoofLadder" parent="Dressing" instance=ExtResource("khr_roof_ladder")]
 position = Vector3(3.4, 12, 0)

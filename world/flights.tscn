@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://art/models/well_rails.glb" id="well_rails"]
+
 [ext_resource type="Material" path="res://world/mat_mortar.tres" id="mat_mortar"]
-[ext_resource type="Material" path="res://world/mat_steel.tres" id="mat_steel"]
 [ext_resource type="Material" path="res://world/mat_steps.tres" id="mat_steps"]
 [ext_resource type="Material" path="res://world/mat_tiles.tres" id="mat_tiles"]
-[ext_resource type="Material" path="res://world/mat_wood.tres" id="mat_wood"]
 
 
 [sub_resource type="StandardMaterial3D" id="Dark"]
@@ -82,42 +82,6 @@ size = Vector3(1.92, 0.115, 3.3541)
 material = ExtResource("mat_mortar")
 rotation = Vector3(0.46365, 0, 0)
 
-[node name="Handrail0" type="CSGBox3D" parent="."]
-position = Vector3(-0.085, 1.73, -1.5)
-size = Vector3(0.1, 0.09, 3.39)
-material = ExtResource("mat_wood")
-rotation = Vector3(0.46365, 0, 0)
-
-[node name="Bar0_0" type="CSGBox3D" parent="."]
-position = Vector3(-0.085, 0.47, -0.05)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
-[node name="Bar0_1" type="CSGBox3D" parent="."]
-position = Vector3(-0.085, 0.76, -0.63)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
-[node name="Bar0_2" type="CSGBox3D" parent="."]
-position = Vector3(-0.085, 1.05, -1.21)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
-[node name="Bar0_3" type="CSGBox3D" parent="."]
-position = Vector3(-0.085, 1.34, -1.79)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
-[node name="Bar0_4" type="CSGBox3D" parent="."]
-position = Vector3(-0.085, 1.63, -2.37)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
-[node name="Bar0_5" type="CSGBox3D" parent="."]
-position = Vector3(-0.085, 1.92, -2.95)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
 [node name="Step1_0" type="CSGBox3D" parent="."]
 position = Vector3(1.04, 1.53, -2.85)
 size = Vector3(1.92, 0.18, 0.3)
@@ -182,45 +146,11 @@ size = Vector3(1.92, 0.115, 3.3541)
 material = ExtResource("mat_mortar")
 rotation = Vector3(-0.46365, 0, 0)
 
-[node name="Handrail1" type="CSGBox3D" parent="."]
-position = Vector3(0.085, 3.23, -1.5)
-size = Vector3(0.1, 0.09, 3.39)
-material = ExtResource("mat_wood")
-rotation = Vector3(-0.46365, 0, 0)
-
-[node name="Bar1_0" type="CSGBox3D" parent="."]
-position = Vector3(0.085, 1.97, -2.95)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
-[node name="Bar1_1" type="CSGBox3D" parent="."]
-position = Vector3(0.085, 2.26, -2.37)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
-[node name="Bar1_2" type="CSGBox3D" parent="."]
-position = Vector3(0.085, 2.55, -1.79)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
-[node name="Bar1_3" type="CSGBox3D" parent="."]
-position = Vector3(0.085, 2.84, -1.21)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
-[node name="Bar1_4" type="CSGBox3D" parent="."]
-position = Vector3(0.085, 3.13, -0.63)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
-[node name="Bar1_5" type="CSGBox3D" parent="."]
-position = Vector3(0.085, 3.42, -0.05)
-size = Vector3(0.04, 1.1, 0.04)
-material = ExtResource("mat_steel")
-
 [node name="Spine" type="CSGBox3D" parent="."]
 visible = false
 position = Vector3(0, 1.5, -1.5)
 size = Vector3(0.13, 3, 3)
 material = SubResource("Dark")
 use_collision = true
+
+[node name="Balustrades" parent="." instance=ExtResource("well_rails")]

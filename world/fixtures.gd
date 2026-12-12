@@ -5,6 +5,9 @@ const PAINT := preload("res://world/mat_enamel.tres")
 const WOOD := preload("res://world/mat_door.tres")
 const ENTRY := preload("res://world/mat_entry.tres")
 const CABINET := preload("res://world/mat_wardrobe.tres")
+const FUSE_TRIM := preload("res://art/models/well_fuse.glb")
+const FLOOR_SIGN := preload("res://art/models/well_sign.glb")
+const FLAT_TRIM := preload("res://art/models/well_flat.glb")
 var dark := StandardMaterial3D.new()
 var brass := StandardMaterial3D.new()
 var paper := StandardMaterial3D.new()
@@ -16,6 +19,10 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 	paper.albedo_color = Color("c7bb94")
 	for i in 5:
 		var floor_node := interior.get_node("Floor%d" % (i+1)) as Node3D
+		var number := interior.get_node("Number%d" % i) as Label3D
+		var plate := FLOOR_SIGN.instantiate() as Node3D
+		number.add_child(plate)
+		plate.position.z = -0.023
 		for j in 3:
 			var panel := floor_node.get_node("Panel%d" % j) as Node3D
 			var anchor := Node3D.new()
@@ -39,6 +46,12 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 		if not slot.get_child_count():
 			continue
 		var item := slot.get_child(0)
+		if slot.name == &"FuseBox":
+			var lid := item.get_node_or_null("Hinge/Door") as MeshInstance3D
+			if lid:
+				lid.set_surface_override_material(0, PAINT)
+				lid.add_child(FUSE_TRIM.instantiate())
+			continue
 		var mesh := item.get_node_or_null("Mesh") as MeshInstance3D
 		if not mesh or not mesh.mesh is BoxMesh or mesh.mesh.material:
 			continue
@@ -52,6 +65,7 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 				mesh.material_override = ENTRY if slot.name == &"ExitDoor" else WOOD
 				var width := (mesh.mesh as BoxMesh).size.x
 				if slot.name == &"FlatDoor":
+					slot.add_child(FLAT_TRIM.instantiate())
 					for side: float in [-1.0, 1.0]:
 						_box(slot,Vector3(side*0.65,1.12,-0.05),Vector3(0.30,2.24,0.25),CABINET)
 					_box(slot,Vector3(0,2.17,-0.05),Vector3(1.0,0.14,0.25),CABINET)
@@ -61,12 +75,6 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 				mesh.material_override = CABINET
 				for side: float in [-1.0,1.0]:
 					_box(mesh,Vector3(0.075*side,-0.09,0.475),Vector3(0.022,0.19,0.04),brass)
-			&"FuseBox":
-				mesh.material_override = PAINT
-				for i in 4:
-					_box(mesh,Vector3(0,0.15-i*0.03,0.063),Vector3(0.24,0.012,0.009),dark)
-				_box(mesh,Vector3(0.13,-0.07,0.07),Vector3(0.044,0.09,0.024),brass)
-				_box(mesh,Vector3(0,-0.172,0.065),Vector3(0.17,0.05,0.01),paper)
 			&"Intercom":
 				mesh.material_override = STEEL
 				_box(mesh,Vector3(0,0.148,0.087),Vector3(0.24,0.091,0.018),dark)

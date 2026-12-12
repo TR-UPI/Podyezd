@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/finish.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://art/textures/entry_paint.png" id="surface"]
+[ext_resource type="Texture2D" path="res://art/textures/entry_ceiling.png" id="under"]
+
+[ext_resource type="Texture2D" path="res://art/textures/entry_plaster.png" id="limewash"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/surface_map = ExtResource("surface")
+shader_parameter/soffit = ExtResource("under")
+shader_parameter/kind = 11
+shader_parameter/limewash = ExtResource("limewash")
+shader_parameter/span = 2.38
+shader_parameter/rough = 0.65

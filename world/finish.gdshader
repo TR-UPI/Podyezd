@@ -4,6 +4,7 @@ shader_type spatial;
 // Hinged panels use their own space, so the grain follows the door.
 uniform sampler2D surface_map : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D soffit : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2D limewash : source_color, filter_nearest_mipmap, repeat_enable;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform int kind = 0;
 uniform float span = 2.0;
@@ -27,6 +28,21 @@ float rim(vec2 p, vec2 extent) {
 	return min(delta.x, delta.y);
 }
 
+// The opposite block is well behind the frosted pane. Project the view ray
+// onto its facade so that the lights move behind the sash as the player turns.
+vec3 courtyard(vec3 ray, vec2 pane, float ice) {
+	vec2 far_wall = pane + 13.0 * ray.xy / max(-ray.z, 0.18);
+	vec2 grid = (far_wall + vec2(0.6, 0.45)) / vec2(3.6, 3.0);
+	vec2 cell = floor(grid);
+	vec2 p = abs(fract(grid) - 0.5);
+	float seed = fract(sin(dot(cell, vec2(42.17, 21.31))) * 197.63);
+	float frame = 1.0 - smoothstep(-0.02, 0.05, max(p.x - 0.212, p.y - 0.232));
+	float split = smoothstep(0.0, 0.04, p.x);
+	float wall = smoothstep(-1.2, 0.1, far_wall.y) * (1.0 - smoothstep(14.6, 15.0, far_wall.y));
+	vec3 light = seed > 0.81 ? vec3(0.49, 0.252, 0.094) : vec3(0.015, 0.036, 0.073);
+	return wall * frame * split * light * (1.0 - 0.94 * ice);
+}
+
 void fragment() {
 	vec3 axis = abs(norm);
 	bool horizontal = axis.y > 0.71;
@@ -38,6 +54,21 @@ void fragment() {
 	float h = mod(pos.y + 0.002, 3.0);
 	vec3 paint = texture(surface_map, uv).rgb * tint;
 	float sheen = rough;
+	if (kind == 11) {
+		// Track the two opposing ramps and meet on the half-landing.
+		float rise = clamp(-pos.z, 0.0, 3.0) * 0.5;
+		float above = mod(pos.y + (pos.x < 0.0 ? -rise : rise) + 0.005, 3.0);
+		float chip = texture(soffit, coord * 0.37).g - 0.24;
+		float stripe = above + 0.064 * chip;
+		if (stripe > 1.39) {
+			paint = texture(limewash, coord / 3.1).rgb;
+			sheen = 0.94;
+		} else if (stripe < 0.105 || stripe > 1.318) {
+			paint *= 0.28;
+		}
+		paint *= 0.43 + 0.57 * smoothstep(0.0, 0.52, min(above, 2.87-above));
+		paint *= 0.69 + 0.31 * smoothstep(0.0, 0.4, axis.x > 0.7 ? pos.z + 5.2 : 2.0-abs(pos.x));
+	}
 	if (kind == 1 || kind == 2) {
 		// Dirt tends to settle at the base and at the ceiling joint.
 		float grime = texture(soffit, coord * 0.22).g;
@@ -48,6 +79,11 @@ void fragment() {
 			if (abs(h-1.309) < 0.008) { paint *= 1.45; }
 			if (h < 0.035) { paint *= 0.52; }
 		}
+	}
+	if (kind == 3 && norm.y > 0.7 && abs(pos.x) < 4.01 && pos.y > -0.1) {
+		float edge = pos.z < 0.0 ? min(2.0-abs(pos.x),pos.z+5.2) : min(4.0-abs(pos.x),3.9-pos.z);
+		if (abs(pos.x) > 2.0) { edge = min(edge, pos.z); }
+		paint *= 0.39 + 0.61 * smoothstep(0.0, 0.42, edge);
 	}
 	if (kind == 3 && norm.y < -0.7) {
 		paint = texture(soffit, pos.xz / 3.3).rgb;
@@ -87,9 +123,18 @@ void fragment() {
 		if (length(local.xy-vec2(0.0,0.46))<0.027) { paint = vec3(0.015); }
 	}
 	if (kind == 8) {
-		// A cold pane, frost accumulating along the lower edge.
-		float frost = 1.0-smoothstep(0.0,0.27,UV.y);
+		float frost = 1.0 - smoothstep(0.0,0.27,UV.y);
 		EMISSION = paint * vec3(0.72,1.0,1.38) * (0.66 + 0.45 * frost);
+		if (pos.z < -5.0 && norm.z > 0.9) {
+			float grain = texture(soffit, coord * 0.8).g;
+			float border = min(1.23-abs(local.x), min(abs(local.x), abs(local.y-0.39)));
+			border = min(border, min(0.94-local.y, (local.y+0.935)*0.46));
+			float ice = 1.0 - smoothstep(0.025, 0.19, border - 0.37 * (grain-0.23));
+			vec3 ray = normalize(pos - CAMERA_POSITION_WORLD);
+			EMISSION = paint * vec3(0.39,0.64,1.07) * (0.64+ice);
+			EMISSION += ice * grain * vec3(0.12,0.24,0.39);
+			EMISSION += courtyard(ray, pos.xy, ice) * (0.27 + grain);
+		}
 	}
 	if (kind == 9) {
 		paint = texture(surface_map,local.xz / vec2(2.32,3.15)+0.5).rgb;
