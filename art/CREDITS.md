@@ -111,3 +111,25 @@ Only CC0 or CC-BY assets. One line per file.
 | ../audio/tap.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |
 | ../audio/compressor.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |
 | ../audio/chute.wav | Codex | Original synthesis, src/alarm.mjs | CC0 |
+
+### Recorded house sounds (2026-12-13, Claude) — replace the synthesized rows above for the same files
+Built by `src/house_sounds.py` from the CC0 recordings below; every name also has `name_1.wav`, `name_2.wav` takes (ring: `ring_1.wav` only). Source list: `src/house_sounds.md`.
+
+| File | Author | Source (URL) | License |
+|---|---|---|---|
+| ../audio/cough*.wav | AntumDeluge; frosty ham | https://opengameart.org/content/old-man-cough ; https://opengameart.org/content/sick-noises | CC0 |
+| ../audio/breath*.wav, winded*.wav | primbal; mikeask | https://opengameart.org/content/horror-breathing ; https://opengameart.org/content/breathing-tired | CC0 |
+| ../audio/pulse.wav | bart | https://opengameart.org/content/heartbeat-sounds | CC0 |
+| ../audio/drain*.wav, tap*.wav | Independent.nu | https://opengameart.org/content/dripping-water-loop | CC0 |
+| ../audio/television*.wav | xhunterko | https://opengameart.org/content/static | CC0 |
+| ../audio/compressor*.wav | Kresiek The Furry | https://opengameart.org/content/fridge-loop-1 | CC0 |
+| ../audio/draft*.wav | IgnasD | https://opengameart.org/content/wind | CC0 |
+| ../audio/rattle*.wav | qubodup | https://opengameart.org/content/wood-wobbling-rattling | CC0 |
+| ../audio/timber*.wav, swing*.wav, peephole*.wav | Kenney; qubodup | https://opengameart.org/content/50-rpg-sound-effects ; https://opengameart.org/content/metal-interactions | CC0 |
+| ../audio/step*.wav, concrete*.wav, tile*.wav, metal*.wav | Kenney; BMacZero | https://opengameart.org/content/50-rpg-sound-effects ; https://opengameart.org/content/metal-impact-sounds | CC0 |
+| ../audio/radiator*.wav | BMacZero | https://opengameart.org/content/metal-impact-sounds | CC0 |
+| ../audio/relay.wav | qubodup; StarNinjas; BMacZero | https://opengameart.org/content/metal-interactions ; https://opengameart.org/content/10-clicks-and-switches ; https://opengameart.org/content/metal-impact-sounds | CC0 |
+| ../audio/chute*.wav | rubberduck; BMacZero | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx ; https://opengameart.org/content/metal-impact-sounds | CC0 |
+| ../audio/glass*.wav | Till Behrend; rubberduck | https://opengameart.org/content/glass-break ; https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | CC0 |
+| ../audio/ring*.wav | Dub | https://opengameart.org/content/doorbell-ring | CC0 |
+| ../audio/spotted.wav | A New Room («Evil creature»), via src/scream_candidates/for_sting_spotted.wav | https://opengameart.org/content/evil-creature | CC0 |

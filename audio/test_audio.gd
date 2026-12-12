@@ -122,6 +122,14 @@ func run() -> void:
 	for sound: String in ["chute","cough","tap","compressor","peephole"]:
 		var clip := load("res://audio/" + sound + ".wav") as AudioStreamWAV
 		check(clip and clip.get_length() > 1.0, "Invalid house sound " + sound)
+		var heard := {}
+		var last := ""
+		for i in 6:
+			var take: String = (audio.call("_take", sound) as AudioStream).resource_path
+			check(take != last, "Same take twice in a row: " + take)
+			heard[take] = true
+			last = take
+		check(heard.size() == 3, "Takes not rotated for " + sound)
 	var tenant := view.get_node("Monster") as Node3D
 	var brain: RefCounted = tenant.get("brain")
 	var bus_name: StringName = audio.get("scene_bus")

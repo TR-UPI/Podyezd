@@ -57,6 +57,7 @@ var quiet := 0.0
 var decks: Dictionary = {}
 var previous: Dictionary = {}
 var rng := RandomNumberGenerator.new()
+var takes: Dictionary[String, Array] = {}
 
 # Use a separate shuffle bag for every surface and bed, including the refill boundary.
 func _draw(key: String, count: int) -> int:
@@ -445,6 +446,7 @@ func _update_pursuit(delta: float) -> void:
 	air.volume_db = lerpf(-28.0, -13.0, effort) - (8.0 if hidden else 0.0)
 	if air_delay <= 0.0 and (hidden or effort > 0.24):
 		air.pitch_scale = rng.randf_range(0.9, 1.0) + 0.18 * effort
+		air.stream = _take("winded")
 		air.play()
 		air_delay = rng.randf_range(3.6, 5.5) if hidden else lerpf(3.1, 1.63, effort)
 
@@ -493,10 +495,23 @@ func start_interior() -> void:
 	entry.tween_interval(1.28)
 	entry.tween_callback(play_at.bind("locked", threshold, 7.0, -9.0))
 
+# Recorded clips ship as name.wav plus other takes name_1.wav, name_2.wav (art/src/house_sounds.py).
+# Draw from a shuffle bag so the same take never plays twice in a row.
+func _take(sound: String) -> AudioStream:
+	if not takes.has(sound):
+		var path := "res://audio/%s.ogg" % sound
+		var paths: Array = [path if ResourceLoader.exists(path) else "res://audio/%s.wav" % sound]
+		var i := 1
+		while ResourceLoader.exists("res://audio/%s_%d.wav" % [sound, i]):
+			paths.append("res://audio/%s_%d.wav" % [sound, i])
+			i += 1
+		takes[sound] = paths
+	var found: Array = takes[sound]
+	return load(found[_draw("take_" + sound, found.size())] if found.size() > 1 else found[0])
+
 func play_at(sound: String, at: Vector3, distance: float, volume: float = -4.0) -> AudioStreamPlayer3D:
 	var voice := AudioStreamPlayer3D.new()
-	var path := "res://audio/%s.ogg" % sound
-	voice.stream = load(path if ResourceLoader.exists(path) else "res://audio/%s.wav" % sound)
+	voice.stream = _take(sound)
 	voice.max_distance = distance
 	voice.unit_size = 3.0
 	voice.volume_db = volume + TRIM_DB
