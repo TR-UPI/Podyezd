@@ -6,6 +6,7 @@ signal chase_started
 const Brain := preload("res://monster/monster_brain.gd")
 var brain := Brain.new()
 var heard := Vector3.INF
+var opening_door := false
 var scan := 0.0
 var stride := 0.0
 var motion := preload("res://monster/motion.gd").new()
@@ -19,6 +20,11 @@ var first_sweep := true
 
 func _ready() -> void:
 	motion.bind($Model)
+	# Doors and pickups share the interaction layer. Only solid props should block a route.
+	set_collision_mask_value(4, true)
+	for item: Node in get_tree().get_nodes_in_group(&"interactable"):
+		if item is PhysicsBody3D and &"item_id" in item:
+			add_collision_exception_with(item)
 	var noise := get_node_or_null("/root/Noise")
 	if noise:
 		noise.connect("noise_emitted", _hear)
@@ -28,7 +34,7 @@ func _ready() -> void:
 	points = get_tree().get_nodes_in_group("patrol_point")
 
 func _hear(at: Vector3, radius: float) -> void:
-	if ai_enabled and radius > 0.0 and global_position.distance_to(at) <= radius:
+	if ai_enabled and not opening_door and radius > 0.0 and global_position.distance_to(at) <= radius:
 		heard = at
 
 func get_face_anchor() -> Node3D:
@@ -120,6 +126,19 @@ func _patrol_goal() -> Vector3:
 		goal = patrol_bag.pop_back() as Node3D
 	return goal.global_position
 
+func _try_door() -> void:
+	for i in get_slide_collision_count():
+		var door := get_slide_collision(i).get_collider() as Node3D
+		if not door or not (&"is_open" in door and &"is_exit" in door):
+			continue
+		if door.get("is_exit") or door.get("is_open") or not door.has_method("interact"):
+			continue
+		# Open away from the approaching tenant without following his own latch noise.
+		opening_door = true
+		door.call("interact", self)
+		opening_door = false
+		break
+
 func _physics_process(delta: float) -> void:
 	motion.pose(delta, travel, brain.state == &"CHASE", brain.stalking, brain.state == &"KILL")
 	$FaceAnchor.global_position = motion.head.to_global(Vector3(0,0.105,-0.15))
@@ -140,6 +159,14 @@ func _physics_process(delta: float) -> void:
 		var facing: Vector3 = (perception.player - global_position).slide(Vector3.UP)
 		if facing.length_squared() > 0.001:
 			rotation.y = atan2(-facing.x, -facing.z)
+		if perception.hidden:
+			# Clear the inner panels for the death camera without moving the player.
+			for spot: Node3D in get_tree().get_nodes_in_group(&"hide_spot"):
+				if spot.has_method(&"get_hide_transform") and spot.has_method(&"set_occupied"):
+					var hiding_place: Transform3D = spot.call(&"get_hide_transform")
+					if hiding_place.origin.is_equal_approx(perception.player):
+						spot.call(&"set_occupied", false)
+						break
 		get_tree().get_first_node_in_group("player").call("play_death", self)
 		return
 	if brain.state == &"CHASE" and old != brain.state:
@@ -161,6 +188,8 @@ func _physics_process(delta: float) -> void:
 	velocity = dir * float(decision.speed)
 	velocity.y = -0.3 if is_on_floor() else -3.5
 	move_and_slide()
+	if not dir.is_zero_approx():
+		_try_door()
 	travel = get_position_delta().slide(Vector3.UP).length()
 	stride += travel
 	if stride >= 0.79:
