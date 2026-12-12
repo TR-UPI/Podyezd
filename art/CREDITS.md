@@ -36,3 +36,22 @@ Only CC0 or CC-BY assets. One line per file.
 | ../audio/road0.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
 | ../audio/road1.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
 | ../audio/road2.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
+| textures/entry_boards.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_carpet.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_ceiling.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_concrete.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_enamel.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_glass.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_paint.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_plaster.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_rust.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_stone.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_tile.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_wallpaper.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| textures/entry_wood.png | Codex (procedural) | world/bake_finishes.gd | CC0 |
+| ../audio/snow3.ogg | User-provided sound pack | horror sounds.rar / ходьба по снегу.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/snow4.ogg | User-provided sound pack | horror sounds.rar / ходьба по снегу.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/snow5.ogg | User-provided sound pack | horror sounds.rar / ходьба по снегу.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/road3.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/road4.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/road5.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
