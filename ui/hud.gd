@@ -3,6 +3,7 @@ extends Control
 ## Objective, flashlight charge, stamina (only when not full), interaction prompt, crosshair,
 ## and the bottle throw hint (I5) while bottles are carried.
 ## Everything updates from signals; _process only runs until the player is found.
+## The HUD covers only the letterboxed 4:3 picture, never the black bars beside it.
 
 const LOW_LIGHT: Color = Color(0.9, 0.25, 0.2)
 const LIGHT_ON: Color = Color(0.95, 0.85, 0.45)
@@ -32,6 +33,8 @@ func _ready() -> void:
 	_light_fill = (_light_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).duplicate()
 	_light_bar.add_theme_stylebox_override(&"fill", _light_fill)
 	_stamina_box.modulate.a = 0.0
+	get_viewport().size_changed.connect(_fit_picture)
+	_fit_picture()
 	Game.objective_changed.connect(_show_objective)
 	Game.item_picked.connect(func(_id: StringName) -> void: _show_bottles())
 	Strings.language_changed.connect(_refresh_texts)
@@ -56,6 +59,16 @@ func _process(_delta: float) -> void:
 		_show_light(light.get(&"battery").fraction(), light.call(&"is_lit"))
 	_show_stamina(player.get(&"stamina").value)
 	set_process(false)
+
+
+## Same rect as the 3D picture (world/main.gd): uniform scale, centred.
+func _fit_picture() -> void:
+	var screen: Vector2 = get_viewport_rect().size
+	var source := Vector2(Tuning.RENDER_WIDTH, Tuning.RENDER_HEIGHT)
+	var picture: Vector2 = source * minf(screen.x / source.x, screen.y / source.y)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = ((screen - picture) * 0.5).floor()
+	size = picture.floor()
 
 
 func _show_objective(key: StringName) -> void:

@@ -5,6 +5,7 @@ extends Control
 const BACKDROP: String = "res://world/menu_backdrop.tscn"
 const MONSTER: String = "res://monster/monster.tscn"
 const SPOTS: int = 4  # MenuSpot0..3, far to near
+const MARGIN: float = 40.0  # title and buttons, from the left edge of the picture
 
 @onready var _world: SubViewportContainer = %World
 @onready var _viewport: SubViewport = %Viewport
@@ -59,6 +60,9 @@ func _fit_world() -> void:
 	var ratio: float = minf(screen.x / source.x, screen.y / source.y)
 	_world.scale = Vector2.ONE * ratio
 	_world.position = (screen - source * ratio) * 0.5
+	# Keep the title and buttons on the picture, not on the black bars beside it.
+	_title.position.x = _world.position.x + MARGIN
+	_buttons.position.x = _world.position.x + MARGIN
 
 
 func _open_settings() -> void:

@@ -16,38 +16,56 @@
 [ext_resource type="NavigationMesh" path="res://world/stairs_nav.tres" id="Nav"]
 [ext_resource type="Script" path="res://world/door_code_label.gd" id="code"]
 [ext_resource type="Script" path="res://world/night.gd" id="night"]
+[ext_resource type="PackedScene" path="res://art/models/khr_roof_ladder.glb" id="khr_roof_ladder"]
+[ext_resource type="PackedScene" path="res://art/models/khr_chute_hopper.glb" id="khr_chute_hopper"]
+[ext_resource type="PackedScene" path="res://art/models/khr_ashtray.glb" id="khr_ashtray"]
+[ext_resource type="PackedScene" path="res://art/models/khr_flower_pot.glb" id="khr_flower_pot"]
+[ext_resource type="PackedScene" path="res://art/models/khr_butts.glb" id="khr_butts"]
+[ext_resource type="PackedScene" path="res://art/models/khr_ceiling_soot.glb" id="khr_ceiling_soot"]
 
 [sub_resource type="Environment" id="Outside"]
 background_mode = 1
-background_color = Color(0.08, 0.105, 0.16, 1)
+background_color = Color(0.012, 0.015, 0.024, 1)
 ambient_light_source = 3
 ambient_light_color = Color(0.1, 0.12, 0.18, 1)
-ambient_light_energy = 0.3
+ambient_light_energy = 0.03
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.1, 0.13, 0.19, 1)
-fog_density = 0.87
-fog_depth_begin = 5.0
-fog_depth_end = 32.0
+fog_light_color = Color(0.012, 0.015, 0.024, 1)
+fog_density = 1.0
+fog_depth_begin = 1.5
+fog_depth_end = 14.0
 
 [sub_resource type="Environment" id="Inside"]
 background_mode = 1
-background_color = Color(0.01, 0.014, 0.021, 1)
+background_color = Color(0, 0, 0, 1)
 ambient_light_source = 3
 ambient_light_color = Color(0.11, 0.13, 0.2, 1)
-ambient_light_energy = 0.21
+ambient_light_energy = 0.015
 
 fog_enabled = true
 fog_mode = 1
-fog_depth_begin = 2.0
-fog_depth_end = 10.5
+fog_depth_begin = 0.7
+fog_depth_end = 4.0
 fog_density = 1.0
-fog_light_color = Color(0.042,0.059,0.08,1)
+fog_light_color = Color(0, 0, 0, 1)
 [sub_resource type="StandardMaterial3D" id="Brass"]
 albedo_color = Color(0.741, 0.576, 0.337, 1)
 
 [sub_resource type="StandardMaterial3D" id="Dark"]
 albedo_color = Color(0.071, 0.078, 0.102, 1)
+
+[sub_resource type="Gradient" id="ScorchFade"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.02, 0.018, 0.016, 0.9, 0.03, 0.026, 0.022, 0.55, 0.05, 0.045, 0.04, 0)
+
+[sub_resource type="GradientTexture2D" id="Scorch"]
+gradient = SubResource("ScorchFade")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
 
 [node name="Level" type="Node3D"]
 script = ExtResource("2_level")
@@ -100,6 +118,7 @@ shadow_enabled = true
 [node name="Number0" type="Label3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.06, 2.15, 0.025)
 text = "1"
+shaded = true
 font_size = 85
 pixel_size = 0.005
 modulate = Color(0.59,0.69,0.61,1)
@@ -122,12 +141,13 @@ use_collision = true
 [node name="Flicker1" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 5.5, 1.75)
 light_color = Color(1, 0.69, 0.32, 1)
-light_energy = 0.44
+light_energy = 0.09
 omni_range = 4.6
 
 [node name="Number1" type="Label3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.65, 4.8, 0.025)
 text = "2"
+shaded = true
 font_size = 85
 pixel_size = 0.005
 modulate = Color(0.59,0.69,0.61,1)
@@ -144,12 +164,13 @@ position = Vector3(2.33, 6.05, 1.75)
 [node name="Flicker2" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 8.5, 1.75)
 light_color = Color(1, 0.69, 0.32, 1)
-light_energy = 0.41
+light_energy = 0.09
 omni_range = 5.05
 
 [node name="Number2" type="Label3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.65, 7.8, 0.025)
 text = "3"
+shaded = true
 font_size = 85
 pixel_size = 0.005
 modulate = Color(0.59,0.69,0.61,1)
@@ -172,6 +193,7 @@ use_collision = true
 [node name="Number3" type="Label3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.65, 10.8, 0.025)
 text = "4"
+shaded = true
 font_size = 85
 pixel_size = 0.005
 modulate = Color(0.59,0.69,0.61,1)
@@ -194,6 +216,7 @@ use_collision = true
 [node name="Number4" type="Label3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.65, 13.8, 0.025)
 text = "5"
+shaded = true
 font_size = 85
 pixel_size = 0.005
 modulate = Color(0.59,0.69,0.61,1)
@@ -241,6 +264,7 @@ material = ExtResource("mat_steel")
 use_collision = true
 
 [node name="Hatch" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
+visible = false
 position = Vector3(-3.47, 13, 0.99)
 size = Vector3(0.58, 0.47, 0.18)
 material = ExtResource("mat_enamel")
@@ -248,10 +272,13 @@ material = ExtResource("mat_enamel")
 [node name="Code" type="Label3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(-2.53, 13.52, 0.045)
 script = ExtResource("code")
+rotation = Vector3(0, 0, -0.07)
+shaded = true
+texture_filter = 0
 font_size = 72
-pixel_size = 0.0065
-outline_size = 3
-modulate = Color(0.80,0.73,0.54,1)
+pixel_size = 0.0042
+outline_size = 0
+modulate = Color(0.78, 0.76, 0.7, 0.82)
 
 [node name="ClosedDoor" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 1.09, 3.81)
@@ -534,5 +561,105 @@ size = Vector3(1.14, 2.1, 0.91)
 use_collision = true
 collision_layer = 32
 collision_mask = 0
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="RoofLadder" parent="Dressing" instance=ExtResource("khr_roof_ladder")]
+position = Vector3(3.4, 12, 0)
+
+[node name="ChuteHopper" parent="Dressing" instance=ExtResource("khr_chute_hopper")]
+position = Vector3(-3.47, 13, 0.93)
+
+[node name="Ashtray2" parent="Dressing" instance=ExtResource("khr_ashtray")]
+position = Vector3(-0.7, 2.19, -5.0)
+
+[node name="Ashtray4" parent="Dressing" instance=ExtResource("khr_ashtray")]
+transform = Transform3D(0.6, 0, -0.8, 0, 1, 0, 0.8, 0, 0.6, 0.9, 8.19, -5.02)
+
+[node name="Pot3" parent="Dressing" instance=ExtResource("khr_flower_pot")]
+position = Vector3(-0.8, 5.19, -5.03)
+
+[node name="Pot5" parent="Dressing" instance=ExtResource("khr_flower_pot")]
+transform = Transform3D(-0.4, 0, -0.92, 0, 1, 0, 0.92, 0, -0.4, 0.3, 11.19, -5.04)
+
+[node name="ButtsEntry" parent="Dressing" instance=ExtResource("khr_butts")]
+position = Vector3(0.6, 0, 2.9)
+
+[node name="ButtsHalf1" parent="Dressing" instance=ExtResource("khr_butts")]
+transform = Transform3D(0.7, 0, -0.71, 0, 1, 0, 0.71, 0, 0.7, 0.6, 1.5, -4.0)
+
+[node name="ButtsHalf3" parent="Dressing" instance=ExtResource("khr_butts")]
+transform = Transform3D(-0.9, 0, -0.43, 0, 1, 0, 0.43, 0, -0.9, -0.5, 7.5, -3.8)
+
+[node name="ButtsCellar" parent="Dressing" instance=ExtResource("khr_butts")]
+position = Vector3(1.5, -3, 2.0)
+
+[node name="Soot1" parent="Dressing" instance=ExtResource("khr_ceiling_soot")]
+position = Vector3(1.2, 2.82, 2.6)
+
+[node name="Scorch" type="Decal" parent="Dressing/Soot1"]
+size = Vector3(0.55, 0.08, 0.55)
+texture_albedo = SubResource("Scorch")
+
+[node name="Soot2" parent="Dressing" instance=ExtResource("khr_ceiling_soot")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -1.5, 5.82, 1.0)
+
+[node name="Scorch" type="Decal" parent="Dressing/Soot2"]
+size = Vector3(0.4, 0.08, 0.4)
+texture_albedo = SubResource("Scorch")
+
+[node name="Soot4" parent="Dressing" instance=ExtResource("khr_ceiling_soot")]
+transform = Transform3D(-0.8, 0, -0.6, 0, 1, 0, 0.6, 0, -0.8, 0.8, 11.82, 2.9)
+
+[node name="Scorch" type="Decal" parent="Dressing/Soot4"]
+size = Vector3(0.6, 0.08, 0.6)
+texture_albedo = SubResource("Scorch")
+
+[node name="Soot5" parent="Dressing" instance=ExtResource("khr_ceiling_soot")]
+transform = Transform3D(0.5, 0, 0.87, 0, 1, 0, -0.87, 0, 0.5, -0.6, 14.82, 2.2)
+
+[node name="Scorch" type="Decal" parent="Dressing/Soot5"]
+size = Vector3(0.45, 0.08, 0.45)
+texture_albedo = SubResource("Scorch")
+
+[node name="Graffiti1" type="Label3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.995, 2.2, -1.8)
+pixel_size = 0.004
+shaded = true
+texture_filter = 0
+modulate = Color(0.09, 0.09, 0.1, 0.8)
+outline_size = 0
+text = "AC/DC"
+font_size = 40
+
+[node name="Graffiti2" type="Label3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0.06, 1, 0, -1, 0.06, 0, -3.985, 4.75, 3)
+pixel_size = 0.005
+shaded = true
+texture_filter = 0
+modulate = Color(0.09, 0.09, 0.1, 0.8)
+outline_size = 0
+text = "ЦОЙ ЖИВ"
+font_size = 40
+
+[node name="Graffiti3" type="Label3D" parent="Dressing"]
+transform = Transform3D(-1, -0.04, 0, -0.04, 1, 0, 0, 0, -1, 0, 7.75, 3.89)
+pixel_size = 0.003
+shaded = true
+texture_filter = 0
+modulate = Color(0.09, 0.09, 0.1, 0.8)
+outline_size = 0
+text = "ЗДЕСЬ БЫЛ ВАСЯ"
+font_size = 40
+
+[node name="Graffiti4" type="Label3D" parent="Dressing"]
+transform = Transform3D(1, -0.05, 0, 0.05, 1, 0, 0, 0, 1, -3.1, 10.8, 0.005)
+pixel_size = 0.0025
+shaded = true
+texture_filter = 0
+modulate = Color(0.09, 0.09, 0.1, 0.8)
+outline_size = 0
+text = "СПАРТАК - ЧЕМПИОН"
+font_size = 40
 
 [connection signal="entered" from="Yard/Entrance" to="." method="_on_entered"]

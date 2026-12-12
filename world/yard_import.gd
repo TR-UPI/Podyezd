@@ -12,15 +12,15 @@ const COLLIDE_PREFIXES: Array[String] = [
 ]
 # Omni light name prefix -> [energy, range, shadow]. Longest prefixes first.
 const OMNI: Array = [
-	["Натриевый свет", 1.2, 14.0, false],
-	["Гаражи", 0.5, 6.0, false],
-	["Плафон 17", 2.0, 7.0, true],
-	["Плафон", 0.6, 5.0, false],
-	["Подъезд 17", 1.0, 5.0, false],
+	["Натриевый свет", 0.6, 14.0, false],
+	["Гаражи", 0.25, 6.0, false],
+	["Плафон 17", 1.2, 7.0, true],
+	["Плафон", 0.35, 5.0, false],
+	["Подъезд 17", 0.6, 5.0, false],
 ]
 # Material name -> emission energy multiplier.
 const EMISSION: Dictionary = {"warm": 0.6, "tv": 0.6, "bulb": 2.0}
-const DIR_ENERGY := 0.08
+const DIR_ENERGY := 0.04
 
 
 func _post_import(scene: Node) -> Object:

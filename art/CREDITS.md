@@ -4,7 +4,7 @@ Only CC0 or CC-BY assets. One line per file.
 
 | File | Author | Source (URL) | License |
 |---|---|---|---|
-| sounds/scream.wav | Claude (procedural, placeholder) | generated locally | CC0 |
+| sounds/scream.wav | Claude (layered mix, `src/scream_candidates/compose.py` v8_choir) of: WuxiaScrub «Female high-pitched scream SFX»; pauliuw «High pitch scream sounds(2)»; TinyWorlds «Horror SFX» | https://opengameart.org/node/131040 ; https://opengameart.org/content/high-pitch-scream-sounds2 ; https://opengameart.org/content/horror-sfx | CC0 |
 | sounds/beep.wav | Claude (procedural, placeholder) | generated locally | CC0 |
 | sounds/click.wav | Claude (procedural, placeholder) | generated locally | CC0 |
 | models/dvor17.glb (+ extracted dvor17_*.png) | teammate (Codex side) | own work, work in progress | project-internal |
@@ -56,3 +56,15 @@ Only CC0 or CC-BY assets. One line per file.
 | ../audio/road4.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
 | ../audio/road5.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
 | ../monster/tenant.glb | Codex | Original procedural character, articulated mesh and vertex colours | CC0 |
+| models/khr_door_padding.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_door_fittings.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_radiator.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_bulb_lamp.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_floor_panel.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_ashtray.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_butts.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_ceiling_soot.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_roof_ladder.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_doormat.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_flower_pot.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |
+| models/khr_chute_hopper.glb | Claude (procedural, Blender) | src/khrushchevka_props.py | CC0 |

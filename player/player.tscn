@@ -1,9 +1,21 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://player/flashlight.gd" id="2_flashlight"]
 [ext_resource type="Script" path="res://player/interactor.gd" id="3_interactor"]
 [ext_resource type="Script" path="res://player/code_spotter.gd" id="4_code_spotter"]
+
+[sub_resource type="Gradient" id="BeamFalloff"]
+offsets = PackedFloat32Array(0, 0.25, 0.55, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.6, 0.6, 0.6, 1, 0.22, 0.22, 0.22, 1, 0.06, 0.06, 0.06, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="Beam"]
+gradient = SubResource("BeamFalloff")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 resource_local_to_scene = true
@@ -34,10 +46,15 @@ script = ExtResource("3_interactor")
 [node name="Flashlight" type="SpotLight3D" parent="Camera"]
 visible = false
 script = ExtResource("2_flashlight")
-light_energy = 4.0
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 0.8
+light_projector = SubResource("Beam")
+light_specular = 0.1
 shadow_enabled = true
-spot_range = 12.0
-spot_angle = 25.0
+spot_range = 7.0
+spot_attenuation = 1.6
+spot_angle = 36.0
+spot_angle_attenuation = 0.8
 
 [node name="CodeSpotter" type="Node" parent="."]
 script = ExtResource("4_code_spotter")

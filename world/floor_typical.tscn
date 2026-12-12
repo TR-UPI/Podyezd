@@ -9,6 +9,14 @@
 [ext_resource type="Material" path="res://world/mat_steel.tres" id="mat_steel"]
 [ext_resource type="Material" path="res://world/mat_tiles.tres" id="mat_tiles"]
 [ext_resource type="Material" path="res://world/mat_window.tres" id="mat_window"]
+[ext_resource type="Material" path="res://world/mat_leather.tres" id="mat_leather"]
+[ext_resource type="Material" path="res://world/mat_leather_dark.tres" id="mat_leather_dark"]
+[ext_resource type="PackedScene" path="res://art/models/khr_door_padding.glb" id="khr_door_padding"]
+[ext_resource type="PackedScene" path="res://art/models/khr_door_fittings.glb" id="khr_door_fittings"]
+[ext_resource type="PackedScene" path="res://art/models/khr_radiator.glb" id="khr_radiator"]
+[ext_resource type="PackedScene" path="res://art/models/khr_bulb_lamp.glb" id="khr_bulb_lamp"]
+[ext_resource type="PackedScene" path="res://art/models/khr_floor_panel.glb" id="khr_floor_panel"]
+[ext_resource type="PackedScene" path="res://art/models/khr_doormat.glb" id="khr_doormat"]
 
 
 [sub_resource type="StandardMaterial3D" id="Brass"]
@@ -160,15 +168,17 @@ material = ExtResource("mat_enamel")
 [node name="Moon" type="OmniLight3D" parent="."]
 position = Vector3(0, 0.14, -4.84)
 light_color = Color(0.45, 0.62, 1, 1)
-light_energy = 0.65
+light_energy = 0.08
 omni_range = 5
 
 [node name="LampMount" type="CSGBox3D" parent="."]
+visible = false
 position = Vector3(0, 2.76, 1.75)
 size = Vector3(0.52, 0.06, 0.32)
 material = ExtResource("mat_steel")
 
 [node name="LightCover" type="CSGBox3D" parent="."]
+visible = false
 position = Vector3(0, 2.7, 1.75)
 size = Vector3(0.43, 0.08, 0.25)
 material = ExtResource("mat_soffit")
@@ -181,9 +191,10 @@ material = ExtResource("mat_steel")
 [node name="Panel0" type="CSGBox3D" parent="."]
 position = Vector3(-3.88, 1.05, 1.55)
 size = Vector3(0.09, 2.1, 1.13)
-material = ExtResource("mat_oak")
+material = ExtResource("mat_leather_dark")
 
 [node name="Knob0" type="CSGBox3D" parent="."]
+visible = false
 position = Vector3(-3.79, 0.97, 1.97)
 size = Vector3(0.1, 0.08, 0.1)
 material = SubResource("Brass")
@@ -196,9 +207,10 @@ material = ExtResource("mat_steel")
 [node name="Panel1" type="CSGBox3D" parent="."]
 position = Vector3(-2.65, 1.05, 3.77)
 size = Vector3(1.13, 2.1, 0.09)
-material = ExtResource("mat_green")
+material = ExtResource("mat_leather")
 
 [node name="Knob1" type="CSGBox3D" parent="."]
+visible = false
 position = Vector3(-2.23, 0.97, 3.68)
 size = Vector3(0.1, 0.08, 0.1)
 material = SubResource("Brass")
@@ -214,6 +226,31 @@ size = Vector3(1.13, 2.1, 0.09)
 material = ExtResource("mat_oak")
 
 [node name="Knob2" type="CSGBox3D" parent="."]
+visible = false
 position = Vector3(3.07, 0.97, 3.68)
 size = Vector3(0.1, 0.08, 0.1)
 material = SubResource("Brass")
+
+[node name="Padding" parent="Panel0" instance=ExtResource("khr_door_padding")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, 1, 0, 0, 0.045, 0, 0)
+
+[node name="Padding" parent="Panel1" instance=ExtResource("khr_door_padding")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.045)
+
+[node name="Fittings" parent="Panel2" instance=ExtResource("khr_door_fittings")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.045)
+
+[node name="Doormat0" parent="." instance=ExtResource("khr_doormat")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.5, 0, 1.55)
+
+[node name="Doormat1" parent="." instance=ExtResource("khr_doormat")]
+transform = Transform3D(0.995, 0, 0.1, 0, 1, 0, -0.1, 0, 0.995, -2.6, 0, 3.44)
+
+[node name="BulbLamp" parent="." instance=ExtResource("khr_bulb_lamp")]
+position = Vector3(0, 2.82, 1.75)
+
+[node name="Radiator" parent="." instance=ExtResource("khr_radiator")]
+position = Vector3(0, -1.5, -5.2)
+
+[node name="FloorPanel" parent="." instance=ExtResource("khr_floor_panel")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 1, 3.1)

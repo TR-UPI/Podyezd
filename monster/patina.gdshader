@@ -1,6 +1,12 @@
 shader_type spatial;
-render_mode cull_disabled;
+// The room fog hides walls at arm's length; the tenant fades out on his own, further away,
+// so a lit or pale figure stands out of the black before the corridor around him does.
+render_mode cull_disabled, fog_disabled;
 varying vec3 local;
+// Pale skin barely glows, so the face shows out of total darkness at close range; cloth does not.
+uniform float skin_glow = 0.08;
+uniform float fade_begin = 5.0;
+uniform float fade_end = 13.0;
 
 float grain(vec3 p) {
 	vec3 a = fract(floor(p)*vec3(0.1031,0.1030,0.0973));
@@ -25,4 +31,7 @@ void fragment() {
 	ALBEDO = COLOR.rgb * shade * vec3(0.83,0.9,0.94);
 	ROUGHNESS = cloth ? 0.52+0.25*wear : 0.89;
 	SPECULAR = cloth ? 0.31 : 0.17;
+	float fade = 1.0 - smoothstep(fade_begin, fade_end, length(VERTEX));
+	EMISSION = cloth ? vec3(0.0) : ALBEDO * skin_glow * fade;
+	ALBEDO *= fade;
 }

@@ -78,6 +78,12 @@ const SCARE_FADE_DURATION: float = 1.0
 const SCARE_TURN_TIME: float = 0.15         # camera snaps to the face this fast
 const SCARE_SHAKE: float = 0.04             # camera shake amplitude, m
 const SCARE_FOV: float = 40.0               # narrower FOV so the face fills the screen
+const SCARE_LUNGE_FOV: float = 28.0         # keeps narrowing during the scare: the face pushes in
+const SCARE_FLASH_TIME: float = 0.12        # white flash at the moment of capture
+const SCARE_JOLT_TIME: float = 0.3          # the shake is three times stronger at first
+const SCARE_DROPOUT_TIME: float = 0.05      # a black dropout, like a failing tape...
+const SCARE_DROPOUT_GAP_MIN: float = 0.2    # ...repeated at random intervals during the scream
+const SCARE_DROPOUT_GAP_MAX: float = 0.5
 
 # --- End screens (s) ---
 const DEATH_SCREEN_TIME: float = 3.0        # "You died", then the menu

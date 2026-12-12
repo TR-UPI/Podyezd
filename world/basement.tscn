@@ -36,6 +36,16 @@ size = Vector3(8, 0.2, 4.3)
 material = ExtResource("mat_soffit")
 use_collision = true
 
+[node name="CeilingWest" type="CSGBox3D" parent="."]
+position = Vector3(-3.1, 2.9, -2.65)
+size = Vector3(2.2, 0.2, 5.5)
+material = ExtResource("mat_soffit")
+
+[node name="CeilingEast" type="CSGBox3D" parent="."]
+position = Vector3(3.1, 2.9, -2.65)
+size = Vector3(2.2, 0.2, 5.5)
+material = ExtResource("mat_soffit")
+
 [node name="North" type="CSGBox3D" parent="."]
 position = Vector3(0, 1.5, -5.3)
 size = Vector3(8.4, 3, 0.2)
@@ -138,20 +148,20 @@ use_collision = true
 
 [node name="RedLight" type="OmniLight3D" parent="."]
 position = Vector3(-3.45, 1.76, 7.48)
-light_color = Color(1, 0.18, 0.055, 1)
-light_energy = 0.77
+light_color = Color(0.85, 0.36, 0.16, 1)
+light_energy = 0.09
 omni_range = 4.5
 
 [node name="Burst" type="OmniLight3D" parent="."]
 position = Vector3(1, 2.53, 0.88)
 light_color = Color(1, 0.78, 0.5, 1)
-light_energy = 0.77
+light_energy = 0.2
 omni_range = 4.6
 
 [node name="ServiceSpill" type="OmniLight3D" parent="."]
 position = Vector3(1.04, 2.23, 4.28)
 light_color = Color(0.38, 0.69, 0.63, 1)
-light_energy = 0.56
+light_energy = 0.12
 omni_range = 5.6
 shadow_enabled = true
 

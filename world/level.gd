@@ -27,8 +27,8 @@ func _ready() -> void:
 	Finishes.new().dress(interior, $Items)
 
 func _power(on: bool) -> void:
-	interior.get_node("PowerLamp").light_energy = 2.0 if on else 0.0
-	interior.get_node("IntercomLight").light_energy = 0.7 if on else 0.0
+	interior.get_node("PowerLamp").light_energy = 1.0 if on else 0.0
+	interior.get_node("IntercomLight").light_energy = 0.4 if on else 0.0
 
 func _place_items() -> void:
 	# Items are siblings of the baked geometry. Their interaction layers never enter the bake.

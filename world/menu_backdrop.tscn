@@ -1,26 +1,47 @@
 [gd_scene format=3]
 [ext_resource type="PackedScene" path="res://world/floor_typical.tscn" id="floor"]
 [ext_resource type="PackedScene" path="res://world/flights.tscn" id="stairs"]
+[sub_resource type="Environment" id="Dark"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.11, 0.13, 0.2, 1)
+ambient_light_energy = 0.015
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0, 0, 0, 1)
+fog_density = 1.0
+fog_depth_begin = 2.5
+fog_depth_end = 10.0
 [node name="MenuBackdrop" type="Node3D"]
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Dark")
 [node name="Floor" parent="." instance=ExtResource("floor")]
 [node name="Flights" parent="." instance=ExtResource("stairs")]
+[node name="FloorAbove" parent="." instance=ExtResource("floor")]
+position = Vector3(0, 3, 0)
 [node name="Camera" type="Camera3D" parent="."]
 position = Vector3(0.95, 1.61, 3.45)
 rotation = Vector3(-0.04, 0.23, 0)
 [node name="Dim" type="OmniLight3D" parent="."]
 position = Vector3(0, 2.45, 1.2)
 light_color = Color(1, 0.69, 0.34, 1)
-light_energy = 0.7
+light_energy = 0.15
 omni_range = 5.0
+[node name="Backlight" type="OmniLight3D" parent="."]
+position = Vector3(-0.6, 2.1, -4.4)
+light_color = Color(0.45, 0.62, 1, 1)
+light_energy = 0.35
+omni_range = 4.5
 [node name="MenuSpot0" type="Marker3D" parent="."]
-position = Vector3(1, 0.85, -1.7)
-rotation = Vector3(0, 3.14, 0)
+position = Vector3(-1.04, 0.72, -1.35)
+rotation = Vector3(0, -2.75, 0)
 [node name="MenuSpot1" type="Marker3D" parent="."]
-position = Vector3(1.05, 0, 0.2)
+position = Vector3(1.05, 0, 0.35)
 rotation = Vector3(0, 3.14, 0)
 [node name="MenuSpot2" type="Marker3D" parent="."]
-position = Vector3(1, 0, 1.4)
+position = Vector3(1, 0, 0.85)
 rotation = Vector3(0, 3.14, 0)
 [node name="MenuSpot3" type="Marker3D" parent="."]
-position = Vector3(0.91, 0, 2.51)
+position = Vector3(0.8, 0, 1.4)
 rotation = Vector3(0, 3.14, 0)

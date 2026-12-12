@@ -24,7 +24,7 @@ func _ready() -> void:
 		glass.emission_enabled = true
 		glass.emission = Color("ffcd78")
 		glass.emission_energy_multiplier = 0.0
-		hall.get_node("Floor%d/LightCover" % (i+1)).material = glass
+		_glow_bulb(hall.get_node("Floor%d/BulbLamp" % (i+1)), glass)
 		covers[lamp] = glass
 	# One neighbour is awake. Keep the glow below the door and away from the stairs.
 	_door_gap(hall.get_node("Floor2/Panel2"))
@@ -58,6 +58,13 @@ func _process(delta: float) -> void:
 			fade.parallel().tween_property(neighbour, "transparency", 1.0, 0.19)
 			fade.tween_callback(neighbour.hide)
 			neighbour = null
+
+# The bare bulb replaced the old LightCover box: light only its glass surface.
+func _glow_bulb(lamp: Node3D, glass: StandardMaterial3D) -> void:
+	for part: MeshInstance3D in lamp.find_children("*", "MeshInstance3D", true, false):
+		for surface in part.mesh.get_surface_count():
+			if part.mesh.surface_get_material(surface).resource_name == "khr_glass":
+				part.set_surface_override_material(surface, glass)
 
 func _door_gap(panel: Node3D) -> MeshInstance3D:
 	var gap := MeshInstance3D.new()

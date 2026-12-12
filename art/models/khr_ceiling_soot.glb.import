@@ -1,0 +1,69 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://ch4h8c5usydui"
+path="res://.godot/imported/khr_ceiling_soot.glb-3b5511579ae60da752f0291078ee7141.scn"
+
+[deps]
+
+source_file="res://art/models/khr_ceiling_soot.glb"
+dest_files=["res://.godot/imported/khr_ceiling_soot.glb-3b5511579ae60da752f0291078ee7141.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=0
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"mat_cream": {
+"use_external/enabled": true,
+"use_external/path": "res://world/mat_cream.tres"
+},
+"mat_enamel": {
+"use_external/enabled": true,
+"use_external/path": "res://world/mat_enamel.tres"
+},
+"mat_leather": {
+"use_external/enabled": true,
+"use_external/path": "res://world/mat_leather.tres"
+},
+"mat_leather_dark": {
+"use_external/enabled": true,
+"use_external/path": "res://world/mat_leather_dark.tres"
+},
+"mat_steel": {
+"use_external/enabled": true,
+"use_external/path": "res://world/mat_steel.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=0

@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/finish.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://art/textures/entry_concrete.png" id="surface"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/surface_map = ExtResource("surface")
+shader_parameter/kind = 0
+shader_parameter/span = 0.9
+shader_parameter/rough = 0.45
+shader_parameter/tint = Color(0.75, 0.28, 0.22, 1)
