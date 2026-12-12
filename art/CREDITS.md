@@ -55,3 +55,4 @@ Only CC0 or CC-BY assets. One line per file.
 | ../audio/road3.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
 | ../audio/road4.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
 | ../audio/road5.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
+| ../monster/tenant.glb | Codex | Original procedural character, articulated mesh and vertex colours | CC0 |
