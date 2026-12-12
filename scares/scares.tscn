@@ -1,0 +1,33 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scares/scare_trigger.gd" id="trigger"]
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(3.9, 2.35, 1.8)
+[node name="Scares" type="Node3D"]
+[node name="Slam" type="Area3D" parent="."]
+position = Vector3(0,4.18,0.65)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("trigger")
+[node name="Zone" type="CollisionShape3D" parent="Slam"]
+shape = SubResource("zone")
+[node name="Burst" type="Area3D" parent="."]
+position = Vector3(0,-1.81,0.65)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("trigger")
+[node name="Zone" type="CollisionShape3D" parent="Burst"]
+shape = SubResource("zone")
+[node name="Ring" type="Area3D" parent="."]
+position = Vector3(9.62,7.18,-2.63)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("trigger")
+[node name="Zone" type="CollisionShape3D" parent="Ring"]
+shape = SubResource("zone")
+[node name="Shadow" type="Area3D" parent="."]
+position = Vector3(0,13.18,0.65)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("trigger")
+[node name="Zone" type="CollisionShape3D" parent="Shadow"]
+shape = SubResource("zone")
