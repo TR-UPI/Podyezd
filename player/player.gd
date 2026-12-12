@@ -1,6 +1,9 @@
 extends CharacterBody3D
 ## First-person player. Public API is the AGENTS.md §6 contract.
-## P1: walk/sprint/crouch with stamina. Still stubs: flashlight battery (P3), interactor (P4), death (P5).
+## P1: walk/sprint/crouch with stamina. P2: footsteps. Still stubs: flashlight battery (P3), interactor (P4), death (P5).
+
+## One per step, on the head-bob dip. surface comes from the floor's "surface" meta, else &"concrete".
+signal footstep(surface: StringName)
 
 var is_hidden: bool = false
 var is_alive: bool = true
@@ -134,7 +137,11 @@ func _physics_process(delta: float) -> void:
 ## Head bob tied to distance walked, plus a slight FOV widening while sprinting.
 func _update_camera_feel(delta: float) -> void:
 	var ground_speed: float = Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0
-	_bob_phase = fmod(_bob_phase + ground_speed * delta * PI / Tuning.HEADBOB_STEP_LENGTH, TAU)
+	var advanced: float = _bob_phase + ground_speed * delta * PI / Tuning.HEADBOB_STEP_LENGTH
+	# The head is lowest at PI/2 + k*PI: that is where the foot lands. Compare before wrapping.
+	if ground_speed > 0.3 and floori(_bob_phase / PI + 0.5) != floori(advanced / PI + 0.5):
+		_step()
+	_bob_phase = fmod(advanced, TAU)
 	var target: float = 0.0
 	if ground_speed > 0.3:
 		target = Tuning.HEADBOB_WALK
@@ -158,6 +165,28 @@ func _update_crouch(delta: float, wants_crouch: bool) -> void:
 	var height: float = lerpf(Tuning.STAND_HEIGHT, Tuning.CROUCH_HEIGHT, _crouch)
 	_capsule.height = height
 	_shape.position.y = height * 0.5
+
+
+func _step() -> void:
+	var radius: float = Tuning.NOISE_STEP
+	if is_crouching:
+		radius = Tuning.NOISE_CROUCH
+	elif is_sprinting:
+		radius = Tuning.NOISE_SPRINT
+	# Emit from the body origin: audio_manager skips noises within 0.12 m of the player.
+	get_node("/root/Noise").call("emit", global_position, radius)
+	footstep.emit(_floor_surface())
+
+
+func _floor_surface() -> StringName:
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		if hit.get_normal().y > 0.7:
+			var floor_node := hit.get_collider() as Node
+			if floor_node and floor_node.has_meta(&"surface"):
+				return StringName(floor_node.get_meta(&"surface"))
+			break
+	return &"concrete"
 
 
 func _blocked_above() -> bool:
