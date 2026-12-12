@@ -20,3 +20,19 @@ Only CC0 or CC-BY assets. One line per file.
 | ../audio/tile.wav | Codex side | Original procedural synthesis, generated locally | CC0 |
 | ../audio/yard_slam.wav | Codex side | Original procedural synthesis, generated locally | CC0 |
 | ../monster/monster.tscn | Codex side | Original primitive mesh character and procedural animation | CC0 |
+| ../audio/locked.ogg | User-provided sound pack | horror sounds.rar / дверь закрыта на ключ.wav | Project use; redistribution license unconfirmed |
+| ../audio/shut.ogg | User-provided sound pack | horror sounds.rar / закрытие двери.wav | Project use; redistribution license unconfirmed |
+| ../audio/open.ogg | User-provided sound pack | horror sounds.rar / открытие двери.wav | Project use; redistribution license unconfirmed |
+| ../audio/unlock.ogg | User-provided sound pack | horror sounds.rar / открытие запертой двери ключем.wav | Project use; redistribution license unconfirmed |
+| ../audio/keys.ogg | User-provided sound pack | horror sounds.rar / подобрал ключи.wav | Project use; redistribution license unconfirmed |
+| ../audio/pursuit.ogg | User-provided sound pack | horror sounds.rar / страшные звуки.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/outside.ogg | User-provided sound pack | horror sounds.rar / horror3.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/stairwell.ogg | User-provided sound pack | horror sounds.rar / Horror 6.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/underground.ogg | User-provided sound pack | horror sounds.rar / horror 7.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/omen.ogg | User-provided sound pack | horror sounds.rar / horror fx.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/snow0.ogg | User-provided sound pack | horror sounds.rar / ходьба по снегу.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/snow1.ogg | User-provided sound pack | horror sounds.rar / ходьба по снегу.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/snow2.ogg | User-provided sound pack | horror sounds.rar / ходьба по снегу.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/road0.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/road1.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
+| ../audio/road2.ogg | User-provided sound pack | horror sounds.rar / ходьба по асфальту.mp3 | Project use; redistribution license unconfirmed |
