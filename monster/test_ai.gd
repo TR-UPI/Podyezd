@@ -24,7 +24,8 @@ func run() -> void:
 	check(brain.tick(0.1,p).state == &"CHASE", "chase")
 	p.sees = false
 	p.player = Vector3.DOWN
-	check(brain.tick(0.1,p).state == &"SEARCH" and brain.target == Vector3.RIGHT, "last seen")
+	check(brain.tick(0.1,p).state == &"CHASE" and brain.target == Vector3.RIGHT, "Short occlusion")
+	check(brain.tick(0.4,p).state == &"SEARCH" and brain.target == Vector3.RIGHT, "last seen")
 	p.arrived = true
 	check(brain.tick(7.9,p).state == &"SEARCH" and brain.tick(0.2,p).state == &"PATROL", "search time")
 	p.sees = true
@@ -34,6 +35,27 @@ func run() -> void:
 	check(brain.tick(0.1,p).state == &"CHASE", "closet")
 	p.distance = 1.1
 	check(brain.tick(0.1,p).state == &"KILL", "kill")
+	var stalk := Brain.new()
+	p.merge({"player": Vector3.FORWARD * 7, "sees": true, "behind": true, "distance": 7.0,
+		"hidden": false, "arrived": false}, true)
+	check(stalk.tick(0.1,p).state == &"INVESTIGATE" and stalk.stalking, "Silent approach")
+	p.distance = 2.7
+	check(stalk.tick(0.2,p).speed == 0.0, "Warning pause")
+	check(stalk.tick(0.52,p).state == &"CHASE" and not stalk.stalking, "Ambush")
+	stalk.go(&"PATROL", Vector3.ZERO)
+	p.distance = 6.0
+	check(stalk.tick(0.1,p).state == &"CHASE", "No repeated ambush during cooldown")
+	stalk = Brain.new()
+	stalk.tick(0.1,p)
+	p.behind = false
+	check(stalk.tick(0.1,p).state == &"CHASE", "Turning around exposes the stalker")
+	stalk = Brain.new()
+	p.behind = true
+	stalk.tick(0.1,p)
+	p.hidden = true
+	p.sees = false
+	p.player = Vector3.LEFT
+	check(stalk.tick(0.1,p).target != p.player and not stalk.stalking, "No tracking through walls")
 	var level := (load("res://world/level.tscn") as PackedScene).instantiate()
 	root.add_child(level)
 	for i in 80:
@@ -50,6 +72,42 @@ func run() -> void:
 			break
 	print("Final: ",body.position," ",body.call("get_state"))
 	check(body.position.y >= 11.95 and body.position.z > 1.1, "Cannot reach floor five")
+	# Test the actual camera direction, navigation and line of sight on a landing.
+	body.queue_free()
+	await physics_frame
+	var player := (load("res://player/player.tscn") as PackedScene).instantiate() as CharacterBody3D
+	root.add_child(player)
+	player.set_physics_process(false)
+	player.position = Vector3(2.6,0.02,2.2)
+	player.rotation.y = -PI/2
+	body = (load("res://monster/monster.tscn") as PackedScene).instantiate() as CharacterBody3D
+	body.position = Vector3(-2.6,0.02,2.2)
+	body.rotation.y = -PI/2
+	root.add_child(body)
+	body.set_physics_process(false)
+	await physics_frame
+	var at := player.position
+	var flank: Vector3 = body.call("_flank", at, Vector3.LEFT)
+	check(flank.x < at.x-2.9 and absf(flank.y-at.y) < 0.25, "Rear route must be on the same landing")
+	check(body.call("_flank", at, Vector3.RIGHT) == at, "No flank through exterior wall")
+	body.set_physics_process(true)
+	var observed := false
+	var paused := false
+	var last := body.position
+	for i in 150:
+		await physics_frame
+		var dist := body.position.distance_to(player.position)
+		check(last.distance_to(body.position) < 0.15, "Movement discontinuity")
+		last = body.position
+		if body.call("is_stalking"):
+			observed = true
+			if dist <= 2.88 and body.velocity.slide(Vector3.UP).length() < 0.1:
+				paused = true
+		if body.call("get_state") == &"CHASE":
+			break
+	print("Landing approach: ",observed," pause: ",paused," at ",body.position," ",body.call("get_state"))
+	check(observed and paused and body.call("get_state") == &"CHASE", "Landing ambush")
+	player.queue_free()
 	level.queue_free()
 	body.queue_free()
 	await process_frame

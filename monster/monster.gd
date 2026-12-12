@@ -8,13 +8,15 @@ var brain := Brain.new()
 var heard := Vector3.INF
 var scan := 0.0
 var stride := 0.0
-var time := 0.0
+var motion := preload("res://monster/motion.gd").new()
+var travel := 0.0
 var next_point := Vector3.INF
 var previous_goal := Vector3.INF
 var points: Array[Node] = []
 @onready var agent: NavigationAgent3D = $Agent
 
 func _ready() -> void:
+	motion.bind($Model)
 	var noise := get_node_or_null("/root/Noise")
 	if noise:
 		noise.connect("noise_emitted", _hear)
@@ -30,13 +32,38 @@ func _hear(at: Vector3, radius: float) -> void:
 func get_face_anchor() -> Node3D:
 	return $FaceAnchor
 
+func is_stalking() -> bool:
+	return brain.stalking
+
 func get_state() -> StringName:
 	return brain.state
+
+# A footfall around a corner can lead to a short flanking route. Work from that
+# single observation, never from the live position of a player behind cover.
+func _flank(sound: Vector3, back: Vector3) -> Vector3:
+	var nav := agent.get_navigation_map()
+	var rear := sound + back*3.35
+	var goal := NavigationServer3D.map_get_closest_point(nav, rear)
+	if goal.distance_to(rear) > 0.4 or absf(goal.y-sound.y) > 0.22:
+		return sound
+	var eye := Vector3.UP * 1.45
+	var ray := PhysicsRayQueryParameters3D.create(goal+eye, sound+eye, 1 | 8)
+	if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		return sound
+	var route := NavigationServer3D.map_get_path(nav, global_position, goal, true)
+	if route.size() < 2 or route[-1].distance_to(goal) > 0.3:
+		return sound
+	var length := 0.0
+	for i in range(1, route.size()):
+		length += route[i-1].distance_to(route[i])
+		if Geometry3D.get_closest_point_to_segment(sound,route[i-1],route[i]).distance_to(sound) < 2.3:
+			return sound
+	return goal if length < global_position.distance_to(sound) + 4.0 else sound
 
 func _perception(delta: float) -> Dictionary:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var p := {"sees": false, "hidden": false, "distance": INF, "player": Vector3.ZERO,
-		"light": false, "sound": heard, "patrol": next_point, "pause": randf_range(2.0,4.0),
+		"light": false, "sound": heard, "patrol": next_point, "pause": randf_range(Tuning.MONSTER_WAIT_MIN, Tuning.MONSTER_WAIT_MAX),
 		"arrived": previous_goal != Vector3.INF and agent.is_navigation_finished()}
 	heard = Vector3.INF
 	scan -= delta
@@ -45,24 +72,35 @@ func _perception(delta: float) -> Dictionary:
 	p.player = player.global_position
 	p.distance = global_position.distance_to(player.global_position)
 	p.hidden = player.get("is_hidden")
+	var camera := player.call("get_camera") as Camera3D
 	var direction := player.global_position - global_position
-	var cone := float(brain.rules.get("MONSTER_FOV", 90.0))
+	var cone := float(brain.rules.get("MONSTER_SIGHT_ANGLE_DEG", 90.0))
 	var in_view: bool = p.distance <= brain.rules.get("MONSTER_SIGHT_RANGE", 15.0) and -global_basis.z.dot(direction.normalized()) >= cos(deg_to_rad(cone * 0.5))
-	var lit: bool = scan <= 0.0 and player.get("flashlight_on") and p.distance <= brain.rules.get("MONSTER_LIGHT_RANGE", 25.0)
+	var lit: bool = scan <= 0.0 and player.get("flashlight_on") and p.distance <= brain.rules.get("MONSTER_FLASHLIGHT_RANGE", 25.0)
 	if scan <= 0.0:
 		scan = 0.2
 	if not p.hidden and (in_view or lit):
-		var camera := player.call("get_camera") as Camera3D
 		var head := camera.global_position if camera else player.global_position + Vector3.UP * 1.6
-		var ray := PhysicsRayQueryParameters3D.create($FaceAnchor.global_position, head, 1)
+		var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.72, head, 1 | 8)
 		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 			p.sees = in_view
 			p.light = lit
+			if camera and absf(direction.y) < 1.35:
+				var back := camera.global_basis.z.slide(Vector3.UP).normalized()
+				var offset := -direction.slide(Vector3.UP).normalized()
+				p.behind = back.dot(offset) > 0.53
+	if camera and not p.hidden and not p.sees and not p.light and p.sound != Vector3.INF \
+			and brain.cooldown <= 0.0 and brain.state in [&"PATROL", &"INVESTIGATE"] \
+			and p.distance > 3.5 and absf(direction.y) < 0.55 and p.sound.distance_to(p.player) < 0.15:
+		var rear := camera.global_basis.z.slide(Vector3.UP).normalized()
+		if rear.dot(-direction.normalized()) < 0.53:
+			p.sound = _flank(p.sound, rear)
 	return p
 
 func _physics_process(delta: float) -> void:
-	time += delta
-	$Model.position.y = sin(time * 2.3) * 0.014
+	motion.pose(delta, travel, brain.state == &"CHASE", brain.stalking, brain.state == &"KILL")
+	$FaceAnchor.global_position = motion.head.to_global(Vector3(0,0.105,-0.15))
+	travel = 0.0
 	if not ai_enabled or brain.state == &"KILL" or points.is_empty():
 		return
 	if NavigationServer3D.map_get_iteration_id(agent.get_navigation_map()) == 0:
@@ -71,12 +109,15 @@ func _physics_process(delta: float) -> void:
 		var point := points.pick_random() as Node3D
 		next_point = point.global_position
 		if next_point.distance_to(global_position) < 0.6:
-			next_point = Vector3.INF
-			return
+			next_point = points[(points.find(point)+1) % points.size()].global_position
 	var old := brain.state
-	var decision := brain.tick(delta, _perception(delta))
+	var perception := _perception(delta)
+	var decision := brain.tick(delta, perception)
 	if brain.state == &"KILL":
 		velocity = Vector3.ZERO
+		var facing: Vector3 = (perception.player - global_position).slide(Vector3.UP)
+		if facing.length_squared() > 0.001:
+			rotation.y = atan2(-facing.x, -facing.z)
 		get_tree().get_first_node_in_group("player").call("play_death", self)
 		return
 	if brain.state == &"CHASE" and old != brain.state:
@@ -98,13 +139,8 @@ func _physics_process(delta: float) -> void:
 	velocity = dir * float(decision.speed)
 	velocity.y = -0.3 if is_on_floor() else -3.5
 	move_and_slide()
-	var distance := get_position_delta().length()
-	stride += distance
+	travel = get_position_delta().slide(Vector3.UP).length()
+	stride += travel
 	if stride >= 0.79:
 		stride -= 0.79
 		step.emit(global_position)
-	var swing := sin(time * (12.0 if brain.state == &"CHASE" else 6.0)) * 0.47 if distance > 0.005 else 0.0
-	$Model/LegL.rotation.x = swing
-	$Model/LegR.rotation.x = -swing
-	$Model/ArmL.rotation.x = -swing * 0.8
-	$Model/ArmR.rotation.x = swing * 0.8
