@@ -107,30 +107,44 @@ func run() -> void:
 	var brain: RefCounted = tenant.get("brain")
 	var bus_name: StringName = audio.get("scene_bus")
 	var bus := AudioServer.get_bus_index(bus_name)
+	var tenant_bus: StringName = audio.get("tenant_bus")
+	check(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(tenant_bus)) == 2, "Missing acoustics")
 	tenant.position = player.position + Vector3.RIGHT * 6.0
 	brain.set("stalking", true)
 	audio.call("_update_pursuit", 0.01)
-	var cue := audio.get("pursuit") as AudioStreamPlayer3D
-	check(cue.playing and cue.bus == &"Master" and cue.stream.loop, "Pursuit not audible")
-	check(AudioServer.is_bus_mute(bus) and relay.bus == bus_name and tracks.room.bus == bus_name, "Background leak")
-	var door := audio.call("play_at", "shut", player.position, 4.0) as AudioStreamPlayer3D
-	check(door.bus == bus_name, "Door bypassed isolation")
+	check(audio.get("pursuit") == null and audio.get("tension") == 0.0, "Stalking revealed")
 	brain.set("stalking", false)
 	brain.set("state", &"CHASE")
-	audio.call("_update_pursuit", 0.01)
-	check(audio.get("pursuit") == cue, "Track restarted on chase")
+	tenant.emit_signal("chase_started")
+	audio.call("_update_pursuit", 0.4)
+	var sting := audio.get("sting") as AudioStreamPlayer
+	check(sting.playing and sting.stream.get_length() < 1.0 and sting.bus == &"Master", "Detection sting")
+	check(audio.get("pulse").playing and audio.get("air").playing, "Silent chase")
+	check(AudioServer.is_bus_mute(bus) and relay.bus == bus_name and tracks.room.bus == bus_name, "Background leak")
+	tenant.emit_signal("step",tenant.position)
+	check(audio.get_child(-1).bus == tenant_bus, "Tenant steps muted")
+	var door := audio.call("play_at", "shut", player.position, 4.0) as AudioStreamPlayer3D
+	check(door.bus == bus_name, "Door bypassed isolation")
 	tenant.position = player.position + Vector3.RIGHT * 9.0
 	audio.call("_update_pursuit", 0.01)
-	check(not AudioServer.is_bus_mute(bus) and cue.playing, "Far chase")
+	check(not AudioServer.is_bus_mute(bus) and audio.get("pursuit") == null, "Far chase")
 	tenant.position = player.position + Vector3.RIGHT * 3.0
 	audio.call("_update_pursuit", 0.01)
 	check(AudioServer.is_bus_mute(bus), "Close chase")
 	brain.set("state", &"SEARCH")
 	audio.call("_update_pursuit", 0.8)
-	check(not AudioServer.is_bus_mute(bus) and not cue.playing, "Search stayed muted")
+	var cue := audio.get("pursuit") as AudioStreamPlayer3D
+	check(not AudioServer.is_bus_mute(bus) and cue.playing and cue.stream.loop, "Search cue")
+	brain.set("state", &"PATROL")
+	audio.call("_update_pursuit", 2.0)
+	check(cue.playing and cue.volume_db < -20.0, "Abrupt fade")
+	audio.call("_update_pursuit", 2.1)
+	check(not cue.playing, "Search loop leaked")
+	brain.set("state", &"SEARCH")
+	audio.call("_update_pursuit", 0.2)
 	brain.set("state", &"CHASE")
 	audio.call("_update_pursuit", 0.01)
-	check(audio.get("pursuit").playing, "Reacquisition failed")
+	check(audio.get("pursuit") == null and audio.get("isolated"), "Reacquisition failed")
 	audio.call("_silence_tenant")
 	check(not AudioServer.is_bus_mute(bus), "Death stayed muted")
 	for node: Node in main.find_children("*","AudioStreamPlayer",true,false) + main.find_children("*","AudioStreamPlayer3D",true,false):
@@ -141,6 +155,6 @@ func run() -> void:
 	main.queue_free()
 	await process_frame
 	await process_frame
-	check(AudioServer.get_bus_index(bus_name) < 0, "Leaked level bus")
+	check(AudioServer.get_bus_index(bus_name) < 0 and AudioServer.get_bus_index(tenant_bus) < 0, "Leaked level bus")
 	print("Audio failures: ", failures)
 	quit(1 if failures else 0)

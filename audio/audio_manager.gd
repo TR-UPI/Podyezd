@@ -3,7 +3,8 @@ extends Node3D
 const BED_DB := {"outside": -17.0, "stairwell": -18.0, "underground": -20.0, "room": -25.0}
 const TRIM_DB := -6.0
 const STEP_COUNT := 6
-const FLAT := AABB(Vector3(4.1, 5.8, -3.5), Vector3(7.1, 2.95, 7.4))
+const FLAT := AABB(Vector3(4.1, -0.2, -3.5), Vector3(7.1, 2.95, 7.4))
+const PASSAGE := AABB(Vector3(2.2, 2.8, -3.5), Vector3(1.9, 2.95, 3.5))
 
 @onready var monster: Node3D = $"../Monster"
 var actor: Node3D
@@ -18,9 +19,22 @@ var pursuit: AudioStreamPlayer3D
 const CLOSE_RANGE := 7.0
 const RELEASE_RANGE := 8.0
 var scene_bus: StringName
+var tenant_bus: StringName
+var muffled := AudioEffectLowPassFilter.new()
+var reflection := AudioEffectReverb.new()
+var cover_delay := 0.0
+var obstructed := false
 var scene_root: Node
 var isolated := false
-var tail := 0.0
+var tension := 0.0
+var exhaustion := 0.0
+var pulse_delay := 0.0
+var air_delay := 0.0
+var sting_delay := 0.0
+var search_gain := 0.0
+var pulse: AudioStreamPlayer
+var air: AudioStreamPlayer
+var sting: AudioStreamPlayer
 var breath_delay := 4.0
 var breathing: AudioStreamPlayer3D
 var finished_run := false
@@ -58,7 +72,8 @@ func _location() -> String:
 	if not inside:
 		return "outside"
 	var at := actor.global_position
-	if FLAT.has_point(at):
+	var height := roundf(at.y / 3.0) * 3.0
+	if PASSAGE.has_point(at) or (height >= 3 and height <= 9 and FLAT.has_point(at - Vector3.UP * height)):
 		return "room"
 	# Hysteresis around the half-landing prevents chatter on the basement stairs.
 	if at.y < (-1.25 if zone == "underground" else -1.65):
@@ -84,7 +99,8 @@ func _detail_origin(clip: String) -> Vector3:
 	if zone == "underground":
 		return level.to_global(Vector3(3.65, -0.65, 3.8) if clip == "drain" else Vector3(-3.64, -0.7, 6.2))
 	if zone == "room":
-		return level.to_global(Vector3(10.25, 6.1, 2.75) if clip == "timber" else Vector3(9.78, 7.66, -3.4))
+		var height := roundf(actor.global_position.y / 3.0) * 3.0
+		return level.to_global(Vector3(10.25, height + 0.1, 2.75) if clip == "timber" else Vector3(9.78, height + 1.66, -3.4))
 	var floor_id := clampi(roundi(level.to_local(actor.global_position).y / 3.0) + 1, 1, 5)
 	var landing := level.get_node("NavigationRegion3D/Interior/Floor%d" % floor_id)
 	if clip == "radiator":
@@ -151,8 +167,8 @@ func _ambience(delta: float) -> void:
 		if not bed.playing:
 			continue
 		var target := 0.0
-		if id == zone:
-			target = db_to_linear(BED_DB[id]) * clampf(remaining / 1.5, 0.0, 1.0)
+		if id == zone and not (inside and monster.call("get_state") == &"CHASE"):
+			target = (1.0 - 0.85 * tension) * db_to_linear(BED_DB[id]) * clampf(remaining / 1.5, 0.0, 1.0)
 		var gain := move_toward(bed.volume_linear, target, db_to_linear(BED_DB[id]) * delta)
 		if gain <= 0.00001 and id != zone:
 			bed.stop()
@@ -162,18 +178,21 @@ func _ambience(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(actor):
 		return
+	if finished_run:
+		return
+	if inside:
+		_acoustics(delta)
+	_update_pursuit(delta)
 	_ambience(delta)
 	_house_sounds(delta)
 	if inside:
 		_check_doors()
-		if finished_run:
-			return
-		_update_pursuit(delta)
 		breath_delay -= delta
 		if breath_delay <= 0.0 and monster.global_position.distance_to(actor.global_position) < 5.0 and not _quiet_approach():
 			breathing = play_at("breath", monster.global_position + Vector3.UP * 1.7, 5.0, -8.0)
 			breathing.reparent(monster, true)
-			breath_delay = rng.randf_range(8.0, 16.0)
+			breathing.bus = tenant_bus
+			breath_delay = rng.randf_range(2.2, 3.6) if isolated else rng.randf_range(8.0, 16.0)
 	if synthetic_steps:
 		var movement := actor.global_position - last_pos
 		last_pos = actor.global_position
@@ -187,6 +206,9 @@ func _physics_process(delta: float) -> void:
 func bind_actor(player: Node3D) -> void:
 	actor = player
 	_setup_mix()
+	pulse = _personal("pulse")
+	air = _personal("winded")
+	sting = _personal("spotted")
 	for id: String in BED_DB:
 		var bed := AudioStreamPlayer.new()
 		bed.stream = load("res://audio/" + id + (".wav" if id == "room" else ".ogg"))
@@ -205,7 +227,7 @@ func bind_actor(player: Node3D) -> void:
 		actor.connect(&"died", _silence_tenant)
 	if actor.has_signal("footstep"):
 		actor.connect("footstep", _footstep)
-	for slot: String in ["ExitDoor", "FlatDoor"]:
+	for slot: String in ["ExitDoor", "FlatDoor", "Door8", "Door16"]:
 		var marker := get_node_or_null("../Level/Items/" + slot)
 		if marker and marker.get_child_count() > 0:
 			var door := marker.get_child(0) as Node3D
@@ -222,7 +244,15 @@ func _pickup(item: StringName) -> void:
 		play_at("keys", actor.global_position, 5.0, -5.0)
 
 func _silence_tenant() -> void:
+	if finished_run:
+		return
 	finished_run = true
+	for bed: AudioStreamPlayer in tracks.values():
+		bed.stop()
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(tenant_bus), true)
+	for voice: AudioStreamPlayer in [pulse, air, sting]:
+		voice.stop()
+	tension = 0.0
 	_isolate(false)
 	_hush()
 	if is_instance_valid(pursuit):
@@ -243,9 +273,36 @@ func _setup_mix() -> void:
 	scene_bus = StringName("Level_%d" % get_instance_id())
 	AudioServer.add_bus()
 	AudioServer.set_bus_name(AudioServer.bus_count - 1, scene_bus)
+	tenant_bus = StringName("Tenant_%d" % get_instance_id())
+	AudioServer.add_bus()
+	var index := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, tenant_bus)
+	muffled.cutoff_hz = 18000.0
+	reflection.room_size = 0.54
+	reflection.damping = 0.75
+	reflection.wet = 0.13
+	reflection.dry = 1.0
+	AudioServer.add_bus_effect(index, muffled)
+	AudioServer.add_bus_effect(index, reflection)
 	for node: Node in scene_root.find_children("*", "", true, false):
 		_route_sound(node)
 	get_tree().node_added.connect(_route_sound)
+
+# A closed door, slab or wall filters the tenant alone. Never muffle the HUD or scream.
+func _acoustics(delta: float) -> void:
+	cover_delay -= delta
+	if cover_delay <= 0.0:
+		cover_delay = 0.12
+		var ear := actor.global_position + Vector3.UP * 1.48
+		var source := monster.global_position + Vector3.UP * 1.32
+		var ray := PhysicsRayQueryParameters3D.create(ear, source, 1 | 8)
+		obstructed = bool(actor.get("is_hidden")) or not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+	var blend := 1.0 - exp(-delta * 16.0)
+	var index := AudioServer.get_bus_index(tenant_bus)
+	var gain := AudioServer.get_bus_volume_db(index)
+	AudioServer.set_bus_volume_db(index, lerpf(gain, -10.0 if obstructed else 0.0, blend))
+	muffled.cutoff_hz = lerpf(muffled.cutoff_hz, 1050.0 if obstructed else 18000.0, blend)
+	reflection.wet = lerpf(reflection.wet, 0.055 if zone == "room" else 0.15, blend)
 
 func _route_sound(node: Node) -> void:
 	if node is AudioStreamPlayer or node is AudioStreamPlayer3D or node is AudioStreamPlayer2D:
@@ -258,41 +315,76 @@ func _isolate(on: bool) -> void:
 	isolated = on
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(scene_bus), on)
 
+# Personal sounds and the tenant stay audible when nearby chase audio is isolated.
+func _personal(clip: String) -> AudioStreamPlayer:
+	var voice := AudioStreamPlayer.new()
+	voice.stream = load("res://audio/" + clip + ".wav")
+	add_child(voice)
+	voice.bus = &"Master"
+	return voice
+
 func _pursue() -> void:
 	if finished_run:
 		return
 	_hush()
-	tail = 0.7
-	if is_instance_valid(pursuit):
+	if sting_delay <= 0.0:
+		sting.volume_db = -9.0
+		sting.play()
+		sting_delay = 3.0
+	air_delay = minf(air_delay, 0.48)
+	breath_delay = minf(breath_delay, 0.32)
+
+func _search_music(searching: bool, chasing: bool, delta: float) -> void:
+	if searching and not is_instance_valid(pursuit):
+		pursuit = AudioStreamPlayer3D.new()
+		var cue := preload("res://audio/pursuit.ogg").duplicate() as AudioStreamOggVorbis
+		cue.loop = true
+		pursuit.stream = cue
+		pursuit.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+		pursuit.panning_strength = 0.0
+		pursuit.volume_db = -70.0
+		monster.add_child(pursuit)
+		pursuit.play()
+	if not is_instance_valid(pursuit):
 		return
-	pursuit = AudioStreamPlayer3D.new()
-	var cue := preload("res://audio/pursuit.ogg").duplicate() as AudioStreamOggVorbis
-	cue.loop = true
-	pursuit.stream = cue
-	pursuit.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
-	pursuit.panning_strength = 0.0
-	pursuit.volume_db = -13.0
-	monster.add_child(pursuit)
-	pursuit.play()
+	search_gain = move_toward(search_gain, 1.0 if searching else 0.0, delta / (0.65 if searching else 4.0))
+	if chasing or search_gain <= 0.0:
+		search_gain = 0.0
+		pursuit.stop()
+		pursuit.queue_free()
+		pursuit = null
+	else:
+		pursuit.volume_db = -17.0 + linear_to_db(search_gain)
 
 func _update_pursuit(delta: float) -> void:
-	var tracking: bool = monster.call("get_state") == &"CHASE" or _quiet_approach()
-	if tracking:
-		if not is_instance_valid(pursuit):
-			_pursue()
-		tail = 0.7
-		var distance := actor.global_position.distance_to(monster.global_position)
-		_isolate(distance <= (RELEASE_RANGE if isolated else CLOSE_RANGE))
-		pursuit.volume_db = -13.0 if isolated else -16.0
-		return
-	_isolate(false)
-	if is_instance_valid(pursuit):
-		tail = maxf(0.0, tail - delta)
-		pursuit.volume_db = minf(pursuit.volume_db, -13.0 + linear_to_db(maxf(tail / 0.7, 0.001)))
-		if tail <= 0.0:
-			pursuit.stop()
-			pursuit.queue_free()
-			pursuit = null
+	var state: StringName = monster.call("get_state") if inside else &"PATROL"
+	var chasing := state == &"CHASE"
+	var searching := state == &"SEARCH"
+	var distance := actor.global_position.distance_to(monster.global_position)
+	_isolate(chasing and distance <= (RELEASE_RANGE if isolated else CLOSE_RANGE))
+	_search_music(searching, chasing, delta)
+	# No distance cues during unseen patrol, investigation or stalking.
+	var target := 0.45 if searching else 0.0
+	if chasing:
+		target = lerpf(1.0, 0.72, smoothstep(2.0, 13.0, distance))
+	tension = move_toward(tension, target, delta / (0.32 if target > tension else 7.0))
+	var hidden := bool(actor.get("is_hidden"))
+	var sprint := not hidden and "is_sprinting" in actor and bool(actor.get("is_sprinting"))
+	exhaustion = move_toward(exhaustion, 1.0 if sprint else 0.0, delta / (3.0 if sprint else 6.0))
+	sting_delay -= delta
+	pulse_delay -= delta
+	air_delay -= delta
+	if pulse_delay <= 0.0 and tension > 0.12:
+		pulse.volume_db = lerpf(-32.0, -10.0, tension)
+		pulse.pitch_scale = lerpf(0.85, 1.08, tension)
+		pulse.play()
+		pulse_delay = 60.0 / lerpf(66.0, 148.0, tension)
+	var effort := maxf(tension, exhaustion)
+	air.volume_db = lerpf(-28.0, -13.0, effort) - (8.0 if hidden else 0.0)
+	if air_delay <= 0.0 and (hidden or effort > 0.24):
+		air.pitch_scale = rng.randf_range(0.9, 1.0) + 0.18 * effort
+		air.play()
+		air_delay = rng.randf_range(3.6, 5.5) if hidden else lerpf(3.1, 1.63, effort)
 
 # Door hinges own their state. A sprint near a hinge must never play a latch.
 func _check_doors() -> void:
@@ -319,7 +411,7 @@ func _quiet_approach() -> bool:
 func _monster_step(at: Vector3) -> void:
 	var sounds := ["step", "concrete", "metal" if at.y < -1.65 else "tile"]
 	var quiet := _quiet_approach()
-	play_at(sounds[_draw("monster", sounds.size())], at, 15.0, -16.0 if quiet else -5.0)
+	play_at(sounds[_draw("monster", sounds.size())], at, 15.0, -16.0 if quiet else -5.0).bus = tenant_bus
 
 func _footstep(_surface: StringName) -> void:
 	var bank := "road" if inside else "snow"
@@ -356,9 +448,10 @@ func play_at(sound: String, at: Vector3, distance: float, volume: float = -4.0) 
 func _exit_tree() -> void:
 	if scene_bus != &"":
 		get_tree().node_added.disconnect(_route_sound)
-		var index := AudioServer.get_bus_index(scene_bus)
-		if index > 0:
-			AudioServer.remove_bus(index)
+		for bus: StringName in [tenant_bus, scene_bus]:
+			var index := AudioServer.get_bus_index(bus)
+			if index > 0:
+				AudioServer.remove_bus(index)
 	for track: AudioStreamPlayer in tracks.values():
 		if is_instance_valid(track):
 			track.stop()
