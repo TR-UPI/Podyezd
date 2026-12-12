@@ -12,7 +12,8 @@ var inside := false
 var last_pos := Vector3.ZERO
 var step_distance := 0.0
 var synthetic_steps := false
-var doors: Dictionary = {}
+var doors: Dictionary[Node3D, bool] = {}
+var door_voices: Dictionary[Node3D, AudioStreamPlayer3D] = {}
 var pursuit: AudioStreamPlayer3D
 var chase_delay := 0.0
 var breath_delay := 4.0
@@ -93,9 +94,10 @@ func _physics_process(delta: float) -> void:
 		return
 	_ambience(delta)
 	if inside:
+		_check_doors()
 		chase_delay = maxf(0.0, chase_delay - delta)
 		breath_delay -= delta
-		if breath_delay <= 0.0 and monster.global_position.distance_to(actor.global_position) < 5.0:
+		if breath_delay <= 0.0 and monster.global_position.distance_to(actor.global_position) < 5.0 and not _quiet_approach():
 			var breath := play_at("breath", monster.global_position + Vector3.UP * 1.7, 5.0, -8.0)
 			breath.reparent(monster, true)
 			breath_delay = rng.randf_range(8.0, 16.0)
@@ -125,6 +127,12 @@ func bind_actor(player: Node3D) -> void:
 		game.connect("player_escaped", _exit)
 	if actor.has_signal("footstep"):
 		actor.connect("footstep", _footstep)
+	for slot: String in ["ExitDoor", "FlatDoor"]:
+		var marker := get_node_or_null("../Level/Items/" + slot)
+		if marker and marker.get_child_count() > 0:
+			var door := marker.get_child(0) as Node3D
+			if door and "is_open" in door:
+				doors[door] = door.get("is_open")
 	monster.connect("step", _monster_step)
 	monster.connect("chase_started", _pursue)
 	var noise := get_node_or_null("/root/Noise")
@@ -144,23 +152,32 @@ func _pursue() -> void:
 		pursuit = play_at("pursuit", monster.global_position, 18.0, -8.0)
 		pursuit.reparent(monster, true)
 
+# Door hinges own their state. A sprint near a hinge must never play a latch.
+func _check_doors() -> void:
+	for door: Node3D in doors:
+		if not is_instance_valid(door):
+			continue
+		var opened: bool = door.get("is_open")
+		if opened == doors[door]:
+			continue
+		doors[door] = opened
+		var old := door_voices.get(door) as AudioStreamPlayer3D
+		if is_instance_valid(old):
+			old.stop()
+			old.queue_free()
+		door_voices[door] = play_at("open" if opened else "shut", door.global_position, Tuning.NOISE_DOOR, -3.0)
+
 func _noise(at: Vector3, radius: float) -> void:
-	if is_equal_approx(radius, 10.0):
-		# Sprint shares the door radius. Only door anchors may toggle a latch.
-		if actor.global_position.distance_to(at) < 0.12:
-			return
-		for door: String in ["ExitDoor", "FlatDoor"]:
-			var slot := get_node("../Level/Items/" + door) as Node3D
-			if slot.global_position.distance_to(at) < 0.75:
-				doors[door] = not doors.get(door, false)
-				play_at("open" if doors[door] else "shut", at, 10.0)
-				break
-	elif is_equal_approx(radius, 14.0):
+	if is_equal_approx(radius, Tuning.NOISE_BOTTLE):
 		play_at("glass", at, radius)
+
+func _quiet_approach() -> bool:
+	return monster.has_method("is_stalking") and monster.call("is_stalking")
 
 func _monster_step(at: Vector3) -> void:
 	var sounds := ["step", "concrete", "metal" if at.y < -1.65 else "tile"]
-	play_at(sounds[_draw("monster", sounds.size())], at, 15.0, -5.0)
+	var quiet := _quiet_approach()
+	play_at(sounds[_draw("monster", sounds.size())], at, 15.0, -16.0 if quiet else -5.0)
 
 func _footstep(_surface: StringName) -> void:
 	var bank := "road" if inside else "snow"
@@ -174,7 +191,11 @@ func start_interior() -> void:
 		return
 	inside = true
 	_cue(_location())
-	play_at("locked", Vector3(0,1,3.55), 7.0, -8.0)
+	var threshold := Vector3(0,1,3.55)
+	play_at("open", threshold, Tuning.NOISE_DOOR, -3.0)
+	var entry := create_tween()
+	entry.tween_interval(1.28)
+	entry.tween_callback(play_at.bind("locked", threshold, 7.0, -9.0))
 
 func play_at(sound: String, at: Vector3, distance: float, volume: float = -4.0) -> AudioStreamPlayer3D:
 	var voice := AudioStreamPlayer3D.new()

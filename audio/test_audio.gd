@@ -44,6 +44,17 @@ func run() -> void:
 	check_steps(audio, player, "snow")
 	view.get_node("Level/Yard/Entrance").call("interact",player)
 	check(tracks.stairwell.playing and not tracks.underground.playing, "Transition")
+	var entry_voice := audio.get_child(-1) as AudioStreamPlayer3D
+	check(entry_voice.stream.resource_path.ends_with("open.ogg"), "Yard entrance opens first")
+	var hinge := view.get_node("Level/Items/FlatDoor").get_child(0) as Node3D
+	audio.call("_noise", hinge.global_position, Tuning.NOISE_SPRINT)
+	audio.call("_check_doors")
+	check(audio.get("door_voices").is_empty(), "Sprinting cannot toggle the latch")
+	for clip: String in ["open", "shut", "open", "shut"]:
+		hinge.call("interact", player)
+		audio.call("_check_doors")
+		var door_sound := audio.get("door_voices")[hinge] as AudioStreamPlayer3D
+		check(door_sound.stream.resource_path.ends_with(clip+".ogg"), "Door " + clip)
 	check_steps(audio, player, "road")
 	view.get_node("Monster").set("ai_enabled",false)
 	player.position = Vector3(2,-3,2)
