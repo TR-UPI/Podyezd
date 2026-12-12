@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://world/flat_12.tscn" id="flat_12"]
 [ext_resource type="NavigationMesh" path="res://world/stairs_nav.tres" id="Nav"]
 [ext_resource type="Script" path="res://world/door_code_label.gd" id="code"]
+[ext_resource type="Script" path="res://world/night.gd" id="night"]
+
 [sub_resource type="Environment" id="Outside"]
 background_mode = 1
 background_color = Color(0.08, 0.105, 0.16, 1)
@@ -24,23 +26,23 @@ ambient_light_energy = 0.3
 fog_enabled = true
 fog_mode = 1
 fog_light_color = Color(0.1, 0.13, 0.19, 1)
-fog_density = 0.75
+fog_density = 0.87
 fog_depth_begin = 5.0
-fog_depth_end = 37.0
+fog_depth_end = 32.0
 
 [sub_resource type="Environment" id="Inside"]
 background_mode = 1
 background_color = Color(0.01, 0.014, 0.021, 1)
 ambient_light_source = 3
 ambient_light_color = Color(0.11, 0.13, 0.2, 1)
-ambient_light_energy = 0.25
+ambient_light_energy = 0.21
 
 fog_enabled = true
 fog_mode = 1
 fog_depth_begin = 2.0
-fog_depth_end = 12.0
+fog_depth_end = 10.5
 fog_density = 1.0
-fog_light_color = Color(0.021,0.029,0.04,1)
+fog_light_color = Color(0.042,0.059,0.08,1)
 [sub_resource type="StandardMaterial3D" id="Brass"]
 albedo_color = Color(0.741, 0.576, 0.337, 1)
 
@@ -53,6 +55,9 @@ interior_environment = SubResource("Inside")
 
 [node name="Yard" parent="." instance=ExtResource("1_yard")]
 position = Vector3(0, 0, 100)
+
+[node name="Night" type="Node" parent="."]
+script = ExtResource("night")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Outside")
@@ -89,7 +94,8 @@ use_collision = true
 position = Vector3(0, 2.5, 1.75)
 light_color = Color(1, 0.69, 0.32, 1)
 light_energy = 0
-omni_range = 5.3
+omni_range = 4.95
+shadow_enabled = true
 
 [node name="Number0" type="Label3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.06, 2.15, 0.025)
@@ -116,8 +122,8 @@ use_collision = true
 [node name="Flicker1" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 5.5, 1.75)
 light_color = Color(1, 0.69, 0.32, 1)
-light_energy = 0.46
-omni_range = 5.3
+light_energy = 0.44
+omni_range = 4.6
 
 [node name="Number1" type="Label3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.65, 4.8, 0.025)
@@ -138,8 +144,8 @@ position = Vector3(2.33, 6.05, 1.75)
 [node name="Flicker2" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 8.5, 1.75)
 light_color = Color(1, 0.69, 0.32, 1)
-light_energy = 0.46
-omni_range = 5.3
+light_energy = 0.41
+omni_range = 5.05
 
 [node name="Number2" type="Label3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.65, 7.8, 0.025)
@@ -216,6 +222,18 @@ position = Vector3(-2.6, -2.95, 2.53)
 [node name="PointCellarB" type="Marker3D" parent="NavigationRegion3D/Interior" groups=["patrol_point"]]
 position = Vector3(2.65, -2.95, 6.97)
 
+[node name="Threshold" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(3.45, 6.28, 1.51)
+light_color = Color(0.49, 0.65, 0.99, 1)
+light_energy = 0.22
+omni_range = 2.4
+
+[node name="ChuteSpill" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
+position = Vector3(-2.92, 14.15, 1.22)
+light_color = Color(0.54, 0.74, 0.78, 1)
+light_energy = 0.35
+omni_range = 3.85
+
 [node name="Chute" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(-3.47, 13.4, 0.55)
 size = Vector3(0.7, 2.8, 0.76)
@@ -233,7 +251,7 @@ script = ExtResource("code")
 font_size = 72
 pixel_size = 0.0065
 outline_size = 3
-modulate = Color(0.95,0.84,0.62,1)
+modulate = Color(0.80,0.73,0.54,1)
 
 [node name="ClosedDoor" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 1.09, 3.81)

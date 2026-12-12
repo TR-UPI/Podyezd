@@ -114,5 +114,5 @@ material = ExtResource("mat_window")
 [node name="Moon" type="OmniLight3D" parent="."]
 position = Vector3(9.72, 1.9, -3.14)
 light_color = Color(0.4, 0.54, 1, 1)
-light_energy = 0.54
-omni_range = 5
+light_energy = 0.84
+omni_range = 5.45

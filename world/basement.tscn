@@ -8,6 +8,20 @@
 [ext_resource type="Material" path="res://world/mat_steel.tres" id="mat_steel"]
 
 
+[sub_resource type="StandardMaterial3D" id="Pilot"]
+albedo_color = Color(0.45, 0.07, 0.02, 1)
+emission_enabled = true
+emission = Color(1, 0.26, 0.05, 1)
+emission_energy_multiplier = 1.65
+
+[sub_resource type="BoxMesh" id="PilotLens"]
+size = Vector3(0.06, 0.14, 0.29)
+material = SubResource("Pilot")
+
+[sub_resource type="BoxMesh" id="PilotCase"]
+size = Vector3(0.14, 0.23, 0.37)
+material = ExtResource("mat_steel")
+
 [node name="Basement" type="Node3D"]
 
 [node name="Floor" type="CSGBox3D" parent="."]
@@ -123,13 +137,29 @@ material = ExtResource("mat_enamel")
 use_collision = true
 
 [node name="RedLight" type="OmniLight3D" parent="."]
-position = Vector3(-3, 1.58, 7.48)
+position = Vector3(-3.45, 1.76, 7.48)
 light_color = Color(1, 0.18, 0.055, 1)
-light_energy = 0.51
-omni_range = 4
+light_energy = 0.77
+omni_range = 4.5
 
 [node name="Burst" type="OmniLight3D" parent="."]
 position = Vector3(1, 2.53, 0.88)
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 0.77
 omni_range = 4.6
+
+[node name="ServiceSpill" type="OmniLight3D" parent="."]
+position = Vector3(1.04, 2.23, 4.28)
+light_color = Color(0.38, 0.69, 0.63, 1)
+light_energy = 0.56
+omni_range = 5.6
+shadow_enabled = true
+
+[node name="PilotCase" type="MeshInstance3D" parent="."]
+position = Vector3(-3.91, 1.82, 7.48)
+mesh = SubResource("PilotCase")
+
+[node name="PilotLens" type="MeshInstance3D" parent="."]
+position = Vector3(-3.82, 1.82, 7.48)
+cast_shadow = 0
+mesh = SubResource("PilotLens")

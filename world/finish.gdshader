@@ -87,7 +87,9 @@ void fragment() {
 		if (length(local.xy-vec2(0.0,0.46))<0.027) { paint = vec3(0.015); }
 	}
 	if (kind == 8) {
-		EMISSION = paint * 0.44;
+		// A cold pane, frost accumulating along the lower edge.
+		float frost = 1.0-smoothstep(0.0,0.27,UV.y);
+		EMISSION = paint * vec3(0.72,1.0,1.38) * (0.66 + 0.45 * frost);
 	}
 	if (kind == 9) {
 		paint = texture(surface_map,local.xz / vec2(2.32,3.15)+0.5).rgb;
@@ -95,6 +97,23 @@ void fragment() {
 	if (kind == 10 && horizontal) {
 		paint *= 0.63 + texture(soffit, coord*0.17).g * 0.74;
 		sheen = mix(0.5,0.91,smoothstep(0.16,0.59,paint.g));
+	}
+	// Project the two window panes and transom down across the tiled return.
+	if ((kind == 3 || kind == 4) && norm.y > 0.7 && pos.z < -1.8 && abs(pos.x)<2.0) {
+		float reach = pos.z + 5.15;
+		float u = abs(pos.x - 0.38*reach);
+		float v = mod(pos.y+3.0,3.0)-3.11 + reach*0.86;
+		float edge = max(u-1.22, abs(v)-0.93);
+		float pane = smoothstep(0.012,0.085,min(u,abs(v-0.39))) * (1.0-smoothstep(-0.08,0.08,edge));
+		EMISSION += vec3(0.034,0.088,0.19)*paint*pane;
+	}
+	// The curtain leaves a narrow moonlit strip over the boards and the rug.
+	if ((kind == 3 || kind == 9) && norm.y > 0.7 && abs(pos.y-6.0) < 0.03 && pos.x > 8.2) {
+		float reach = pos.z + 3.4;
+		float across = pos.x - 9.75 + 0.22*reach;
+		float pane = (1.0-smoothstep(0.70,0.87,abs(across))) * smoothstep(0.02,0.13,abs(across));
+		float ends = smoothstep(1.15,1.38,reach)*(1.0-smoothstep(3.85,4.12,reach));
+		EMISSION += vec3(0.04,0.105,0.245)*paint*pane*ends;
 	}
 	ALBEDO = paint;
 	ROUGHNESS = sheen;
