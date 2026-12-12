@@ -42,6 +42,10 @@ const NOISE_CROUCH: float = 0.0
 const NOISE_DOOR: float = 10.0
 const NOISE_BOTTLE: float = 14.0
 
+# --- Doors (deg, s) ---
+const DOOR_OPEN_ANGLE_DEG: float = 90.0
+const DOOR_OPEN_TIME: float = 0.4
+
 # --- Monster (m/s, m, deg, s) ---
 const MONSTER_PATROL_SPEED: float = 1.8
 const MONSTER_INVESTIGATE_SPEED: float = 2.5

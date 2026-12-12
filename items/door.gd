@@ -1,10 +1,8 @@
 extends StaticBody3D
-## Door stub (C2). The parent marker is the centre of the opening at floor level;
+## Flat/exit door (C2, I4). The parent marker is the centre of the opening at floor level;
 ## the panel sits 0.17 m behind it (local -Z). The root itself is the hinge, so opening rotates it.
 ## The exit door stays locked until open() is called (intercom, later task).
 
-const OPEN_ANGLE: float = deg_to_rad(100.0)
-const OPEN_TIME: float = 0.35
 const EXIT_WIDTH: float = 1.3
 const HEIGHT: float = 2.1
 const THICKNESS: float = 0.06
@@ -58,7 +56,7 @@ func _open_away_from(player: Node3D) -> void:
 	var side: float = 1.0
 	if player:
 		side = signf(to_local(player.global_position).z - DEPTH)  # +angle swings the panel to local -Z
-	_swing(OPEN_ANGLE * (side if side != 0.0 else 1.0))
+	_swing(deg_to_rad(Tuning.DOOR_OPEN_ANGLE_DEG) * (side if side != 0.0 else 1.0))
 
 
 func _swing(angle: float) -> void:
@@ -68,4 +66,4 @@ func _swing(angle: float) -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_property(self, "rotation:y", angle, OPEN_TIME)
+	_tween.tween_property(self, "rotation:y", angle, Tuning.DOOR_OPEN_TIME)

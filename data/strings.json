@@ -9,6 +9,8 @@
   "obj_escape":           { "ru": "Выйти",                    "en": "Get out" },
   "screen_death":         { "ru": "Ты умер",                  "en": "You died" },
   "screen_win":           { "ru": "Ты выбрался",              "en": "You got out" },
+  "hud_light":            { "ru": "Фонарик",                  "en": "Torch" },
+  "hud_stamina":          { "ru": "Дыхание",                  "en": "Breath" },
   "prompt_enter":         { "ru": "Войти",                    "en": "Enter" },
   "prompt_take":          { "ru": "Взять",                    "en": "Take" },
   "prompt_take_panel_key": { "ru": "Взять ключ от щитка",      "en": "Take the fuse box key" },

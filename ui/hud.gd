@@ -1,37 +1,95 @@
 extends Control
-## HUD stub (C2): crosshair, interaction prompt, current objective. U1 restyles it.
+## HUD (U1), drawn at full resolution over the 320x240 world (AGENTS.md §7).
+## Objective, flashlight charge, stamina (only when not full), interaction prompt, crosshair.
+## Everything updates from signals; _process only runs until the player is found.
 
-@onready var _prompt: Label = %Prompt
+const LOW_LIGHT: Color = Color(0.9, 0.25, 0.2)
+const LIGHT_ON: Color = Color(0.95, 0.85, 0.45)
+const LIGHT_OFF: Color = Color(0.45, 0.42, 0.3)
+const DOT_IDLE: Color = Color(1, 1, 1, 0.35)
+const DOT_ACTIVE: Color = Color(1, 1, 1, 0.9)
+
 @onready var _objective: Label = %Objective
+@onready var _prompt: Label = %Prompt
+@onready var _dot: ColorRect = %Dot
+@onready var _light_label: Label = %LightLabel
+@onready var _light_bar: ProgressBar = %LightBar
+@onready var _stamina_box: Control = %StaminaBox
+@onready var _stamina_label: Label = %StaminaLabel
+@onready var _stamina_bar: ProgressBar = %StaminaBar
 
-var _player_hooked: bool = false
+var _player: Node = null
 var _prompt_key: StringName = &""
+var _objective_key: StringName = &""
+var _light_fill: StyleBoxFlat
+var _stamina_shown: bool = false
+var _stamina_tween: Tween
 
 
 func _ready() -> void:
+	_light_fill = (_light_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).duplicate()
+	_light_bar.add_theme_stylebox_override(&"fill", _light_fill)
+	_stamina_box.modulate.a = 0.0
 	Game.objective_changed.connect(_show_objective)
-	Strings.language_changed.connect(func() -> void:
-		_show_objective(Game.get_objective())
-		_show_prompt(_prompt_key))
-	_show_objective(Game.get_objective())
+	Strings.language_changed.connect(_refresh_texts)
+	_objective_key = Game.get_objective()
+	_refresh_texts()
 
 
 func _process(_delta: float) -> void:
-	# The player may be added after the HUD; hook up once it appears.
-	if _player_hooked:
-		return
+	# The player may be added after the HUD; hook up once it appears, then stop processing.
 	var player := get_tree().get_first_node_in_group(&"player")
-	if player and player.has_signal(&"prompt_changed"):
-		player.connect(&"prompt_changed", _show_prompt)
-		_show_prompt(player.get("current_prompt"))
-		_player_hooked = true
-		set_process(false)
+	if player == null or not player.has_signal(&"light_changed"):
+		return
+	_player = player
+	player.connect(&"prompt_changed", _show_prompt)
+	player.connect(&"stamina_changed", _show_stamina)
+	player.connect(&"light_changed", _show_light)
+	player.connect(&"died", hide)
+	_show_prompt(player.get(&"current_prompt"))
+	var light: Node = player.get_node_or_null(^"Camera/Flashlight")
+	if light:
+		_show_light(light.get(&"battery").fraction(), light.call(&"is_lit"))
+	_show_stamina(player.get(&"stamina").value)
+	set_process(false)
+
+
+func _show_objective(key: StringName) -> void:
+	_objective_key = key
+	_objective.text = Strings.t(key) if key != &"" else ""
+	# Brief flash so a new goal is noticed.
+	_objective.modulate = Color(1.6, 1.6, 1.2)
+	create_tween().tween_property(_objective, "modulate", Color.WHITE, 1.2)
 
 
 func _show_prompt(key: StringName) -> void:
 	_prompt_key = key
 	_prompt.text = "" if key == &"" else "[E] " + Strings.t(key)
+	_dot.color = DOT_IDLE if key == &"" else DOT_ACTIVE
 
 
-func _show_objective(key: StringName) -> void:
-	_objective.text = Strings.t(key) if key != &"" else ""
+func _show_stamina(value: float) -> void:
+	_stamina_bar.value = value
+	# No signal arrives once stamina is full, so fade with a tween rather than per call.
+	var shown: bool = value < 1.0
+	if shown != _stamina_shown:
+		_stamina_shown = shown
+		if _stamina_tween:
+			_stamina_tween.kill()
+		_stamina_tween = create_tween()
+		_stamina_tween.tween_property(_stamina_box, "modulate:a", 1.0 if shown else 0.0, 0.15 if shown else 0.8)
+	var tired: bool = _player != null and _player.get(&"stamina").exhausted
+	_stamina_bar.modulate = Color(1, 0.55, 0.5) if tired else Color.WHITE
+
+
+func _show_light(fraction: float, lit: bool) -> void:
+	_light_bar.value = fraction
+	var low: bool = fraction < Tuning.FLASHLIGHT_FLICKER_FRACTION
+	_light_fill.bg_color = LOW_LIGHT if low else (LIGHT_ON if lit else LIGHT_OFF)
+
+
+func _refresh_texts() -> void:
+	_show_objective(_objective_key)
+	_show_prompt(_prompt_key)
+	_light_label.text = Strings.t(&"hud_light")
+	_stamina_label.text = Strings.t(&"hud_stamina")

@@ -3,6 +3,9 @@ extends SpotLight3D
 ## Flashlight on the player camera: drains a Battery while switched on, flickers when low,
 ## dies at zero. Picking up a battery adds charge and consumes the inventory item.
 
+## Charge 0..1 of a full battery and whether the bulb burns. Emitted when either changes.
+signal changed(fraction: float, lit: bool)
+
 ## Test scenes speed up the drain (the player test uses 10).
 @export var drain_scale: float = 1.0
 
@@ -12,6 +15,8 @@ var switched_on: bool = false
 
 var _energy: float
 var _flicker_left: float = 0.0
+var _last_fraction: float = -1.0
+var _last_lit: bool = false
 
 
 func _ready() -> void:
@@ -37,6 +42,16 @@ func _process(delta: float) -> void:
 	_refresh()
 	if is_lit() and battery.is_low():
 		_flicker(delta)
+	_report()
+
+
+## Emits `changed` when the bar would visibly move (0.5% steps) or the light turns on/off.
+func _report() -> void:
+	var fraction: float = battery.fraction()
+	if is_lit() != _last_lit or absf(fraction - _last_fraction) >= 0.005:
+		_last_fraction = fraction
+		_last_lit = is_lit()
+		changed.emit(fraction, _last_lit)
 
 
 func _refresh() -> void:

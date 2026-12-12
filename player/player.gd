@@ -6,6 +6,12 @@ extends CharacterBody3D
 signal footstep(surface: StringName)
 ## Forwarded from the Interactor for the HUD. &"" = nothing to do.
 signal prompt_changed(key: StringName)
+## For the HUD: stamina 0..1 whenever it changes.
+signal stamina_changed(value: float)
+## For the HUD: flashlight charge 0..1 and whether it burns (forwarded from PlayerFlashlight).
+signal light_changed(fraction: float, lit: bool)
+## The death scare has started (Game.player_died follows after the fade).
+signal died
 
 const DEATH_SCREEN: String = "res://ui/death_screen.tscn"
 
@@ -31,6 +37,7 @@ var _bob_phase: float = 0.0  # advances PI per step
 var _bob_amount: float = 0.0  # current amplitude, eases to the target
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _hide_return: Transform3D
+var _hide_spot: Node3D
 
 @onready var _camera: Camera3D = $Camera
 @onready var _interactor: Interactor = $Camera/InteractRay
@@ -41,6 +48,7 @@ var _hide_return: Transform3D
 
 func _ready() -> void:
 	_interactor.prompt_changed.connect(prompt_changed.emit)
+	_flashlight.changed.connect(light_changed.emit)
 	_camera.fov = Tuning.CAMERA_FOV
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -53,10 +61,18 @@ func hide_in(closet: Node3D) -> void:
 	if is_hidden:
 		return
 	_hide_return = global_transform
+	_hide_spot = closet
 	is_hidden = true
 	velocity = Vector3.ZERO
 	_shape.disabled = true
-	global_position = closet.global_position
+	# A closet scene puts the player behind its doors, facing out; any other Node3D: its origin.
+	if closet.has_method(&"get_hide_transform"):
+		global_transform = closet.call(&"get_hide_transform")
+		_camera.rotation.x = 0.0
+	else:
+		global_position = closet.global_position
+	if closet.has_method(&"set_occupied"):
+		closet.call(&"set_occupied", true)
 	reset_physics_interpolation()
 
 
@@ -64,6 +80,9 @@ func leave_hiding() -> void:
 	if not is_hidden:
 		return
 	is_hidden = false
+	if is_instance_valid(_hide_spot) and _hide_spot.has_method(&"set_occupied"):
+		_hide_spot.call(&"set_occupied", false)
+	_hide_spot = null
 	global_transform = _hide_return
 	_shape.disabled = false
 	reset_physics_interpolation()
@@ -76,6 +95,7 @@ func play_death(monster: Node3D) -> void:
 	is_alive = false
 	Game.input_locked = true
 	velocity = Vector3.ZERO
+	died.emit()
 	Game.deaths += 1
 	var death := PlayerDeath.new()
 	add_child(death)
@@ -119,7 +139,10 @@ func _physics_process(delta: float) -> void:
 		wants_crouch = Input.is_action_pressed(&"crouch")
 		wants_sprint = Input.is_action_pressed(&"sprint")
 	_update_crouch(delta, wants_crouch)
+	var stamina_before: float = stamina.value
 	is_sprinting = stamina.tick(delta, wants_sprint and not is_crouching and input != Vector2.ZERO)
+	if stamina.value != stamina_before:
+		stamina_changed.emit(stamina.value)
 	var speed: float = Tuning.WALK_SPEED
 	if is_crouching:
 		speed = Tuning.CROUCH_SPEED
