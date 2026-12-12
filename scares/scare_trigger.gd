@@ -32,6 +32,7 @@ func _entered(body: Node3D) -> void:
 			interior.get_node("Basement/Burst").hide()
 			audio.call("play_at", "glass", global_position, 8.0)
 		&"Shadow":
+			audio.call("play_at", "omen", Vector3(-2.25, 13.5, 1.35), 8.0)
 			actor = body
 			var monster := get_node("../../Monster")
 			shadow = monster.get_node("Model").duplicate() as Node3D
