@@ -1,0 +1,13 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://world/level.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://monster/monster.tscn" id="2"]
+[node name="PatrolTest" type="Node3D"]
+[node name="Level" parent="." instance=ExtResource("1")]
+[node name="Monster" parent="." instance=ExtResource("2")]
+position = Vector3(-1, 0.05, 1.5)
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 2.5, 3.4)
+rotation = Vector3(-0.35, 0, 0)
+[node name="Lamp" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.5, 1.5)
+omni_range = 6.0
