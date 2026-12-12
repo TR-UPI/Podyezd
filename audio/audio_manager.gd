@@ -17,6 +17,8 @@ var door_voices: Dictionary[Node3D, AudioStreamPlayer3D] = {}
 var pursuit: AudioStreamPlayer3D
 var chase_delay := 0.0
 var breath_delay := 4.0
+var breathing: AudioStreamPlayer3D
+var finished_run := false
 var zone := ""
 var remaining := 0.0
 var quiet := 0.0
@@ -95,11 +97,13 @@ func _physics_process(delta: float) -> void:
 	_ambience(delta)
 	if inside:
 		_check_doors()
+		if finished_run:
+			return
 		chase_delay = maxf(0.0, chase_delay - delta)
 		breath_delay -= delta
 		if breath_delay <= 0.0 and monster.global_position.distance_to(actor.global_position) < 5.0 and not _quiet_approach():
-			var breath := play_at("breath", monster.global_position + Vector3.UP * 1.7, 5.0, -8.0)
-			breath.reparent(monster, true)
+			breathing = play_at("breath", monster.global_position + Vector3.UP * 1.7, 5.0, -8.0)
+			breathing.reparent(monster, true)
 			breath_delay = rng.randf_range(8.0, 16.0)
 	if synthetic_steps:
 		var movement := actor.global_position - last_pos
@@ -125,6 +129,9 @@ func bind_actor(player: Node3D) -> void:
 	if game:
 		game.connect("item_picked", _pickup)
 		game.connect("player_escaped", _exit)
+		game.connect("player_died", _silence_tenant)
+	if actor.has_signal(&"died"):
+		actor.connect(&"died", _silence_tenant)
 	if actor.has_signal("footstep"):
 		actor.connect("footstep", _footstep)
 	for slot: String in ["ExitDoor", "FlatDoor"]:
@@ -143,11 +150,21 @@ func _pickup(item: StringName) -> void:
 	if item == &"panel_key":
 		play_at("keys", actor.global_position, 5.0, -5.0)
 
+func _silence_tenant() -> void:
+	finished_run = true
+	if is_instance_valid(pursuit):
+		pursuit.stop()
+		pursuit.queue_free()
+	if is_instance_valid(breathing):
+		breathing.stop()
+		breathing.queue_free()
+
 func _exit() -> void:
+	_silence_tenant()
 	play_at("unlock", Vector3(0,1,3.55), 8.0, -2.0)
 
 func _pursue() -> void:
-	if chase_delay <= 0.0 and not is_instance_valid(pursuit):
+	if not finished_run and chase_delay <= 0.0 and not is_instance_valid(pursuit):
 		chase_delay = rng.randf_range(25.0, 40.0)
 		pursuit = play_at("pursuit", monster.global_position, 18.0, -8.0)
 		pursuit.reparent(monster, true)
@@ -161,8 +178,8 @@ func _check_doors() -> void:
 		if opened == doors[door]:
 			continue
 		doors[door] = opened
-		var old := door_voices.get(door) as AudioStreamPlayer3D
-		if is_instance_valid(old):
+		if is_instance_valid(door_voices.get(door)):
+			var old := door_voices[door]
 			old.stop()
 			old.queue_free()
 		door_voices[door] = play_at("open" if opened else "shut", door.global_position, Tuning.NOISE_DOOR, -3.0)
