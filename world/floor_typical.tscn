@@ -128,37 +128,37 @@ material = ExtResource("mat_enamel")
 use_collision = true
 
 [node name="Window" type="CSGBox3D" parent="."]
-position = Vector3(0, 1.61, -5.18)
+position = Vector3(0, 0.11, -5.18)
 size = Vector3(2.55, 1.91, 0.06)
 material = ExtResource("mat_window")
 
 [node name="Frame0" type="CSGBox3D" parent="."]
-position = Vector3(-1.24, 1.61, -5.13)
+position = Vector3(-1.24, 0.11, -5.13)
 size = Vector3(0.065, 1.95, 0.1)
 material = ExtResource("mat_steel")
 
 [node name="Frame1" type="CSGBox3D" parent="."]
-position = Vector3(0, 1.61, -5.13)
+position = Vector3(0, 0.11, -5.13)
 size = Vector3(0.065, 1.95, 0.1)
 material = ExtResource("mat_steel")
 
 [node name="Frame2" type="CSGBox3D" parent="."]
-position = Vector3(1.24, 1.61, -5.13)
+position = Vector3(1.24, 0.11, -5.13)
 size = Vector3(0.065, 1.95, 0.1)
 material = ExtResource("mat_steel")
 
 [node name="Crossbar" type="CSGBox3D" parent="."]
-position = Vector3(0, 2, -5.12)
+position = Vector3(0, 0.5, -5.12)
 size = Vector3(2.54, 0.05, 0.1)
 material = ExtResource("mat_steel")
 
 [node name="Sill" type="CSGBox3D" parent="."]
-position = Vector3(0, 0.64, -5.05)
+position = Vector3(0, -0.86, -5.05)
 size = Vector3(2.8, 0.1, 0.35)
 material = ExtResource("mat_enamel")
 
 [node name="Moon" type="OmniLight3D" parent="."]
-position = Vector3(0, 1.64, -4.84)
+position = Vector3(0, 0.14, -4.84)
 light_color = Color(0.45, 0.62, 1, 1)
 light_energy = 0.65
 omni_range = 5

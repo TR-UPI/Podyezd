@@ -23,6 +23,12 @@ func _ready() -> void:
 	actor.transform = spawn.global_transform
 	viewport.add_child(actor)
 	$World/SubViewport/Audio.bind_actor(actor)
+	var game := get_node("/root/Game")
+	game.connect(&"player_escaped", _finish_run)
+	if actor.has_signal(&"died"):
+		actor.connect(&"died", _finish_run)
+	else:
+		game.connect(&"player_died", _finish_run)
 	if not actor is PREVIEW:
 		if ResourceLoader.exists(HUD):
 			$HUD.add_child((load(HUD) as PackedScene).instantiate())
@@ -30,6 +36,18 @@ func _ready() -> void:
 			var path := "res://ui/%s.tscn" % panel
 			if ResourceLoader.exists(path):
 				$Overlays.add_child((load(path) as PackedScene).instantiate())
+
+# The end screens fade in while the level is still running. Prevent a second
+# outcome and stop the keypad from accepting input underneath either fade.
+func _finish_run() -> void:
+	var tenant := viewport.get_node("Monster") as CharacterBody3D
+	tenant.set("ai_enabled", false)
+	tenant.velocity = Vector3.ZERO
+	for panel: Node in $Overlays.get_children():
+		if panel.is_in_group(&"keypad"):
+			panel.set_process_input(false)
+			panel.process_mode = Node.PROCESS_MODE_DISABLED
+			panel.hide()
 
 func _fit_world() -> void:
 	var screen := get_viewport().get_visible_rect().size
