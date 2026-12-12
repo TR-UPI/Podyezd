@@ -1,5 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://world/mat_enamel.tres" id="mat_enamel"]
+[ext_resource type="Material" path="res://world/mat_oak.tres" id="mat_oak"]
+[ext_resource type="Material" path="res://world/mat_soffit.tres" id="mat_soffit"]
+[ext_resource type="Material" path="res://world/mat_steel.tres" id="mat_steel"]
+
 [ext_resource type="PackedScene" path="res://world/yard.tscn" id="1_yard"]
 [ext_resource type="Script" path="res://world/level.gd" id="2_level"]
 [ext_resource type="AudioStream" path="res://audio/yard_slam.wav" id="3_slam"]
@@ -36,20 +41,8 @@ fog_depth_begin = 2.0
 fog_depth_end = 12.0
 fog_density = 1.0
 fog_light_color = Color(0.021,0.029,0.04,1)
-[sub_resource type="StandardMaterial3D" id="Lime"]
-albedo_color = Color(0.663, 0.639, 0.541, 1)
-
-[sub_resource type="StandardMaterial3D" id="Iron"]
-albedo_color = Color(0.157, 0.161, 0.192, 1)
-
-[sub_resource type="StandardMaterial3D" id="Wood"]
-albedo_color = Color(0.345, 0.243, 0.184, 1)
-
 [sub_resource type="StandardMaterial3D" id="Brass"]
 albedo_color = Color(0.741, 0.576, 0.337, 1)
-
-[sub_resource type="StandardMaterial3D" id="Enamel"]
-albedo_color = Color(0.329, 0.404, 0.376, 1)
 
 [sub_resource type="StandardMaterial3D" id="Dark"]
 albedo_color = Color(0.071, 0.078, 0.102, 1)
@@ -67,7 +60,7 @@ environment = SubResource("Outside")
 [node name="DoorSlam" type="AudioStreamPlayer3D" parent="."]
 position = Vector3(0, 1.2, 3.25)
 stream = ExtResource("3_slam")
-volume_db = -6.0
+volume_db = -14.0
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("Nav")
@@ -89,7 +82,7 @@ position = Vector3(2.33, 0.05, 1.75)
 [node name="EastDoor0" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(4.08, 1.12, 1.51)
 size = Vector3(0.22, 2.24, 1.61)
-material = SubResource("Wood")
+material = ExtResource("mat_oak")
 use_collision = true
 
 [node name="PowerLamp" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
@@ -117,7 +110,7 @@ position = Vector3(-2.33, 3.05, 1.75)
 [node name="EastDoor1" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(4.08, 4.12, 1.51)
 size = Vector3(0.22, 2.24, 1.61)
-material = SubResource("Wood")
+material = ExtResource("mat_oak")
 use_collision = true
 
 [node name="Flicker1" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
@@ -167,7 +160,7 @@ position = Vector3(-2.33, 9.05, 1.75)
 [node name="EastDoor3" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(4.08, 10.12, 1.51)
 size = Vector3(0.22, 2.24, 1.61)
-material = SubResource("Wood")
+material = ExtResource("mat_oak")
 use_collision = true
 
 [node name="Number3" type="Label3D" parent="NavigationRegion3D/Interior"]
@@ -189,7 +182,7 @@ position = Vector3(2.33, 12.05, 1.75)
 [node name="EastDoor4" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(4.08, 13.12, 1.51)
 size = Vector3(0.22, 2.24, 1.61)
-material = SubResource("Wood")
+material = ExtResource("mat_oak")
 use_collision = true
 
 [node name="Number4" type="Label3D" parent="NavigationRegion3D/Interior"]
@@ -202,13 +195,13 @@ modulate = Color(0.59,0.69,0.61,1)
 [node name="Roof" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 14.91, -0.65)
 size = Vector3(8.3, 0.18, 9.5)
-material = SubResource("Lime")
+material = ExtResource("mat_soffit")
 use_collision = true
 
 [node name="TopRail" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(-1, 12.5, 0.024)
 size = Vector3(2, 0.99, 0.09)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 use_collision = true
 
 [node name="Basement" parent="NavigationRegion3D/Interior" instance=ExtResource("basement")]
@@ -226,13 +219,13 @@ position = Vector3(2.65, -2.95, 6.97)
 [node name="Chute" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(-3.47, 13.4, 0.55)
 size = Vector3(0.7, 2.8, 0.76)
-material = SubResource("Iron")
+material = ExtResource("mat_steel")
 use_collision = true
 
 [node name="Hatch" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(-3.47, 13, 0.99)
 size = Vector3(0.58, 0.47, 0.18)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="Code" type="Label3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(-2.53, 13.52, 0.045)
@@ -245,7 +238,7 @@ modulate = Color(0.95,0.84,0.62,1)
 [node name="ClosedDoor" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 1.09, 3.81)
 size = Vector3(1.31, 2.18, 0.14)
-material = SubResource("Iron")
+material = ExtResource("mat_steel")
 
 [node name="Handle" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0.48, 0.96, 3.69)
@@ -255,7 +248,7 @@ material = SubResource("Brass")
 [node name="IntercomCase" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(-1.1, 1.36, 3.78)
 size = Vector3(0.35, 0.56, 0.16)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="IntercomLight" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(-1.1, 1.44, 3.55)
@@ -266,7 +259,7 @@ omni_range = 0.92
 [node name="Mailbox0" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.33,1.14,0.15)
 size = Vector3(0.35,0.38,0.19)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="Slot0" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.33,1.23,0.251)
@@ -281,7 +274,7 @@ material = SubResource("Brass")
 [node name="Mailbox1" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.69,1.14,0.15)
 size = Vector3(0.35,0.38,0.19)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="Slot1" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.69,1.23,0.251)
@@ -296,7 +289,7 @@ material = SubResource("Brass")
 [node name="Mailbox2" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.05,1.14,0.15)
 size = Vector3(0.35,0.38,0.19)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="Slot2" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.05,1.23,0.251)
@@ -311,7 +304,7 @@ material = SubResource("Brass")
 [node name="Mailbox3" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.41,1.14,0.15)
 size = Vector3(0.35,0.38,0.19)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="Slot3" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.41,1.23,0.251)
@@ -326,7 +319,7 @@ material = SubResource("Brass")
 [node name="Mailbox4" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.77,1.14,0.15)
 size = Vector3(0.35,0.38,0.19)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="Slot4" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.77,1.23,0.251)
@@ -341,7 +334,7 @@ material = SubResource("Brass")
 [node name="Mailbox5" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.33,1.54,0.15)
 size = Vector3(0.35,0.38,0.19)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="Slot5" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.33,1.63,0.251)
@@ -356,7 +349,7 @@ material = SubResource("Brass")
 [node name="Mailbox6" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.69,1.54,0.15)
 size = Vector3(0.35,0.38,0.19)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="Slot6" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(2.69,1.63,0.251)
@@ -371,7 +364,7 @@ material = SubResource("Brass")
 [node name="Mailbox7" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.05,1.54,0.15)
 size = Vector3(0.35,0.38,0.19)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="Slot7" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.05,1.63,0.251)
@@ -386,7 +379,7 @@ material = SubResource("Brass")
 [node name="Mailbox8" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.41,1.54,0.15)
 size = Vector3(0.35,0.38,0.19)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="Slot8" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.41,1.63,0.251)
@@ -401,7 +394,7 @@ material = SubResource("Brass")
 [node name="Mailbox9" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.77,1.54,0.15)
 size = Vector3(0.35,0.38,0.19)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 
 [node name="Slot9" type="CSGBox3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(3.77,1.63,0.251)

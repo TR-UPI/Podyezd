@@ -1,5 +1,6 @@
 extends Node3D
 
+const Finishes := preload("res://world/fixtures.gd")
 const FLICKER := preload("res://fx/flicker_light.gd")
 @onready var interior: Node3D = $NavigationRegion3D/Interior
 @export var interior_environment: Environment
@@ -23,6 +24,7 @@ func _ready() -> void:
 		game.connect("power_changed", _power)
 		_power(game.get("power_on"))
 	_place_items()
+	Finishes.new().dress(interior, $Items)
 
 func _power(on: bool) -> void:
 	interior.get_node("PowerLamp").light_energy = 2.0 if on else 0.0

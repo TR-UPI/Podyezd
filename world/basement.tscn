@@ -1,136 +1,125 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://world/mat_cellar.tres" id="mat_cellar"]
+[ext_resource type="Material" path="res://world/mat_enamel.tres" id="mat_enamel"]
+[ext_resource type="Material" path="res://world/mat_mortar.tres" id="mat_mortar"]
+[ext_resource type="Material" path="res://world/mat_pipe.tres" id="mat_pipe"]
+[ext_resource type="Material" path="res://world/mat_soffit.tres" id="mat_soffit"]
+[ext_resource type="Material" path="res://world/mat_steel.tres" id="mat_steel"]
 
-[sub_resource type="StandardMaterial3D" id="Stone"]
-albedo_color = Color(0.271, 0.275, 0.267, 1)
-
-[sub_resource type="StandardMaterial3D" id="Paint"]
-albedo_color = Color(0.161, 0.329, 0.278, 1)
-
-[sub_resource type="StandardMaterial3D" id="Lime"]
-albedo_color = Color(0.663, 0.639, 0.541, 1)
-
-[sub_resource type="StandardMaterial3D" id="Iron"]
-albedo_color = Color(0.157, 0.161, 0.192, 1)
-
-[sub_resource type="StandardMaterial3D" id="Enamel"]
-albedo_color = Color(0.329, 0.404, 0.376, 1)
-
-[sub_resource type="StandardMaterial3D" id="Red"]
-albedo_color = Color(0.667, 0.263, 0.200, 1)
 
 [node name="Basement" type="Node3D"]
 
 [node name="Floor" type="CSGBox3D" parent="."]
 position = Vector3(0, -0.09, 1.5)
 size = Vector3(8, 0.18, 13.4)
-material = SubResource("Stone")
+material = ExtResource("mat_cellar")
 use_collision = true
 
 [node name="Ceiling" type="CSGBox3D" parent="."]
 position = Vector3(0, 2.9, 6.05)
 size = Vector3(8, 0.2, 4.3)
-material = SubResource("Stone")
+material = ExtResource("mat_soffit")
 use_collision = true
 
 [node name="North" type="CSGBox3D" parent="."]
 position = Vector3(0, 1.5, -5.3)
 size = Vector3(8.4, 3, 0.2)
-material = SubResource("Lime")
+material = ExtResource("mat_mortar")
 use_collision = true
 
 [node name="NorthPaint" type="CSGBox3D" parent="."]
 position = Vector3(0, 0.7, -5.3)
 size = Vector3(8.412, 1.4, 0.212)
-material = SubResource("Paint")
+material = ExtResource("mat_mortar")
 
 [node name="South" type="CSGBox3D" parent="."]
 position = Vector3(0, 1.5, 8.3)
 size = Vector3(8.4, 3, 0.2)
-material = SubResource("Lime")
+material = ExtResource("mat_mortar")
 use_collision = true
 
 [node name="SouthPaint" type="CSGBox3D" parent="."]
 position = Vector3(0, 0.7, 8.3)
 size = Vector3(8.412, 1.4, 0.212)
-material = SubResource("Paint")
+material = ExtResource("mat_mortar")
 
 [node name="Side0" type="CSGBox3D" parent="."]
 position = Vector3(-4.1, 1.5, 1.5)
 size = Vector3(0.2, 3, 13.4)
-material = SubResource("Lime")
+material = ExtResource("mat_mortar")
 use_collision = true
 
 [node name="Side0Paint" type="CSGBox3D" parent="."]
 position = Vector3(-4.1, 0.7, 1.5)
 size = Vector3(0.212, 1.4, 13.412)
-material = SubResource("Paint")
+material = ExtResource("mat_mortar")
 
 [node name="Well0" type="CSGBox3D" parent="."]
 position = Vector3(-2.1, 1.5, -2.6)
 size = Vector3(0.2, 3, 5.2)
-material = SubResource("Lime")
+material = ExtResource("mat_mortar")
 use_collision = true
 
 [node name="Well0Paint" type="CSGBox3D" parent="."]
 position = Vector3(-2.1, 0.7, -2.6)
 size = Vector3(0.212, 1.4, 5.212)
-material = SubResource("Paint")
+material = ExtResource("mat_mortar")
 
 [node name="Pipe0" type="CSGBox3D" parent="."]
 position = Vector3(-3.73, 2.4, 1.52)
 size = Vector3(0.2, 0.2, 13.1)
-material = SubResource("Red")
+material = ExtResource("mat_pipe")
 
 [node name="Partition0" type="CSGBox3D" parent="."]
 position = Vector3(-2.8, 1.32, 4.7)
 size = Vector3(2.4, 2.64, 0.28)
-material = SubResource("Stone")
+material = ExtResource("mat_mortar")
 use_collision = true
 
 [node name="Side2" type="CSGBox3D" parent="."]
 position = Vector3(4.1, 1.5, 1.5)
 size = Vector3(0.2, 3, 13.4)
-material = SubResource("Lime")
+material = ExtResource("mat_mortar")
 use_collision = true
 
 [node name="Side2Paint" type="CSGBox3D" parent="."]
 position = Vector3(4.1, 0.7, 1.5)
 size = Vector3(0.212, 1.4, 13.412)
-material = SubResource("Paint")
+material = ExtResource("mat_mortar")
 
 [node name="Well2" type="CSGBox3D" parent="."]
 position = Vector3(2.1, 1.5, -2.6)
 size = Vector3(0.2, 3, 5.2)
-material = SubResource("Lime")
+material = ExtResource("mat_mortar")
 use_collision = true
 
 [node name="Well2Paint" type="CSGBox3D" parent="."]
 position = Vector3(2.1, 0.7, -2.6)
 size = Vector3(0.212, 1.4, 5.212)
-material = SubResource("Paint")
+material = ExtResource("mat_mortar")
 
 [node name="Pipe2" type="CSGBox3D" parent="."]
 position = Vector3(3.73, 2.4, 1.52)
 size = Vector3(0.2, 0.2, 13.1)
-material = SubResource("Red")
+material = ExtResource("mat_pipe")
 
 [node name="Partition2" type="CSGBox3D" parent="."]
 position = Vector3(2.8, 1.32, 4.7)
 size = Vector3(2.4, 2.64, 0.28)
-material = SubResource("Stone")
+material = ExtResource("mat_mortar")
 use_collision = true
 
 [node name="Boiler" type="CSGBox3D" parent="."]
 position = Vector3(0, 1, 6.65)
 size = Vector3(1.7, 2, 1.6)
-material = SubResource("Iron")
+material = ExtResource("mat_steel")
 use_collision = true
 
 [node name="Locker" type="CSGBox3D" parent="."]
 position = Vector3(-3.55, 0.42, 7.51)
 size = Vector3(0.88, 0.84, 1.32)
-material = SubResource("Enamel")
+material = ExtResource("mat_enamel")
 use_collision = true
 
 [node name="RedLight" type="OmniLight3D" parent="."]
