@@ -15,6 +15,9 @@ var recognition := 0.0
 var startle_cooldown := 0.0
 var next_point := Vector3.INF
 var previous_goal := Vector3.INF
+## Distance from a hinge beyond which an open panel can no longer touch the tenant.
+const DOOR_CLEARANCE := 2.6
+var passing_doors: Array[Node3D] = []
 var points: Array[Node] = []
 var patrol_bag: Array[Node] = []
 var first_sweep := true
@@ -128,18 +131,40 @@ func _patrol_goal() -> Vector3:
 		goal = patrol_bag.pop_back() as Node3D
 	return goal.global_position
 
-func _try_door() -> void:
+# The baked navmesh knows nothing about doors. A slide can stop flush against a closed
+# panel without reporting it, so also probe one short step ahead.
+func _try_door(dir: Vector3) -> void:
+	var touched: Array[Node3D] = []
 	for i in get_slide_collision_count():
-		var door := get_slide_collision(i).get_collider() as Node3D
+		touched.append(get_slide_collision(i).get_collider() as Node3D)
+	var probe := KinematicCollision3D.new()
+	if test_move(global_transform.translated(Vector3.UP * 0.05), dir * 0.12, probe):
+		touched.append(probe.get_collider() as Node3D)
+	for door: Node3D in touched:
 		if not door or not (&"is_open" in door and &"is_exit" in door):
 			continue
-		if door.get("is_exit") or door.get("is_open") or not door.has_method("interact"):
+		if door.get("is_exit") or not door.has_method("interact"):
 			continue
+		if door.get("is_open"):
+			# Leaving a flat opens the door onto the landing, across the route to the stairs.
+			# Slip past the open panel instead of pressing into it forever.
+			if door not in passing_doors:
+				passing_doors.append(door)
+				add_collision_exception_with(door)
+			break
 		# Open away from the approaching tenant without following his own latch noise.
 		opening_door = true
 		door.call("interact", self)
 		opening_door = false
 		break
+
+func _release_doors() -> void:
+	for door: Node3D in passing_doors.duplicate():
+		if is_instance_valid(door) and door.get("is_open") and door.global_position.distance_to(global_position) < DOOR_CLEARANCE:
+			continue
+		passing_doors.erase(door)
+		if is_instance_valid(door):
+			remove_collision_exception_with(door)
 
 func _physics_process(delta: float) -> void:
 	motion.pose(delta, travel, brain.state == &"CHASE", brain.stalking, brain.state == &"KILL")
@@ -203,8 +228,9 @@ func _physics_process(delta: float) -> void:
 	velocity = dir * float(decision.speed)
 	velocity.y = -0.3 if is_on_floor() else -3.5
 	move_and_slide()
+	_release_doors()
 	if not dir.is_zero_approx():
-		_try_door()
+		_try_door(dir)
 	travel = get_position_delta().slide(Vector3.UP).length()
 	stride += travel
 	if stride >= 0.79:
