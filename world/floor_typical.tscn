@@ -168,7 +168,7 @@ material = ExtResource("mat_enamel")
 [node name="Moon" type="OmniLight3D" parent="."]
 position = Vector3(0, 0.14, -4.84)
 light_color = Color(0.45, 0.62, 1, 1)
-light_energy = 0.08
+light_energy = 0.105
 omni_range = 5
 
 [node name="LampMount" type="CSGBox3D" parent="."]

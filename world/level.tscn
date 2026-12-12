@@ -28,7 +28,7 @@ background_mode = 1
 background_color = Color(0.012, 0.015, 0.024, 1)
 ambient_light_source = 3
 ambient_light_color = Color(0.1, 0.12, 0.18, 1)
-ambient_light_energy = 0.03
+ambient_light_energy = 0.045
 fog_enabled = true
 fog_mode = 1
 fog_light_color = Color(0.012, 0.015, 0.024, 1)
@@ -41,7 +41,7 @@ background_mode = 1
 background_color = Color(0, 0, 0, 1)
 ambient_light_source = 3
 ambient_light_color = Color(0.11, 0.13, 0.2, 1)
-ambient_light_energy = 0.015
+ambient_light_energy = 0.032
 
 fog_enabled = true
 fog_mode = 1
@@ -141,7 +141,7 @@ use_collision = true
 [node name="Flicker1" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 5.5, 1.75)
 light_color = Color(1, 0.69, 0.32, 1)
-light_energy = 0.09
+light_energy = 0.115
 omni_range = 4.6
 
 [node name="Number1" type="Label3D" parent="NavigationRegion3D/Interior"]
@@ -164,7 +164,7 @@ position = Vector3(2.33, 6.05, 1.75)
 [node name="Flicker2" type="OmniLight3D" parent="NavigationRegion3D/Interior"]
 position = Vector3(0, 8.5, 1.75)
 light_color = Color(1, 0.69, 0.32, 1)
-light_energy = 0.09
+light_energy = 0.115
 omni_range = 5.05
 
 [node name="Number2" type="Label3D" parent="NavigationRegion3D/Interior"]

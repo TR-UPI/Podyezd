@@ -37,6 +37,70 @@ func _ready() -> void:
 			if ResourceLoader.exists(path):
 				$Overlays.add_child((load(path) as PackedScene).instantiate())
 
+	if get_tree().current_scene == self and not actor is PREVIEW:
+		_choose_difficulty()
+
+const SPEED_FACTORS := [0.55, 1.0, 1.25]
+const OPTIONS := {
+	"ru": ["Лёгкая", "Средняя", "Сложная"],
+	"en": ["Easy", "Medium", "Hard"]
+}
+
+func _choose_difficulty() -> void:
+	get_node("/root/Game").set("input_locked", true)
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	$HUD.hide()
+	var shade := ColorRect.new()
+	shade.name = "Difficulty"
+	shade.process_mode = Node.PROCESS_MODE_ALWAYS
+	shade.color = Color(0.005, 0.01, 0.02, 0.68)
+	shade.theme = preload("res://ui/pixel_theme.tres")
+	$Overlays.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var centre := CenterContainer.new()
+	shade.add_child(centre)
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var column := VBoxContainer.new()
+	column.custom_minimum_size.x = 360
+	column.add_theme_constant_override("separation", 15)
+	centre.add_child(column)
+	var language: String = get_node("/root/Strings").get("language")
+	var title := Label.new()
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = "СЛОЖНОСТЬ" if language == "ru" else "DIFFICULTY"
+	title.add_theme_font_size_override("font_size", 26)
+	title.custom_minimum_size.y = 58
+	column.add_child(title)
+	for i in SPEED_FACTORS.size():
+		var button := Button.new()
+		button.name = ["Easy", "Medium", "Hard"][i]
+		button.text = OPTIONS[language][i]
+		button.custom_minimum_size.y = 54
+		column.add_child(button)
+		button.pressed.connect(_start_at.bind(i))
+		if i == 1:
+			button.grab_focus()
+	var back := Button.new()
+	back.text = "В меню" if language == "ru" else "Main menu"
+	column.add_child(back)
+	back.pressed.connect(Callable(get_node("/root/Game"), "go_to_menu"))
+
+func _start_at(index: int) -> void:
+	var panel := $Overlays.get_node_or_null("Difficulty")
+	if not panel or panel.is_queued_for_deletion():
+		return
+	var brain: RefCounted = viewport.get_node("Monster").get("brain")
+	var rules: Dictionary = brain.get("rules").duplicate()
+	for key: String in ["MONSTER_PATROL_SPEED", "MONSTER_INVESTIGATE_SPEED", "MONSTER_CHASE_SPEED"]:
+		rules[key] = float(rules[key]) * SPEED_FACTORS[index]
+	brain.set("rules", rules)
+	panel.queue_free()
+	$HUD.show()
+	get_node("/root/Game").set("input_locked", false)
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 # The end screens fade in while the level is still running. Prevent a second
 # outcome and stop the keypad from accepting input underneath either fade.
 func _finish_run() -> void:

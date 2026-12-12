@@ -9,6 +9,7 @@ var actor: CharacterBody3D
 var tenant: CharacterBody3D
 var level: Node3D
 var failures := 0
+var run_index := 0
 var wins := 0
 var deaths := 0
 
@@ -27,10 +28,18 @@ func frames(count: int) -> void:
 func begin() -> void:
 	game.call("start_run")
 	await scene_changed
+	var choice := run_index % 3
+	run_index += 1
+	var panel := current_scene.get_node("Overlays/Difficulty")
+	check(paused and game.get("input_locked"), "Run active before selection")
+	panel.find_child(["Easy","Medium","Hard"][choice], true, false).emit_signal("pressed")
+	check(not paused, "Difficulty selection did not start the run")
 	view = current_scene.get_node("World/SubViewport")
 	actor = view.get_node("Player")
 	tenant = view.get_node("Monster")
 	level = view.get_node("Level")
+	var rules: Dictionary = tenant.get("brain").get("rules")
+	check(is_equal_approx(rules["MONSTER_CHASE_SPEED"], Tuning.MONSTER_CHASE_SPEED * [0.55,1.0,1.25][choice]), "Incorrect speed")
 	await frames(10)
 	check(game.get("inventory").is_empty() and not game.get("power_on") and not game.get("input_locked"), "Stale run state")
 	check(not game.get("code_seen"), "Stale code objective")
