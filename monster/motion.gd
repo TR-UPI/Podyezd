@@ -37,13 +37,14 @@ func pose(delta: float, travel: float, running: bool, stalking: bool, caught: bo
 	move = move_toward(move, clampf(travel / maxf(delta,0.001) / 1.5, 0.0, 1.0), 6.0*delta)
 	attack = move_toward(attack, 1.0 if running or caught else 0.0, 5.0*delta)
 	creep = move_toward(creep, 1.0 if stalking else 0.0, 4.0*delta)
+	var was_caught := caught_time > 0.0
 	caught_time = caught_time + delta if caught else 0.0
 	var breath := sin(clock * 1.85)
 	var sway := (0.7 * sin(clock * 1.78) + 0.3 * sin(clock * 3.8)) * (1.0 - attack)
 	var swing := sin(phase + (1.0 - attack) * 0.26 * cos(phase)) * move
 	var snap := smoothstep(0.03, 0.23, caught_time)
 	var lunge := 0.39 * snap * reach
-	if caught:
+	if caught or was_caught:
 		face_material.set_shader_parameter("shock", snap * (0.86 + 0.14 * sin(26.0 * caught_time)))
 	var twitch := sin(caught_time * 52.0) * exp(-caught_time * 3.0)
 	pelvis.position.x = 0.023 * sway
@@ -60,6 +61,7 @@ func pose(delta: float, travel: float, running: bool, stalking: bool, caught: bo
 	look = move_toward(look, 0.0, delta * 3.0)
 	if jaw:
 		jaw.rotation.x = -0.014 * (1.0 + breath) - 0.024 * attack - 0.41 * snap + twitch * 0.09
+		face_material.set_shader_parameter("jaw_angle", jaw.rotation.x)
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
 		var knee := move * (0.21+0.68*attack) * maxf(0.0,-side*cos(phase))

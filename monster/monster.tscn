@@ -1,6 +1,6 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://monster/monster.gd" id="brain"]
-[ext_resource type="PackedScene" path="res://monster/neighbour.glb" id="tenant"]
+[ext_resource type="PackedScene" path="res://monster/resident.glb" id="tenant"]
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
 height = 2.0
