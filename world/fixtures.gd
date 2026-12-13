@@ -8,20 +8,50 @@ const CABINET := preload("res://world/mat_wardrobe.tres")
 const FUSE_TRIM := preload("res://art/models/well_fuse.glb")
 const FLOOR_SIGN := preload("res://art/models/well_sign.glb")
 const FLAT_TRIM := preload("res://art/models/well_flat.glb")
+const DETAILS := preload("res://world/detail.gdshader")
+const VENEER := preload("res://art/textures/entry_wood.png")
+const HANDLE := preload("res://art/models/detail_handle.glb")
+const MAIL := preload("res://art/models/detail_mail.glb")
+const INTERCOM := preload("res://art/models/detail_intercom.glb")
+const LOCKER := preload("res://art/models/detail_locker.glb")
+const WARDROBE := preload("res://art/models/detail_wardrobe.glb")
+const PICKUPS := {
+	&"panel_key": preload("res://art/models/detail_key.glb"),
+	&"fuse": preload("res://art/models/detail_fuse.glb"),
+	&"battery": preload("res://art/models/detail_battery.glb"),
+	&"bottle": preload("res://art/models/detail_bottle.glb")
+}
 var dark := StandardMaterial3D.new()
 var brass := StandardMaterial3D.new()
 var paper := StandardMaterial3D.new()
-var reflector := StandardMaterial3D.new()
+var aged := _paint(0.0)
+var useful := _paint(0.067)
+var key_paint := _paint(0.22)
+var cabinet_front := _paint(0.035)
+var display := _paint(0.0)
+
+func _paint(glint: float) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = DETAILS
+	material.set_shader_parameter("veneer", VENEER)
+	material.set_shader_parameter("glint", glint)
+	return material
+
+func _attach(parent: Node3D, scene: PackedScene, material: ShaderMaterial) -> Node3D:
+	var prop := scene.instantiate() as Node3D
+	for part: MeshInstance3D in prop.find_children("*","MeshInstance3D",true,false):
+		part.material_override = material
+	parent.add_child(prop)
+	return prop
+
+func power(on: bool) -> void:
+	display.set_shader_parameter("powered", on)
 
 func dress(interior: Node3D, slots: Node3D) -> void:
+	cabinet_front.set_shader_parameter("cabinet", true)
 	dark.albedo_color = Color("1c2120")
 	brass.albedo_color = Color("b5945d")
 	brass.metallic = 0.45
-	reflector.albedo_color = brass.albedo_color
-	reflector.metallic = 0.35
-	reflector.emission_enabled = true
-	reflector.emission = Color("bf9359")
-	reflector.emission_energy_multiplier = 0.072
 	paper.albedo_color = Color("c7bb94")
 	for i in 5:
 		var floor_node := interior.get_node("Floor%d" % (i+1)) as Node3D
@@ -96,17 +126,16 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 						_box(mesh,Vector3(0,-0.8+i*0.045,side*0.035),Vector3(0.76,0.024,0.025),dark)
 			&"ServiceLocker", &"ClosetFlat", &"ClosetCellar", &"Closet8":
 				mesh.material_override = STEEL if slot.name == &"ServiceLocker" else CABINET
-				for side: float in [-1.0,1.0]:
-					_box(mesh,Vector3(0.075*side,-0.09,0.475),Vector3(0.022,0.19,0.04),reflector)
+				_attach(mesh, LOCKER if slot.name == &"ServiceLocker" else WARDROBE, cabinet_front)
 			&"Intercom":
-				mesh.material_override = STEEL
-				_box(mesh,Vector3(0,0.148,0.087),Vector3(0.24,0.091,0.018),dark)
-				for i in 12:
-					_box(mesh,Vector3((i%3-1)*0.072,0.034-floorf(i/3.0)*0.063,0.096),Vector3(0.052,0.039,0.028),PAINT)
+				var panel := _attach(item, INTERCOM, display)
+				panel.transform = mesh.transform
+				mesh.hide()
 	for i in 10:
 		var box := interior.get_node("Mailbox%d" % i) as Node3D
-		_box(box,Vector3(-0.056,-0.036,0.099),Vector3(0.133,0.057,0.01),paper)
-		_number(box,Vector3(-0.056,-0.036,0.106),i+1,0.00092,dark.albedo_color)
+		interior.get_node("Lock%d" % i).hide()
+		_attach(box, MAIL, aged)
+		_number(box,Vector3(-0.051,-0.038,0.112),i+1,0.00099,dark.albedo_color)
 
 # Warm light from the occupied rooms, cold from the TV flat. Attach the
 # sliver to the leaf so the light never hangs across an open doorway.
@@ -129,8 +158,10 @@ func _plate(anchor: Node3D, number: int) -> void:
 	_box(anchor,Vector3(0,-0.18,0.01),Vector3(0.035,0.035,0.024),brass)
 
 func _handle(parent: Node3D, at: Vector3, usable := false) -> void:
-	_box(parent,at,Vector3(0.062,0.184,0.036),reflector if usable else brass)
-	_box(parent,at+Vector3(-0.057,0.03,0),Vector3(0.182,0.032,0.066),reflector if usable else STEEL)
+	var handle := _attach(parent, HANDLE, useful if usable else aged)
+	handle.position = Vector3(at.x, at.y, signf(at.z)*0.044 if usable else at.z)
+	if at.z < 0:
+		handle.scale.z = -1.0
 
 func _number(parent: Node3D, at: Vector3, number: int, scale_px: float, color: Color) -> void:
 	var label := Label3D.new()
@@ -152,54 +183,11 @@ func _box(parent: Node3D, at: Vector3, extent: Vector3, material: Material) -> v
 	part.position = at
 	parent.add_child(part)
 
-# Replace only the original 20 cm pickup cubes. Leave the interaction bodies in place.
+# Preserve the pickup body's origin, ray target and deletion lifecycle.
 func _pickup(mesh: MeshInstance3D, kind: StringName) -> void:
-	var tint := mesh.material_override as StandardMaterial3D
-	if not tint:
+	if not PICKUPS.has(kind):
 		return
-	var prop := Node3D.new()
-	mesh.get_parent().add_child(prop)
-	match kind:
-		&"panel_key":
-			prop.rotation.y = 0.48
-			var glint := brass.duplicate() as StandardMaterial3D
-			glint.emission_enabled = true
-			glint.emission = Color("ffc46c")
-			glint.emission_energy_multiplier = 0.16
-			_box(prop, Vector3(0.04,0.015,0), Vector3(0.17,0.023,0.024), glint)
-			for s: float in [-1.0,1.0]:
-				_box(prop,Vector3(-0.075,0.015,s*0.043),Vector3(0.10,0.023,0.021),tint)
-				_box(prop,Vector3(-0.075+s*0.04,0.015,0),Vector3(0.02,0.023,0.077),tint)
-				_box(prop,Vector3(0.09+s*0.022,0.015,0.025),Vector3(0.021,0.023,0.045),brass)
-		&"battery":
-			for s: float in [-1.0,1.0]:
-				_round(prop, s*0.04,0.07,0.035,0.14,tint)
-				_round(prop, s*0.04,0.123,0.036,0.031,dark)
-				_round(prop, s*0.04,0.145,0.015,0.011,brass)
-		&"fuse":
-			_round(prop,0,0.086,0.052,0.172,paper)
-			_round(prop,0,0.086,0.053,0.04,tint)
-			for y: float in [0.019,0.155]:
-				_round(prop,0,y,0.056,0.038,brass)
-		&"bottle":
-			_round(prop,0,0.1,0.067,0.2,tint)
-			_round(prop,0,0.11,0.068,0.091,paper)
-			_round(prop,0,0.21,0.049,0.04,tint)
-			_round(prop,0,0.26,0.026,0.08,tint)
-			_round(prop,0,0.30,0.029,0.02,dark)
-		_:
-			prop.queue_free()
-			return
+	var prop := _attach(mesh.get_parent(), PICKUPS[kind], key_paint if kind == &"panel_key" else useful)
+	if kind == &"panel_key":
+		prop.rotation.y = 0.48
 	mesh.hide()
-
-func _round(parent: Node3D, x: float, y: float, radius: float, height: float, mat: Material) -> void:
-	var body := CylinderMesh.new()
-	body.top_radius = radius
-	body.bottom_radius = radius
-	body.radial_segments = 10
-	body.height = height
-	body.material = mat
-	var part := MeshInstance3D.new()
-	part.mesh = body
-	part.position = Vector3(x,y,0)
-	parent.add_child(part)

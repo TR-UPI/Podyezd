@@ -5,6 +5,7 @@ const FLICKER := preload("res://fx/flicker_light.gd")
 @onready var interior: Node3D = $NavigationRegion3D/Interior
 @export var interior_environment: Environment
 @export var randomize_key := true
+var finishes := Finishes.new()
 
 
 func _enter_tree() -> void:
@@ -41,11 +42,12 @@ func _ready() -> void:
 		if not spots.is_empty():
 			$Items/PanelKey.global_position = spots.pick_random().global_position
 	_place_items()
-	Finishes.new().dress(interior, $Items)
+	finishes.dress(interior, $Items)
 
 func _power(on: bool) -> void:
 	interior.get_node("PowerLamp").light_energy = 1.0 if on else 0.0
-	interior.get_node("IntercomLight").light_energy = 0.4 if on else 0.0
+	interior.get_node("IntercomLight").light_energy = 0.105 if on else 0.0
+	finishes.power(on)
 
 func _place_items() -> void:
 	# Items are siblings of the baked geometry. Their interaction layers never enter the bake.
