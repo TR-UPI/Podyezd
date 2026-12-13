@@ -6,6 +6,7 @@ uniform sampler2D surface_map : source_color, filter_nearest_mipmap, repeat_enab
 uniform sampler2D soffit : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D limewash : source_color, filter_nearest_mipmap, repeat_enable;
 uniform vec3 tint : source_color = vec3(1.0);
+uniform float visitor = -1.0;
 uniform int kind = 0;
 uniform float span = 2.0;
 uniform float rough = 0.92;
@@ -43,6 +44,62 @@ vec3 courtyard(vec3 ray, vec2 pane, float ice) {
 	return wall * frame * split * light * (1.0 - 0.94 * ice);
 }
 
+// Faded paint on the plaster above each flight. Coordinates in metres.
+float stroke(vec2 p, vec2 a, vec2 b) {
+	vec2 v = b - a;
+	return length(p - a - v * clamp(dot(p-a,v) / dot(v,v), 0.0, 1.0));
+}
+
+float stencil(vec2 p, int n) {
+	float d;
+	if (n == 1) {
+		d = min(stroke(p, vec2(-0.092,0.09), vec2(0.02,0.17)), stroke(p, vec2(0.02,0.17), vec2(0.02,-0.17)));
+	} else if (n == 4) {
+		d = min(stroke(p, vec2(0.03,0.17), vec2(-0.12,-0.055)), stroke(p, vec2(-0.12,-0.055), vec2(0.13,-0.055)));
+		d = min(d, stroke(p, vec2(0.075,0.07), vec2(0.075,-0.17)));
+	} else {
+		if (n == 5) { p.x = -p.x; }
+		d = length(vec2(max(abs(p.x)-0.10,0.0),abs(p.y)-0.17));
+		d = min(d, length(vec2(max(abs(p.x)-0.10,0.0),p.y)));
+		d = min(d, stroke(p,vec2(0.1,0.0),vec2(0.1,0.17)));
+		d = min(d, stroke(p,vec2(n==3 ? 0.1 : -0.1,0.0),vec2(n==3 ? 0.1 : -0.1,-0.17)));
+	}
+	float ring = abs(length(p)-0.281);
+	return 1.0 - smoothstep(0.023,0.036,min(d, abs(p.x)>0.014 ? ring+0.017 : 1.0));
+}
+
+// Alternate the boots and let the last wet treads fade towards the stairs.
+float tracks(vec2 p) {
+	float step_id = floor(p.y / 0.46);
+	float side = mod(step_id,2.0)*2.0 - 1.0;
+	p.y -= (step_id+0.5)*0.46;
+	p.x -= -1.08 + step_id*0.175 + side*0.103;
+	p.x -= p.y*(0.34 - side*0.15);
+	float toe = length((p-vec2(0.0,-0.06))/vec2(0.065,0.105));
+	float heel = length((p-vec2(0.0,0.091))/vec2(0.053,0.056));
+	float sole = min(toe,heel);
+	float tread = step(0.32, fract((p.y+abs(p.x)*0.53)*30.0));
+	return (1.0-smoothstep(0.88,1.05,sole)) * (0.31+0.12*step_id) * max(0.37+0.54*tread,step(0.78,sole));
+}
+
+float flurries(vec2 p) {
+	vec2 cell = floor(p);
+	float seed = fract(sin(dot(cell,vec2(63.1,17.7)))*137.72);
+	vec2 flake = fract(p) - 0.19 - 0.62*vec2(seed,fract(seed*43.7));
+	return smoothstep(0.52,1.0,seed)*(1.0-smoothstep(0.02,0.13,length(flake*vec2(1.25,0.78))));
+}
+
+// A blurred coat and bowed head just beyond the ice.
+float passing_shadow(vec2 p) {
+	p.x -= mix(1.73,-1.73,visitor);
+	p.y += 0.033*sin(visitor*28.0);
+	float head = length((p-vec2(-0.09,0.12))/vec2(0.136,0.19));
+	float shoulder = length((p-vec2(0.03,-0.25))/vec2(0.345,0.22));
+	float coat = max(abs(p.x-0.03)/(0.33-0.09*p.y),1.0+(p.y+0.25)*4.0);
+	float neck = length((p-vec2(-0.024,-0.06))/vec2(0.108,0.189));
+	return 1.0-smoothstep(0.73,1.21,min(min(neck,head),min(shoulder,coat)));
+}
+
 void fragment() {
 	vec3 axis = abs(norm);
 	bool horizontal = axis.y > 0.71;
@@ -68,6 +125,13 @@ void fragment() {
 		}
 		paint *= 0.43 + 0.57 * smoothstep(0.0, 0.52, min(above, 2.87-above));
 		paint *= 0.69 + 0.31 * smoothstep(0.0, 0.4, axis.x > 0.7 ? pos.z + 5.2 : 2.0-abs(pos.x));
+		if (axis.x > 0.9 && abs(pos.z+0.75) < 0.33) {
+			vec2 mark = vec2(sign(pos.x)*(pos.z+0.75),h-1.99+sign(pos.x)*0.375);
+			if (abs(mark.y) < 0.33) {
+				float ink = stencil(mark,int(floor(pos.y/3.0))+1);
+				paint = mix(paint,vec3(0.048,0.021,0.016),ink*clamp(0.94-chip*1.6,0.35,0.99));
+			}
+		}
 	}
 	if (kind == 1 || kind == 2) {
 		// Dirt tends to settle at the base and at the ceiling joint.
@@ -84,6 +148,11 @@ void fragment() {
 		float edge = pos.z < 0.0 ? min(2.0-abs(pos.x),pos.z+5.2) : min(4.0-abs(pos.x),3.9-pos.z);
 		if (abs(pos.x) > 2.0) { edge = min(edge, pos.z); }
 		paint *= 0.39 + 0.61 * smoothstep(0.0, 0.42, edge);
+		if (abs(pos.y) < 0.03 && pos.z > 0.0 && pos.z < 2.76 && abs(pos.x)<1.4) {
+			float wet = tracks(pos.xz);
+			paint *= 1.0 - 0.89*wet;
+			sheen = mix(sheen,0.19,wet);
+		}
 	}
 	if (kind == 3 && norm.y < -0.7) {
 		paint = texture(soffit, pos.xz / 3.3).rgb;
@@ -134,6 +203,14 @@ void fragment() {
 			EMISSION = paint * vec3(0.39,0.64,1.07) * (0.64+ice);
 			EMISSION += ice * grain * vec3(0.12,0.24,0.39);
 			EMISSION += courtyard(ray, pos.xy, ice) * (0.27 + grain);
+			float snow = flurries(pos.xy*6.0 + vec2(-1.2,3.7)*TIME);
+			snow += 0.54*flurries(pos.xy*9.5 + vec2(-0.5,2.9)*TIME);
+			EMISSION += vec3(0.33,0.48,0.66)*snow*(1.0-ice);
+			if (visitor >= 0.0) {
+				float shadow = passing_shadow(local.xy+0.036*(grain-0.24))*(0.96-0.65*ice);
+				EMISSION *= 1.0-shadow;
+				paint *= 1.0-shadow;
+			}
 		}
 	}
 	if (kind == 9) {

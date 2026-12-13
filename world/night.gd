@@ -1,6 +1,7 @@
 extends Node
 ## Cosmetic effects only. No collision, AI noise or changes to the baked level.
 const DRIFT := preload("res://world/drift.gdshader")
+const SECOND_FLIGHT := AABB(Vector3(-2.0, 3.05, -3.6), Vector3(1.9, 1.65, 3.25))
 var snow: ShaderMaterial
 var dust: ShaderMaterial
 var clock := 0.0
@@ -11,6 +12,7 @@ var covers: Dictionary[OmniLight3D, StandardMaterial3D] = {}
 var tube: ShaderMaterial
 var glow: OmniLight3D
 var played := false
+var landing_window: CSGBox3D
 var static_time := 0.0
 
 func _ready() -> void:
@@ -33,6 +35,7 @@ func _ready() -> void:
 	# One neighbour is awake. Keep the glow below the door and away from the stairs.
 	_door_gap(hall.get_node("Floor2/Panel2"))
 	neighbour = _door_gap(hall.get_node("Floor4/Panel1"))
+	landing_window = hall.get_node("Floor3/Window") as CSGBox3D
 	_install_tv(hall.get_node("Flat16/Television"))
 	snow = _drift_material(Vector3(43.0, 9.5, 28.3), true)
 	snow.set_shader_parameter("porch", yard.get_node("Entrance/EntryShape").global_position + Vector3.UP)
@@ -91,6 +94,20 @@ func _room_events(delta: float) -> void:
 		return
 	var at := player.global_position
 	var quiet := float(audio.get("tension")) < 0.15
+	if landing_window and quiet and SECOND_FLIGHT.has_point(at):
+		var camera := player.call("get_camera") as Camera3D
+		var direction := camera.global_position.direction_to(landing_window.global_position)
+		if -camera.global_basis.z.dot(direction) > 0.72:
+			# Isolate this pane only for the duration of the crossing.
+			var window := landing_window
+			landing_window = null
+			var original := window.material
+			var pane := original.duplicate() as ShaderMaterial
+			window.material = pane
+			pane.set_shader_parameter("visitor", 0.0)
+			var crossing := create_tween()
+			crossing.tween_property(pane, "shader_parameter/visitor", 1.0, 1.85)
+			crossing.tween_callback(func() -> void: window.material = original)
 	if not played and quiet and at.x > 7.5 and absf(at.y - 9.0) < 0.5 and at.z < 2.85:
 		played = true
 		static_time = 2.9
