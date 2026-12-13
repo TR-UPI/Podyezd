@@ -100,6 +100,21 @@ float passing_shadow(vec2 p) {
 	return 1.0-smoothstep(0.73,1.21,min(min(neck,head),min(shoulder,coat)));
 }
 
+// A partial palm mark in the condensation, with one finger dragged down.
+float palm_mark(vec2 p) {
+	p.x += p.y*0.18;
+	float palm = length((p-vec2(0.0,-0.019))/vec2(0.055,0.062));
+	float thumb = stroke(p,vec2(-0.04,-0.022),vec2(-0.086,0.026))/0.016;
+	float index = stroke(p,vec2(-0.034,0.029),vec2(-0.051,0.115))/0.012;
+	float middle = stroke(p,vec2(-0.009,0.036),vec2(-0.012,0.134))/0.012;
+	float ring = stroke(p,vec2(0.016,0.029),vec2(0.024,0.117))/0.011;
+	float little = stroke(p,vec2(0.039,0.015),vec2(0.062,0.082))/0.010;
+	float fingers = min(min(index,middle),min(ring,little));
+	float contact = 1.0-smoothstep(0.71,1.14,min(palm,min(thumb,fingers)));
+	float smear = 1.0-smoothstep(0.004,0.014,stroke(p,vec2(0.059,0.07),vec2(0.046,-0.136)));
+	return max(contact,smear*0.42*smoothstep(-0.14,0.025,p.y));
+}
+
 void fragment() {
 	vec3 axis = abs(norm);
 	bool horizontal = axis.y > 0.71;
@@ -199,6 +214,16 @@ void fragment() {
 			float border = min(1.23-abs(local.x), min(abs(local.x), abs(local.y-0.39)));
 			border = min(border, min(0.94-local.y, (local.y+0.935)*0.46));
 			float ice = 1.0 - smoothstep(0.025, 0.19, border - 0.37 * (grain-0.23));
+			// Thin frozen runs start at the crossbar. Vary them between landings.
+			if (local.y < 0.39 && local.y > -0.26) {
+				float col = local.x*18.0 + floor(pos.y/3.0+0.4)*2.61;
+				float seed = fract(sin(floor(col)*17.21)*321.7);
+				float drip = abs(fract(col)-0.5+(grain-0.23)*0.24);
+				float depth = 0.39-local.y;
+				float run = 1.0-smoothstep(0.025,0.13+0.16*ice,drip);
+				float end = 0.12 + 0.44*seed*seed;
+				ice = max(ice,run*(1.0-smoothstep(0.07,end,depth))*0.78);
+			}
 			vec3 ray = normalize(pos - CAMERA_POSITION_WORLD);
 			EMISSION = paint * vec3(0.39,0.64,1.07) * (0.64+ice);
 			EMISSION += ice * grain * vec3(0.12,0.24,0.39);
@@ -206,6 +231,13 @@ void fragment() {
 			float snow = flurries(pos.xy*6.0 + vec2(-1.2,3.7)*TIME);
 			snow += 0.54*flurries(pos.xy*9.5 + vec2(-0.5,2.9)*TIME);
 			EMISSION += vec3(0.33,0.48,0.66)*snow*(1.0-ice);
+			// Only the fourth landing. Keep the silhouette window unobstructed.
+			if (pos.y > 8.0 && pos.y < 9.1 && abs(local.x+0.46) < 0.19) {
+				float mark = palm_mark(local.xy-vec2(-0.46,-0.26));
+				float pressure = mark*clamp(0.91-grain*0.66,0.26,0.89);
+				EMISSION *= 1.0-pressure;
+				paint *= 1.0-pressure;
+			}
 			if (visitor >= 0.0) {
 				float shadow = passing_shadow(local.xy+0.036*(grain-0.24))*(0.96-0.65*ice);
 				EMISSION *= 1.0-shadow;
