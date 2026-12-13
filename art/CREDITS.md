@@ -133,3 +133,18 @@ Built by `src/house_sounds.py` from the CC0 recordings below; every name also ha
 | ../audio/glass*.wav | Till Behrend; rubberduck | https://opengameart.org/content/glass-break ; https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | CC0 |
 | ../audio/ring*.wav | Dub | https://opengameart.org/content/doorbell-ring | CC0 |
 | ../audio/spotted.wav | A New Room («Evil creature»), via src/scream_candidates/for_sting_spotted.wav | https://opengameart.org/content/evil-creature | CC0 |
+
+## Tenant and stairwell details
+
+| File | Author | Source | License |
+|---|---|---|---|
+| ../monster/resident.glb | Codex | Original articulated tenant, src/resident.mjs + src/mesh.mjs | CC0 |
+| models/detail_key.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
+| models/detail_battery.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
+| models/detail_bottle.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
+| models/detail_fuse.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
+| models/detail_intercom.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
+| models/detail_mail.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
+| models/detail_wardrobe.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
+| models/detail_locker.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
+| models/detail_handle.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
