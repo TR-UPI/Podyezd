@@ -74,6 +74,11 @@ export function beam(a,b,w,d,c,m){
   const u=unit(sub(b,a)),v=unit(cross(u,abs(u[1])>.99?Z:Y))
   box(mul(add(a,b),.5),[hypot(...sub(a,b)),w,d],c,m,[u,cross(v,u),v])
 }
+// Flat mark on a wall that faces +Z. A beam turns edge-on when it runs straight up.
+export function mark(a,b,w,c,m){
+  const u=unit(sub(b,a))
+  box(mul(add(a,b),.5),[hypot(...sub(a,b))+w*.5,w,1.5],c,m,[u,cross(Z,u),Z])
+}
 export function tube(path,r,c,m,n=6){
   let last,side
   for(const [i,p] of path.entries()){
@@ -105,4 +110,27 @@ export function shell(rows,c,m,n=12,warp=p=>p){
 }
 export function oval([x,y,z],[w,h,d],c,m,n=10){
   shell([.03,.64,1.15,1.65,2.26,2.72,3.11].map(t=>[x,y-cos(t)*h,z,w*sin(t),d*sin(t)]),c,m,n)
+}
+export function lathe(x,z,rows,c,m,n=12){
+  shell(rows.map(([y,r,col])=>[x,y,z,r,r,col]),c,m,n)
+}
+// Extrude a wall profile of [distance from wall, height] rows from a to b.
+export function extrude(a,b,out,rows,c,m){
+  const at=p=>rows.map(([d,y])=>add(p,[out[0]*d,y,out[2]*d]))
+  const s=at(a),e=at(b)
+  bridge(s,e,c,m);face(s,c,m);face([...e].reverse(),c,m)
+}
+// Boards of uneven length and tone. The gap between them reads as a dark joint.
+export function skirting(a,b,out){
+  const d=add(b,mul(a,-1)),length=hypot(...d),u=mul(d,1/length),n=Math.ceil(length/1240)
+  for(let i=0;i<n;i++){
+    const from=length*i/n+(i?3:0),to=length*(i+1)/n-(i<n-1?3:0)
+    const lean=(i*7+Math.ceil(length))%3
+    extrude(add(a,mul(u,from)),add(a,mul(u,to)),out,
+      [[0,0],[24+lean*2,0],[24+lean*2,74],[17,88],[6,96],[0,96]],tone('5b3a2a',.78+.13*lean),wood)
+    for(const t of [90,to-from-90])if(to-from>300){
+      const p=add(add(a,mul(u,from+t)),[out[0]*(25+lean*2),46,out[2]*(25+lean*2)])
+      tube([p,add(p,mul(out,3))],5,'7d4327',metal,5)
+    }
+  }
 }

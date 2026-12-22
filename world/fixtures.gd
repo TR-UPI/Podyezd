@@ -2,6 +2,7 @@ extends RefCounted
 ## Visual fittings only. Keep the item scripts, hinges and interaction shapes intact.
 const StairTrim := preload("res://world/stair_trim.gd")
 const LandingProps := preload("res://world/landing_props.gd")
+const RoomProps := preload("res://world/room_props.gd")
 const STEEL := preload("res://world/mat_steel.tres")
 const PAINT := preload("res://world/mat_enamel.tres")
 const WOOD := preload("res://world/mat_door.tres")
@@ -9,6 +10,8 @@ const ENTRY := preload("res://world/mat_entry.tres")
 const CABINET := preload("res://world/mat_wardrobe.tres")
 const FUSE_TRIM := preload("res://art/models/well_fuse.glb")
 const FLOOR_SIGN := preload("res://art/models/well_sign.glb")
+const STREET_DOOR := preload("res://art/models/land_street_door.glb")
+const SERVICE_DOOR := preload("res://art/models/land_service_door.glb")
 const FLAT_TRIM := preload("res://art/models/well_flat.glb")
 const DETAILS := preload("res://world/detail.gdshader")
 const VENEER := preload("res://art/textures/entry_wood.png")
@@ -52,6 +55,7 @@ func power(on: bool) -> void:
 func dress(interior: Node3D, slots: Node3D) -> void:
 	StairTrim.new().install(interior, aged)
 	LandingProps.new().install(interior, aged)
+	RoomProps.new().install(interior, aged)
 	cabinet_front.set_shader_parameter("cabinet", true)
 	dark.albedo_color = Color("1c2120")
 	brass.albedo_color = Color("b5945d")
@@ -104,7 +108,14 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 			&"ExitDoor", &"FlatDoor", &"Door8", &"Door8Back", &"Door16":
 				mesh.material_override = ENTRY if slot.name == &"ExitDoor" else WOOD
 				var width := (mesh.mesh as BoxMesh).size.x
-				if slot.name != &"ExitDoor":
+				if slot.name == &"ExitDoor":
+					_attach(mesh, STREET_DOOR, aged)
+					# The wall behind the frame is solid. The open door shows the night instead.
+					var night := StandardMaterial3D.new()
+					night.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+					night.albedo_color = Color("070b12")
+					_box(slot, Vector3(0, 1.05, -0.24), Vector3(1.29, 2.1, 0.006), night)
+				else:
 					_threshold(mesh, width, slot.name == &"Door16")
 				if slot.has_meta("number"):
 					for side: float in [-1.0,1.0]:
@@ -126,6 +137,7 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 					_handle(mesh,Vector3(width*0.5-0.13,-0.06,side*0.065),true)
 			&"ServiceDoor":
 				mesh.material_override = STEEL
+				_attach(mesh, SERVICE_DOOR, aged)
 				for side: float in [-1.0,1.0]:
 					_box(slot, Vector3(side*0.79,1.05,-0.17), Vector3(0.10,2.1,0.23), STEEL)
 					_handle(mesh,Vector3(0.58,-0.06,side*0.065),true)

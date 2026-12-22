@@ -60,8 +60,8 @@ size = Vector3(7.112, 1.4, 0.212)
 material = ExtResource("mat_paper")
 
 [node name="Left" type="CSGBox3D" parent="."]
-position = Vector3(4.2, 1.5, -1.74)
-size = Vector3(0.2, 3, 3.47)
+position = Vector3(4.2, 1.45, -1.74)
+size = Vector3(0.2, 2.9, 3.47)
 material = ExtResource("mat_paper")
 use_collision = true
 
@@ -71,8 +71,8 @@ size = Vector3(0.212, 1.4, 3.482)
 material = ExtResource("mat_paper")
 
 [node name="Kitchen" type="CSGBox3D" parent="."]
-position = Vector3(5.34, 1.5, -0.1)
-size = Vector3(2.34, 3, 0.2)
+position = Vector3(5.34, 1.45, -0.1)
+size = Vector3(2.34, 2.9, 0.2)
 material = ExtResource("mat_paper")
 use_collision = true
 
@@ -82,8 +82,8 @@ size = Vector3(2.352, 1.4, 0.212)
 material = ExtResource("mat_paper")
 
 [node name="Room" type="CSGBox3D" parent="."]
-position = Vector3(8.15, 1.5, -1.25)
-size = Vector3(0.2, 3, 4.5)
+position = Vector3(8.15, 1.45, -1.25)
+size = Vector3(0.2, 2.9, 4.5)
 material = ExtResource("mat_paper")
 use_collision = true
 
@@ -133,10 +133,10 @@ omni_range = 5.6
 [node name="cabinet" parent="." instance=ExtResource("cabinet")]
 
 [node name="CalendarYear" type="Label3D" parent="."]
-position = Vector3(10.882, 2.03, -3.399)
+position = Vector3(10.98, 1.935, -3.452)
 text = "1999"
 font_size = 48
-pixel_size = 0.00265
+pixel_size = 0.002
 outline_size = 0
 shaded = true
 modulate = Color(1, 0.9, 0.69, 1)

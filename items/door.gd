@@ -1,12 +1,14 @@
 extends StaticBody3D
 ## Flat/exit door (C2, I4). The parent marker is the centre of the opening at floor level;
 ## the panel sits 0.17 m behind it (local -Z). The root itself is the hinge, so opening rotates it.
+## The hinge lies in the panel, just inside the opening: an open panel never cuts into the wall.
 ## The exit door stays locked until open() is called (intercom, later task).
 
 const EXIT_WIDTH: float = 1.3
 const HEIGHT: float = 2.1
 const THICKNESS: float = 0.06
 const DEPTH: float = -0.17
+const HINGE_INSET: float = 0.035
 
 @export var is_exit: bool = false
 @export var width: float = 1.0
@@ -18,9 +20,9 @@ var _tween: Tween
 func _ready() -> void:
 	if is_exit:
 		width = EXIT_WIDTH
-	position.x -= width * 0.5
+	position += Vector3(HINGE_INSET - width * 0.5, 0.0, DEPTH)
 	var panel := Vector3(width, HEIGHT, THICKNESS)
-	var centre := Vector3(width * 0.5, HEIGHT * 0.5, DEPTH)
+	var centre := Vector3(width * 0.5 - HINGE_INSET, HEIGHT * 0.5, 0.0)
 	var mesh := BoxMesh.new()
 	mesh.size = panel
 	$Mesh.mesh = mesh
@@ -55,7 +57,7 @@ func open() -> void:
 func _open_away_from(player: Node3D) -> void:
 	var side: float = 1.0
 	if player:
-		side = signf(to_local(player.global_position).z - DEPTH)  # +angle swings the panel to local -Z
+		side = signf(to_local(player.global_position).z)  # +angle swings the panel to local -Z
 	_swing(deg_to_rad(Tuning.DOOR_OPEN_ANGLE_DEG) * (side if side != 0.0 else 1.0))
 
 

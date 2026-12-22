@@ -84,7 +84,7 @@ function fence(at,length,count){
     bar(x,major?-.055:.18,x,.97,major?.033:.019,major?iron:edge);
     if(major){
       bar(x,.062,x,.105,.055,'59524a');
-      bar(x,.82,x,.86,.037,rust);
+      bar(x,.82,x,.86,.037,'59524a');
     }
     if(i===count) continue;
     const mid=x+length/count*.5;
@@ -93,8 +93,8 @@ function fence(at,length,count){
       bar(mid,.86,mid+dx,.54,.015,edge);
     }
   }
-  bar(0,.96,length,.96,.054,wood);
-  bar(0,1.003,length,1.003,.02,worn);
+  bar(0,.96,length,.96,.054,'54301f');
+  bar(0,1.003,length,1.003,.02,'6b452f');
 }
 for(const s of [-1,1]){
   const at=(x,h)=>[.09*s,(s<0?0:1.5)+.025+.5*x+h,s<0?-.05-x:-2.95+x];
@@ -102,7 +102,7 @@ for(const s of [-1,1]){
 }
 // Return around the narrow gap in the slab.
 for(const [z,y,dir] of [[-2.95,2.46,-1],[-.05,.96,1]]){
-  tube([[-.09,y,z],[-.085,y,z+dir*.095],[0,y,z+dir*.135],[.085,y,z+dir*.095],[.09,y,z]],.054,wood,8);
+  tube([[-.09,y,z],[-.085,y,z+dir*.095],[0,y,z+dir*.135],[.085,y,z+dir*.095],[.09,y,z]],.054,'54301f',8);
 }
 save('rails');
 fence((x,h)=>[-.09-x,h,.032],1.89,4);
@@ -192,14 +192,14 @@ for(const x of [-.52,.52]){
 const crank=bike(-.09,.31),seat=bike(-.24,.836),head=bike(.34,.83);
 for(const s of [-1,1]){
   const rear=bike(-.52,.336,s*.046);
-  rod(rear,seat,.013,red);
-  rod(rear,add(crank,[0,0,s*.046]),.014,red);
-  rod(bike(.52,.336,s*.046),bike(.4,.688,s*.047),.017,red);
+  rod(rear,seat,.013,'38463c');
+  rod(rear,add(crank,[0,0,s*.046]),.014,'38463c');
+  rod(bike(.52,.336,s*.046),bike(.4,.688,s*.047),.017,'38463c');
 }
-rod(crank,seat,.023,red);
-rod(seat,head,.021,red);
-rod(crank,bike(.39,.698),.026,red);
-rod(bike(.4,.676),head,.038,red);
+rod(crank,seat,.023,'38463c');
+rod(seat,head,.021,'38463c');
+rod(crank,bike(.39,.698),.026,'38463c');
+rod(bike(.4,.676),head,.038,'38463c');
 rod(head,bike(.302,.994),.018,chrome);
 rod(seat,bike(-.269,.938),.016,chrome);
 block([-.293,.94,0],[.217,.066,.135],shade);
@@ -211,22 +211,22 @@ hoop(-.09,.31,.092,.065,.014,chrome,12);
 for(const y of [.256,.393]) rod(bike(-.52,.336,.066),bike(-.09,y,.066),.009,'353632');
 rod(bike(-.09,.31,.08),bike(.04,.38,.08),.013,chrome);
 block([.036,.38,.123],[.083,.033,.106],black);
-block([-.737,.736,0],[.04,.065,.068],'b42613');
+block([-.737,.736,0],[.04,.065,.068],'5a1f16');
 save('bicycle');
 
 // Wooden cross-country skis with straps, upturned tips and two poles.
 for(const s of [-1,1]){
   const u=unit([1,-s*.047,0]), v=cross(Z,u);
   const at=(y,z)=>add([s*.075,0,z],mul(v,y));
-  block(at(.91,0),[.115,1.82,.035],s>0?'984433':'a15d30',[u,v,Z]);
-  block(at(.91,.019),[.017,1.8,.005],cream,[u,v,Z]);
-  for(const y of [1.38,1.43,1.52,.3]) block(at(y,.021),[.114,.033,.006],cream,[u,v,Z]);
+  block(at(.91,0),[.115,1.82,.035],s>0?'4a312a':'54402f',[u,v,Z]);
+  block(at(.91,.019),[.017,1.8,.005],'857d66',[u,v,Z]);
+  for(const y of [1.38,1.43,1.52,.3]) block(at(y,.021),[.114,.033,.006],'857d66',[u,v,Z]);
   for(const y of [.7,.94]){
     block(at(y,.047),[.11,.079,.084],iron,[u,v,Z]);
     block(at(y+.044,.066),[.12,.03,.084],chrome,[u,v,Z]);
   }
-  block(at(1.88,.022),[.114,.148,.035],wood,[u,add(v,mul(Z,.34)),sub(Z,mul(v,.34))]);
-  block(at(1.977,.092),[.085,.105,.03],worn,[u,add(v,mul(Z,.96)),sub(Z,mul(v,.96))]);
+  block(at(1.88,.022),[.114,.148,.035],'4a3626',[u,add(v,mul(Z,.34)),sub(Z,mul(v,.34))]);
+  block(at(1.977,.092),[.085,.105,.03],'5c4630',[u,add(v,mul(Z,.96)),sub(Z,mul(v,.96))]);
   const pole=y=>[s*(.28-.165*y),y,.124];
   rod(pole(0),pole(1.49),.015,chrome);
   rod(pole(1.31),pole(1.51),.026,black);
@@ -252,8 +252,8 @@ for(const s of [-1,1]){
   block([x,2.54,.162],[.191,.201,.025],'979474');
   rod([x,2.54,.081],[x,2.54,3.885],.021,'b3a78a');
   rod([x,2.54,3.835],[x,2.54,3.896],.068,iron);
-  rod([s*3.945,0,.245],[s*3.945,2.82,.245],.036,'736d57');
-  for(const y of [.3,1.55,2.53]) rod([s*3.945,y,.245],[s*3.945,y+.054,.245],.047,iron);
+  rod([s*3.945,0,.33],[s*3.945,2.82,.33],.036,'736d57');
+  for(const y of [.3,1.55,2.53]) rod([s*3.945,y,.33],[s*3.945,y+.054,.33],.047,iron);
 }
 // Feed the bare ceiling pendant.
 rod([0,2.755,.054],[0,2.755,1.75],.016,black);

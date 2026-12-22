@@ -1,35 +1,12 @@
 // node art/src/landings.mjs. Stairwell trim and one set of belongings per floor.
 // Props: front +Z, back plane at Z=0, base at Y=0. Trim: floor-local coordinates.
-import {Y,Z,add,mul,tone,part,save,face,bridge,box,beam,tube,shell,oval,fabric,metal,glass,paper,wood} from './mesh.mjs'
+import {Y,Z,add,mul,tone,part,save,face,bridge,box,beam,mark,tube,shell,oval,lathe,extrude,skirting,fabric,metal,glass,paper,wood} from './mesh.mjs'
 const {PI,sin,cos,hypot,ceil}=Math
 const concrete='8d887b',board='5b3a2a',iron='4d4a42',edge='99948a',oxide='7d4327',dark='1b1b1a',bone='cfc4a4'
 const red='8f2a1f',zinc='8b9290',plank='94693f',felt='4b4742'
 function asset(name,draw){
   part(name,[0,0,0],null,draw)
   save('art/models/land_'+name+'.glb')
-}
-function lathe(x,z,rows,c,m,n=12){
-  shell(rows.map(([y,r,col])=>[x,y,z,r,r,col]),c,m,n)
-}
-// Extrude a wall profile of [distance from wall, height] rows from a to b.
-function extrude(a,b,out,rows,c,m){
-  const at=p=>rows.map(([d,y])=>add(p,[out[0]*d,y,out[2]*d]))
-  const s=at(a),e=at(b)
-  bridge(s,e,c,m);face(s,c,m);face([...e].reverse(),c,m)
-}
-// Boards of uneven length and tone. The gap between them reads as a dark joint.
-function skirting(a,b,out){
-  const d=add(b,mul(a,-1)),length=hypot(...d),u=mul(d,1/length),n=ceil(length/1240)
-  for(let i=0;i<n;i++){
-    const from=length*i/n+(i?3:0),to=length*(i+1)/n-(i<n-1?3:0)
-    const lean=(i*7+ceil(length))%3
-    extrude(add(a,mul(u,from)),add(a,mul(u,to)),out,
-      [[0,0],[24+lean*2,0],[24+lean*2,74],[17,88],[6,96],[0,96]],tone(board,.78+.13*lean),wood)
-    for(const t of [90,to-from-90])if(to-from>300){
-      const p=add(add(a,mul(u,from+t)),[out[0]*(25+lean*2),46,out[2]*(25+lean*2)])
-      tube([p,add(p,mul(out,3))],5,oxide,metal,5)
-    }
-  }
 }
 // Cast ledger below a slab lip. Broken corners expose the reinforcement.
 function ledger(z,top,chips){
@@ -109,7 +86,7 @@ asset('leaflets',()=>{
   }
 })
 asset('sled',()=>{
-  const paints=['a03a2b','b98d3b','3f6374','b98d3b','a03a2b']
+  const paints=['5c3029','685a3c','3a474b','685a3c','5c3029']
   for(const s of [-1,1]){
     tube([[s*150,30,28],[s*150,90,20],[s*150,760,20],[s*150,880,46],[s*150,935,104],[s*150,925,150]],11,edge,metal,6)
     for(const y of [150,430,700]){
@@ -152,7 +129,7 @@ asset('cabinet',()=>{
     for(const e of [-1,1])box([s*216+e*192,h/2+22,d+5],[26,h-124,8],tone(plank,.9),wood)
     tube([[s*42,h/2+50,d+8],[s*42,h/2+50,d+26],[s*42,h/2+50,d+34]],[9,17,12],'a98549',metal,8)
   }
-  jar(-340,h+5,122,'4c5426','8d8a80');jar(-178,h+5,150,'6e2a17','a98549');jar(-20,h+5,112,'4c5426','a98549')
+  jar(-340,h+5,122,'2c3018','8d8a80');jar(-178,h+5,150,'3a1a12','a98549');jar(-20,h+5,112,'2c3018','a98549')
   // Newspapers tied for the scrap collection.
   for(let i=0;i<11;i++)box([262+4*sin(i*4),h+13+i*14,132+4*cos(i*5)],[290+6*sin(i*2),12,205],['b3a98c','9b927b','bdb397'][i%3],paper)
   const t=h+162
@@ -511,3 +488,248 @@ asset('rubble',()=>{
   }
   for(let i=0;i<26;i++){const r=12+(i*11%20);oval([-420+((i*173)%800),r*.4,60+((i*97)%250)],[r,r*.6,r*.9],i%3?'7d776a':'6b3b2c',fabric,5)}
 })
+
+// Meter cabinet of the landing: closed, or stripped of its door with the wiring exposed.
+function meters(name,open){
+  asset(name,()=>{
+    const skin='5f706a',F=160
+    for(const s of [-1,1])box([s*294,1475,F/2],[12,950,F],tone(skin,.85),metal)
+    for(const y of [1006,1944])box([0,y,F/2],[600,12,F],tone(skin,.85),metal)
+    box([0,1475,5],[590,940,10],tone(skin,.35),metal)
+    for(const x of [-120,0,120]){
+      tube([[x,1950,60],[x,2400,60],[x,2820,60]],13,tone(iron,.8),metal,7);tube([[x,1946,60],[x,1972,60]],22,edge,metal,8)
+    }
+    for(const y of [2140,2560])box([0,y,60],[320,24,34],tone(edge,.7),metal)
+    if(!open){
+      box([0,1475,F+4],[592,942,8],skin,metal)
+      for(const s of [-1,1])box([s*278,1475,F+10],[10,900,6],tone(skin,1.25),metal)
+      for(const y of [1034,1916])box([0,y,F+10],[566,10,6],tone(skin,1.25),metal)
+      // Four little windows to read the meters through.
+      for(const [i,x] of [-190,-64,64,190].entries()){
+        box([x,1640,F+10],[92,76,6],tone(skin,.6),metal);box([x,1640,F+13],[74,58,4],i===2?'121413':'46524f',glass)
+      }
+      for(let i=0;i<5;i++)box([0,1180+i*30,F+9],[300,9,5],dark,metal)
+      for(const y of [1220,1730])tube([[-296,y-38,F+6],[-296,y+38,F+6]],10,edge,metal,7)
+      tube([[240,1480,F+8],[240,1480,F+16]],22,edge,metal,10);box([240,1480,F+17],[6,20,3],dark,metal)
+      box([-10,1470,F+9],[210,130,2],tone(bone,.75),paper)
+      for(let i=0;i<5;i++)box([-10-(i%3)*12,1510-i*20,F+11],[160-(i%3)*24,6,2],felt,paper)
+      return
+    }
+    box([0,1700,30],[560,440,16],'3a2f22',wood)
+    for(const [i,x] of [-204,-68,68,204].entries()){
+      const y=1740
+      box([x,y,70],[118,190,66],dark,fabric);box([x,y+22,106],[100,120,10],'26282a',fabric)
+      box([x,y+42,112],[78,40,4],bone,paper);for(let k=0;k<5;k++)box([x-28+k*14,y+42,115],[10,22,2],k===4?red:dark,fabric)
+      box([x,y,112],[78,10,4],zinc,metal);box([x-20+i*13,y,115],[8,10,2],red,metal)
+      box([x,y-74,100],[104,40,14],'4a3324',fabric)
+      // Porcelain fuses.
+      for(const s of [-1,1]){
+        tube([[x+s*30,1530,36],[x+s*30,1530,60],[x+s*30,1530,78]],[28,28,20],bone,glass,12)
+        if(i!==1||s>0)tube([[x+s*30,1530,78],[x+s*30,1530,104]],[17,15],i===3?'2b1d12':dark,fabric,10)
+        tube([[x+s*22,1650,98],[x+s*30,1610,120],[x+s*30,1570,92],[x+s*30,1556,60]],4,s>0?'8f2a1f':'35506b',fabric,5)
+      }
+    }
+    for(const [i,x] of [-230,-150,-40,70,160,235].entries()){
+      const c=['1d1d1c','8f2a1f','7b7a6c','35506b','1d1d1c','6f6233'][i]
+      tube([[x,1502,60],[x+18*sin(i*2),1400,96],[x*.7+30*cos(i*3),1260,130+10*(i%3)],[x*.5+44*sin(i*1.7),1130,84],[x*.6,1012,40]],i%2?6:9,c,fabric,6)
+    }
+    // Two bare ends twisted by hand and taped over.
+    tube([[-60,1330,120],[20,1290,170],[96,1322,150]],7,dark,fabric,6);tube([[14,1294,170],[18,1262,196]],10,'35506b',fabric,7)
+    box([0,1022,70],[540,20,110],tone(felt,.6),fabric)
+    for(const [x,z] of [[-180,90],[-120,60],[130,100]])box([x,1036,z],[40,8,26],bone,paper,[[.8,0,.6],Y,[-.6,0,.8]])
+    // The door itself, left leaning below.
+    const u=[1,0,0],q=[0,.978,-.208],n=[0,.208,.978],o=[20,455,150]
+    box(o,[592,900,8],skin,metal,[u,q,n])
+    for(const s of [-1,1])box(add(o,add([s*278,0,0],mul(n,6))),[10,860,6],tone(skin,1.25),metal,[u,q,n])
+    for(let i=0;i<5;i++)box(add(o,add(mul(q,-260+i*30),mul(n,5))),[300,9,5],dark,metal,[u,q,n])
+    for(const x of [-190,-64,64,190])box(add(o,add([x,0,0],add(mul(q,165),mul(n,5)))),[92,76,6],'0f100f',metal,[u,q,n])
+  })
+}
+meters('meters',false);meters('meters_open',true)
+
+// Inner skin of the street door. Origin: centre of the 1300 x 2100 leaf, front +Z at 30.
+asset('street_door',()=>{
+  const c='4b5b57',z=34
+  box([0,0,z],[1296,2096,8],c,metal)
+  for(const s of [-1,1]){box([s*626,0,z+10],[40,2090,14],tone(c,1.2),metal);box([0,s*1026,z+10],[1292,40,14],tone(c,1.2),metal)}
+  for(const y of [330,-420])box([0,y,z+9],[1212,34,12],tone(c,1.1),metal)
+  // Weld beads at the ribs.
+  for(const y of [330,-420])for(const s of [-1,1])for(let i=0;i<4;i++)oval([s*602,y-12+i*8,z+14],[9,6,6],edge,metal,6)
+  box([0,-800,z+7],[1200,400,6],tone(zinc,.75),metal)
+  for(const [x,y] of [[-580,-625],[-200,-625],[200,-625],[580,-625],[-580,-975],[-200,-975],[200,-975],[580,-975]])tube([[x,y,z+8],[x,y,z+14]],[9,6],edge,metal,7)
+  // Boot scuffs.
+  for(let i=0;i<9;i++)beam([-420+i*103,-740-(i*53)%150,z+11],[-340+i*97,-770-(i*37)%140,z+11],7,2,'3f4746',fabric)
+  // Welded pull handle and the magnet plate of the intercom lock.
+  tube([[330,-170,z+4],[330,-170,z+58],[330,150,z+58],[330,150,z+4]],13,zinc,metal,8)
+  box([500,930,z+24],[220,64,40],tone(zinc,.8),metal);for(const x of [420,580])tube([[x,930,z+44],[x,930,z+50]],10,dark,metal,8)
+  // Coil spring that slams it.
+  const coil=[];for(let i=0;i<=54;i++)coil.push([-560+i*9,840+13*sin(i*1.9),z+34+13*cos(i*1.9)])
+  tube(coil,3.5,edge,metal,4)
+  for(const x of [-574,-62])box([x,840,z+20],[30,46,36],iron,metal)
+  // House rules under tape.
+  box([-190,90,z+6],[300,400,3],tone(bone,.82),paper,[[.999,.035,0],[-.035,.999,0],Z])
+  box([-196,244,z+9],[220,26,2],red,paper,[[.999,.035,0],[-.035,.999,0],Z])
+  for(let i=0;i<11;i++)box([-192+(i%4===3?-46:0),196-i*24,z+9],[i%4===3?130:226,7,2],felt,paper,[[.999,.035,0],[-.035,.999,0],Z])
+  for(const [x,y] of [[-330,280],[-46,290],[-336,-104],[-44,-96]])box([x,y,z+10],[66,24,2],'8d815c',paper,[[.75,.66,0],[-.66,.75,0],Z])
+})
+
+// Refuse room door: angle-iron frame, crossed ribs, a torn hasp. Same origin as the street door.
+asset('service_door',()=>{
+  const c='4c5650',z=34
+  box([0,0,z],[1476,2096,8],c,metal)
+  for(const s of [-1,1]){box([s*714,0,z+9],[44,2090,12],tone(c,1.2),metal);box([0,s*1024,z+9],[1472,44,12],tone(c,1.2),metal)}
+  box([0,140,z+7],[1384,40,8],tone(c,1.12),metal)
+  for(const s of [-1,1])beam([s*-670,176,z+7],[s*670,990,z+7],40,8,tone(c,1.1),metal)
+  for(const x of [-690,-345,0,345,690])for(const y of [140,1024,-1024])tube([[x,y,z+10],[x,y,z+18]],[11,7],edge,metal,7)
+  // Four bright gouges, higher than a hand would reach.
+  for(let i=0;i<4;i++)for(let k=0;k<5;k++)
+    mark([-250+i*46+k*34+6*sin(k*2+i),860-k*96,z+13],[-250+i*46+(k+1)*34+6*sin(k*2+2+i),860-(k+1)*96,z+13],9-k*1.2,'8e948f',metal)
+  box([560,240,z+12],[170,46,8],zinc,metal);tube([[500,240,z+16],[500,240,z+40],[470,214,z+44]],7,edge,metal,6)
+  box([420,206,z+16],[52,44,20],iron,metal,[[.8,-.6,0],[.6,.8,0],Z])
+})
+asset('service_sign',()=>{
+  box([0,0,5],[760,170,10],'6f6a58',metal);box([0,0,11],[736,146,3],'25332f',metal)
+  for(const x of [-350,350])tube([[x,0,12],[x,0,19]],[9,6],edge,metal,7)
+  face([[-380,-85,13],[-250,-85,13],[-300,-52,13],[-368,-20,13],[-380,10,13]],'4a2a1b',metal)
+  face([[380,85,13],[286,85,13],[320,60,13],[380,34,13]],'4a2a1b',metal)
+})
+
+// Concrete fallen from the underside of a flight. Surface at Y=0, hangs down, runs along Z.
+asset('spall',()=>{
+  const n=26,ring=(k,y,q=0)=>Array.from({length:n},(_,i)=>{
+    const a=2*PI*i/n,r=k*(.86+.09*sin(i*1.3)+.05*sin(i*2.9))
+    return [r*430*cos(a)+q,y,r*640*sin(a)]
+  })
+  bridge(ring(1.1,-1),ring(1.02,-13),tone(concrete,.72),fabric);bridge(ring(1.02,-13),ring(.93,-3),tone(concrete,.5),fabric)
+  face(ring(.94,-3),'3d3831',fabric)
+  for(let i=0;i<16;i++){const a=i*2.4,r=.2+.045*i;oval([r*390*cos(a),-4,r*580*sin(a)],[24+i%3*12,9,20+i%4*9],tone(concrete,.34+.07*(i%3)),fabric,6)}
+  for(const [i,x] of [-230,-40,170].entries())tube([[x,-6,-520+i*40],[x+8,-19,-200],[x-6,-30-i*9,60],[x+4,-15,330],[x,-6,500-i*50]],8,'4a2a1b',metal,6)
+  for(const z of [-310,-60,210])tube([[-330,-8,z],[0,-26,z+8],[310,-8,z-6]],6,'3d2418',metal,5)
+  tube([[60,-14,300],[90,-90,340],[70,-150,390]],7,'4a2a1b',metal,5)
+})
+// Ceiling paint letting go. Same axes as the spall.
+asset('flakes',()=>{
+  for(let i=0;i<34;i++){
+    const a=i*2.4,r=60+i*15,x=r*cos(a),z=r*.8*sin(a),s=34+(i*17)%56,t=i*1.9,drop=18+(i*23)%64
+    const u=[cos(t)*s,0,sin(t)*s],w=[-sin(t)*s*.7,0,cos(t)*s*.7]
+    const o=[x,-1,z],m=add(add(o,w),[0,-drop*.35,0]),e=add(add(o,mul(w,1.5)),[0,-drop,0])
+    face([add(o,mul(u,-.6)),add(o,mul(u,.6)),add(m,mul(u,.5)),add(m,mul(u,-.45))],'a9a493',paper)
+    face([add(m,mul(u,-.45)),add(m,mul(u,.5)),add(e,mul(u,.2)),add(e,mul(u,-.3))],'8d8877',paper)
+    if(i%2)face([add(o,mul(u,-.9)),add(o,mul(u,.7)),add(o,mul(w,1.5)),add(o,mul(w,1.1))].map(p=>[p[0],-.8,p[2]]),'4f4a40',fabric)
+  }
+})
+asset('chips',()=>{
+  for(let i=0;i<30;i++){
+    const a=i*2.4,r=40+i*13,s=12+(i*13)%30,t=i*1.7
+    box([r*cos(a),3+(i%3),r*.8*sin(a)],[s*1.4,4,s],tone('a9a493',.7+.12*(i%3)),paper,[[cos(t),.1,sin(t)],Y,[-sin(t),0,cos(t)]])
+  }
+})
+
+// Old pram. Length along X, wheels at Y=0.
+asset('pram',()=>{
+  const c='2e3440'
+  const loop=(y,w,d,x=0)=>Array.from({length:18},(_,i)=>{
+    const a=2*PI*i/18,q=t=>Math.sign(t)*Math.abs(t)**.6
+    return [x+w*q(cos(a)),y,d*q(sin(a))]
+  })
+  const rows=[[330,250,120],[350,330,165],[430,385,190],[590,410,200],[604,416,206]]
+  for(let i=1;i<rows.length;i++)bridge(loop(...rows[i-1]),loop(...rows[i]),tone(c,i===4?1.7:.85+.1*i),fabric)
+  face(loop(...rows[0]),c,fabric);bridge(loop(600,404,194),loop(470,370,176),tone(c,.4),fabric);face(loop(470,370,176),'5a5344',fabric)
+  // Folding hood, one rib bent, cloth split between the last two.
+  const rib=(a,r)=>Array.from({length:11},(_,i)=>{const t=PI*i/10,k=r*Math.max(0,sin(t))**.45;return [170+k*cos(a),600+k*sin(a),-198*cos(t)]})
+  const ribs=[.05,.5,.95,1.38,1.8].map((a,i)=>rib(a,i===3?300:318))
+  for(let i=1;i<ribs.length;i++)if(i<4)bridge(ribs[i-1],ribs[i],tone(c,i%2?1:.8),fabric,false)
+  else for(const k of [0,1,2,8,9])face([ribs[3][k],ribs[3][k+1],ribs[4][k+1],ribs[4][k]],tone(c,.9),fabric)
+  for(const r of ribs)tube(r,4,edge,metal,4)
+  for(const s of [-1,1]){
+    tube([[-330,96,s*200],[-120,330,s*188],[150,330,s*188],[330,96,s*200]],9,zinc,metal,6)
+    tube([[330,330,s*190],[430,560,s*196],[520,850,s*196]],8,zinc,metal,6)
+    for(const x of [-330,330]){
+      const w=[];for(let i=0;i<=16;i++)w.push([x+94*cos(PI*i/8),96+94*sin(PI*i/8),s*222])
+      tube(w,10,dark,fabric,5)
+      for(let i=0;i<5;i++)tube([[x-88*cos(PI*i/5),96-88*sin(PI*i/5),s*222],[x+88*cos(PI*i/5),96+88*sin(PI*i/5),s*222]],3,zinc,metal,4)
+      tube([[x,96,s*206],[x,96,s*238]],16,edge,metal,7)
+    }
+  }
+  for(const x of [-330,330])tube([[x,96,-206],[x,96,206]],8,iron,metal,6)
+  tube([[520,850,-196],[528,862,0],[520,850,196]],13,dark,fabric,7)
+  // Something is tucked in under the blanket.
+  oval([-60,500,0],[250,64,130],'6a604c',fabric,12);oval([190,520,0],[70,58,62],'8b826a',fabric,10)
+})
+
+// Where he sleeps: under the cellar half-landing. Back wall at Z=0, X along it.
+asset('lair',()=>{
+  const bed=[-1520,0,960]
+  // Striped mattress, sagging, with a dark stain.
+  for(let i=0;i<9;i++){
+    const x=bed[0]-380+i*95,h=k=>118+12*sin(i*1.7)-(k>0&&k<4&&i>2&&i<6?26:0)
+    for(let k=0;k<5;k++)face([[x-47,h(k),110+k*350],[x+47,h(k),110+k*350],[x+47,h(k+1),110+(k+1)*350],[x-47,h(k+1),110+(k+1)*350]],i%2?'5a5648':'403f45',fabric)
+  }
+  for(const s of [-1,1])box([bed[0]+s*424,58,985],[14,116,1756],'4b483e',fabric)
+  for(const z of [112,1858])box([bed[0],58,z],[850,116,14],'4b483e',fabric)
+  // Flattened pillow and a blanket thrown back.
+  oval([bed[0]-20,146,330],[270,44,170],'6f6a58',fabric,14)
+  let last
+  for(let i=0;i<=12;i++){
+    const z=880+i*92,row=[]
+    for(let k=0;k<=9;k++)row.push([bed[0]-440+k*102+30*sin(i*.9+k),134+34*Math.abs(sin(i*1.3+k*.9))+26*sin(k*1.9+i*.4)**2-(k===9?96:0),z+24*sin(k*1.4)])
+    if(last)for(let k=0;k<9;k++)face([last[k],last[k+1],row[k+1],row[k]],(i%4===0||k%4===0)?'3a2a25':(i+k)%2?'34322f':'2c2b2b',fabric)
+    last=row
+  }
+  // Tins, a burnt-down candle in a saucer, a spoon.
+  for(const [x,z,r,h,c] of [[-900,220,42,96,'7b7f7a'],[-800,330,50,60,'6b4a34'],[-880,420,42,96,'74786f'],[-690,210,36,120,'5d625c']]){
+    lathe(x,z,[[0,r],[h,r],[h+2,r-3],[h-14,r-5]],c,metal,12);lathe(x,z,[[h*.25,r+1],[h*.7,r+1]],tone(bone,.55),paper,12)
+  }
+  tube([[-810,20,520],[-800,20,520],[-690,20,600]],[42,30,34],'74786f',metal,10)
+  lathe(-640,480,[[0,40],[6,74],[16,86],[12,60]],bone,glass,14);lathe(-640,480,[[8,34],[22,30],[48,20],[54,14]],'a59a78',fabric,9);tube([[-640,52,480],[-636,70,482]],2.5,dark,fabric,4)
+  for(const [x,z,t] of [[-380,520,.3],[-250,760,-.5],[-560,900,1.1]])box([x,3,z],[390,3,280],tone('a59a78',.75),paper,[[cos(t),0,sin(t)],Y,[-sin(t),0,cos(t)]])
+  // Keys from every flat in the house.
+  for(let i=0;i<17;i++){
+    const x=-640+(i%9)*106+((i/9|0)*48),y=1010-(i/9|0)*230-(i*31)%24,c=i%3?'8b7340':zinc,l=62+(i*17)%30,t=.12*sin(i*2.1)
+    if(i===12)continue
+    tube([[x,y+8,0],[x,y+8,26]],4,iron,metal,5)
+    const o=[];for(let k=0;k<=10;k++)o.push([x+18*sin(PI*k/5),y-12+18*cos(PI*k/5),20]);tube(o,3.5,c,metal,4)
+    tube([[x,y-30,18],[x+t*l,y-30-l,18]],5.5,c,metal,5);box([x+t*l+11,y-30-l+12,18],[20,18,5],c,metal);tube([[x,y-22,18],[x,y-40,18]],[17,15],c,metal,8)
+    if(i%4===0)box([x+26,y-52,12],[42,30,2],bone,paper,[[.96,.28,0],[-.28,.96,0],Z])
+  }
+  // Snapshots with the heads cut out.
+  for(const [i,[x,y]] of [[420,1040],[590,980],[770,1050],[500,800],[700,790],[930,900]].entries()){
+    const t=.14*sin(i*2.6),u=[cos(t),sin(t),0],v=[-sin(t),cos(t),0],at=(a,b,z)=>add([x,y,z],add(mul(u,a),mul(v,b)))
+    box(at(0,0,3),[132,168,2],tone(bone,.85),paper,[u,v,Z]);box(at(0,6,5),[112,136,2],'6a604c',paper,[u,v,Z])
+    face([[-34,-62],[34,-62],[30,-14],[-30,-14]].map(([a,b])=>at(a,b,7)),i%2?'2f3236':'5a4038',paper)
+    box(at(0,18,7),[34,40,2],dark,fabric,[u,v,Z]);tube([at(0,76,4),at(0,76,14)],4,red,metal,5)
+  }
+  // Days, or doors, or people.
+  for(let g=0;g<7;g++){
+    const x=1140+(g%4)*150,y=1060-(g/4|0)*190
+    for(let i=0;i<4;i++)mark([x+i*24,y-60+(i*7)%9,2],[x+i*24+5,y+56,2],6,'aaa595',fabric)
+    if(g<6)mark([x-14,y-34,3],[x+90,y+36,3],6,'aaa595',fabric)
+  }
+})
+
+// Hand-drawn wall writing. Strokes on a 4 x 6 grid, each letter wobbles on its own.
+const arc=(a,b,n=9)=>Array.from({length:n},(_,i)=>{const t=a+(b-a)*i/(n-1);return [2+2*cos(t),3+3*sin(t)]})
+const glyphs={
+  A:[[[0,0],[2,6],[4,0]],[[.8,2.1],[3.3,2.3]]],C:[arc(.8,5.5)],D:[[[0,0],[0,6],[2.4,5.4],[3.7,3],[2.4,.5],[0,0]]],'/':[[[0,-.6],[3,6.6]]],
+  'Ц':[[[0,6],[0,0],[3.4,0],[3.4,6]],[[3.4,0],[4.3,0],[4.2,-1.4]]],'О':[arc(1.7,8.1,12)],
+  'И':[[[0,6],[0,0],[3.8,6],[3.8,0]]],'Й':[[[0,6],[0,0],[3.8,6],[3.8,0]],[[1,7.4],[1.9,6.8],[2.9,7.5]]],
+  'Ж':[[[2,6.2],[2,-.2]],[[0,6],[2,3],[4.2,6]],[[-.2,0],[2,3],[4,0]]],'В':[[[0,0],[0,6],[2.7,5.7],[3,4.4],[0,3.1]],[[0,3.1],[3.5,2.2],[3.1,.3],[0,0]]],
+  'Н':[[[0,6],[0,0]],[[3.6,6.2],[3.6,-.2]],[[0,3],[3.6,3.2]]],'Е':[[[3.3,6.1],[0,6],[0,0],[3.6,.1]],[[0,3.1],[2.7,3.2]]],
+  'С':[arc(.8,5.5)],'Т':[[[-.2,6],[4.1,6.1]],[[2,6],[1.9,-.2]]],'Л':[[[-.2,0],[.8,.9],[1.8,6],[3.8,6],[3.8,0]]],
+  'Ы':[[[0,6],[0,0],[2,.2],[2.4,1.6],[0,3.1]],[[3.8,6.1],[3.8,-.1]]],'Ш':[[[0,6],[0,0],[4.4,0],[4.4,6]],[[2.2,6],[2.2,0]]]}
+function scrawl(name,text,size,c,w){
+  asset('scrawl_'+name,()=>{
+    let x=-text.length*size*.44,k=0
+    for(const ch of text){
+      const j=q=>sin(++k*q+text.length)*size*.035,drop=j(3.1)*1.6,g=size/6*(1+.09*sin(k*2.3))
+      for(const line of glyphs[ch]??[]){
+        const pts=line.map(([a,b])=>[x+a*g*.86+j(1.7),(b-3)*g+drop+j(2.9),1])
+        for(let i=1;i<pts.length;i++)for(const [o,q] of [[0,1],[w*.55,.5]])
+          mark(add(pts[i-1],[o,-o*.6,0]),add(pts[i],[o,-o*.6,0]),w*q*(.8+.35*Math.abs(sin(++k))),c,fabric)
+      }
+      x+=size*(ch===' '?.5:ch==='Ш'||ch==='Ж'?1.02:.86)
+    }
+  })
+}
+scrawl('stairs','AC/DC',150,'232221',9);scrawl('second','ЦОЙ ЖИВ',190,'1f1f1e',13)
+scrawl('third','НЕ СВЕТИ',170,'2a1512',14);scrawl('fourth','ОН СЛЫШИТ',120,'1f1f1e',7)

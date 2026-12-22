@@ -91,7 +91,7 @@ func _rail(side: float) -> void:
 	var length := run.length()
 	_turn(low, axis, [Vector2(-0.05,0.019), Vector2(-0.032,0.038), Vector2(0,0.043),
 			Vector2(length,0.043), Vector2(length+0.032,0.038), Vector2(length+0.05,0.019)],
-			Color("ac6036"), 10, TIMBER)
+			Color("74472e"), 10, TIMBER)
 	for t: float in [0.045,0.5,0.955]:
 		var grip := low + run*t
 		var foot := grip - Vector3.UP*0.105

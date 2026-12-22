@@ -155,7 +155,8 @@ light_energy = 0.115
 omni_range = 4.6
 
 [node name="Number1" type="Label3D" parent="NavigationRegion3D/Interior"]
-position = Vector3(3.12, 5.47, 0.044)
+position = Vector3(0.6, 4.8, 3.856)
+rotation = Vector3(0, 3.14159, 0)
 text = "2"
 shaded = true
 font_size = 78
