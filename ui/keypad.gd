@@ -12,6 +12,7 @@ const ERROR_TIME: float = 0.8
 var entered: String = ""
 
 var _locked_out: bool = false  # briefly after a wrong code
+var _error_id: int = 0
 
 @onready var _title: Label = %Title
 @onready var _display: Label = %Display
@@ -46,6 +47,7 @@ func _ready() -> void:
 
 
 func open() -> void:
+	_error_id += 1
 	entered = ""
 	_locked_out = false
 	_refresh_display()
@@ -57,6 +59,7 @@ func open() -> void:
 func close() -> void:
 	if not visible:
 		return
+	_error_id += 1
 	hide()
 	Game.input_locked = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -87,8 +90,12 @@ func submit() -> void:
 		return
 	_beep.play()
 	_locked_out = true
+	_error_id += 1
+	var error_id: int = _error_id
 	_display.text = "- - -"
 	await get_tree().create_timer(ERROR_TIME).timeout
+	if error_id != _error_id:
+		return
 	_locked_out = false
 	entered = ""
 	_refresh_display()

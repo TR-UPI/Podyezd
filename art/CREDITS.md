@@ -148,3 +148,16 @@ Built by `src/house_sounds.py` from the CC0 recordings below; every name also ha
 | models/detail_wardrobe.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
 | models/detail_locker.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
 | models/detail_handle.glb | Codex | Original geometry, src/details.mjs + src/mesh.mjs | CC0 |
+| models/land_trim.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_trim_entry.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_trim_passage.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_hydrant.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_leaflets.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_sled.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_valenki.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_cabinet.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_tub.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_chest.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_leak.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_planks.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |
+| models/land_lino.glb | Claude | Original geometry, src/landings.mjs + src/mesh.mjs | CC0 |

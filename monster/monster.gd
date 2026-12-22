@@ -17,7 +17,12 @@ var next_point := Vector3.INF
 var previous_goal := Vector3.INF
 ## Distance from a hinge beyond which an open panel can no longer touch the tenant.
 const DOOR_CLEARANCE := 2.6
+const DOOR_REACH := 1.65
+const DOOR_OPEN_REACH := 1.15
+const STUCK_LIMIT := 1.6
 var passing_doors: Array[Node3D] = []
+var doors: Array[Node3D] = []
+var stuck_time := 0.0
 var points: Array[Node] = []
 var patrol_bag: Array[Node] = []
 var first_sweep := true
@@ -28,7 +33,9 @@ func _ready() -> void:
 	# Doors and pickups share the interaction layer. Only solid props should block a route.
 	set_collision_mask_value(4, true)
 	for item: Node in get_tree().get_nodes_in_group(&"interactable"):
-		if item is PhysicsBody3D and &"item_id" in item:
+		if item is Node3D and &"is_open" in item and &"is_exit" in item:
+			doors.append(item as Node3D)
+		elif item is PhysicsBody3D and not item.is_in_group(&"hide_spot"):
 			add_collision_exception_with(item)
 	var noise := get_node_or_null("/root/Noise")
 	if noise:
@@ -36,6 +43,19 @@ func _ready() -> void:
 	if ResourceLoader.exists("res://core/tuning.gd"):
 		var tuning := load("res://core/tuning.gd") as Script
 		brain.rules = tuning.get_script_constant_map()
+	if brain.rules.is_empty():
+		brain.rules = {
+			"MONSTER_PATROL_SPEED": Tuning.MONSTER_PATROL_SPEED,
+			"MONSTER_INVESTIGATE_SPEED": Tuning.MONSTER_INVESTIGATE_SPEED,
+			"MONSTER_CHASE_SPEED": Tuning.MONSTER_CHASE_SPEED,
+			"MONSTER_SIGHT_RANGE": Tuning.MONSTER_SIGHT_RANGE,
+			"MONSTER_SIGHT_ANGLE_DEG": Tuning.MONSTER_SIGHT_ANGLE_DEG,
+			"MONSTER_FLASHLIGHT_RANGE": Tuning.MONSTER_FLASHLIGHT_RANGE,
+			"MONSTER_KILL_DISTANCE": Tuning.MONSTER_KILL_DISTANCE,
+			"MONSTER_CLOSET_DISTANCE": Tuning.MONSTER_CLOSET_DISTANCE,
+			"MONSTER_LOOK_AROUND_TIME": Tuning.MONSTER_LOOK_AROUND_TIME,
+			"MONSTER_SEARCH_TIME": Tuning.MONSTER_SEARCH_TIME,
+		}
 	points = get_tree().get_nodes_in_group("patrol_point")
 
 func _hear(at: Vector3, radius: float) -> void:
@@ -75,9 +95,16 @@ func _flank(sound: Vector3, back: Vector3) -> Vector3:
 
 func _perception(delta: float) -> Dictionary:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var nav_done := false
+	if previous_goal != Vector3.INF:
+		var final_pos := agent.get_final_position()
+		var flat_dist := Vector2(global_position.x - final_pos.x, global_position.z - final_pos.z).length()
+		nav_done = agent.is_navigation_finished() or (flat_dist <= agent.target_desired_distance and absf(global_position.y - final_pos.y) < 1.1) or stuck_time >= STUCK_LIMIT
+	if stuck_time >= STUCK_LIMIT:
+		stuck_time = 0.0
 	var p := {"sees": false, "hidden": false, "distance": INF, "player": Vector3.ZERO,
 		"light": false, "sound": heard, "patrol": next_point, "pause": randf_range(Tuning.MONSTER_WAIT_MIN, Tuning.MONSTER_WAIT_MAX),
-		"arrived": previous_goal != Vector3.INF and agent.is_navigation_finished()}
+		"arrived": nav_done}
 	heard = Vector3.INF
 	scan -= delta
 	if player == null or not player.get("is_alive"):
@@ -141,22 +168,33 @@ func _try_door(dir: Vector3) -> void:
 	if test_move(global_transform.translated(Vector3.UP * 0.05), dir * 0.12, probe):
 		touched.append(probe.get_collider() as Node3D)
 	for door: Node3D in touched:
-		if not door or not (&"is_open" in door and &"is_exit" in door):
+		if door and &"is_open" in door and &"is_exit" in door and door not in doors:
+			doors.append(door)
+	for door: Node3D in doors:
+		if not is_instance_valid(door):
 			continue
 		if door.get("is_exit") or not door.has_method("interact"):
 			continue
+		if absf(door.global_position.y - global_position.y) >= 1.2 and door not in touched:
+			continue
+		var flat_dist := Vector2(door.global_position.x - global_position.x, door.global_position.z - global_position.z).length()
 		if door.get("is_open"):
 			# Leaving a flat opens the door onto the landing, across the route to the stairs.
 			# Slip past the open panel instead of pressing into it forever.
-			if door not in passing_doors:
+			if (door in touched or flat_dist < DOOR_REACH) and door not in passing_doors:
 				passing_doors.append(door)
 				add_collision_exception_with(door)
-			break
-		# Open away from the approaching tenant without following his own latch noise.
-		opening_door = true
-		door.call("interact", self)
-		opening_door = false
-		break
+		else:
+			var ahead := (door.global_position - global_position).slide(Vector3.UP).dot(dir) > 0.0
+			if door in touched or (flat_dist < DOOR_OPEN_REACH and ahead):
+				# Open away from the approaching tenant without following his own latch noise.
+				opening_door = true
+				door.call("interact", self)
+				opening_door = false
+				if door not in passing_doors:
+					passing_doors.append(door)
+					add_collision_exception_with(door)
+				break
 
 func _release_doors() -> void:
 	for door: Node3D in passing_doors.duplicate():
@@ -212,6 +250,7 @@ func _physics_process(delta: float) -> void:
 	if previous_goal == Vector3.INF or previous_goal.distance_to(decision.target) > 0.18:
 		previous_goal = decision.target
 		agent.target_position = previous_goal
+		stuck_time = 0.0
 	var dir := Vector3.ZERO
 	if decision.speed > 0.0 and not agent.is_navigation_finished():
 		dir = agent.get_next_path_position() - global_position
@@ -232,6 +271,13 @@ func _physics_process(delta: float) -> void:
 	if not dir.is_zero_approx():
 		_try_door(dir)
 	travel = get_position_delta().slide(Vector3.UP).length()
+	if float(decision.speed) > 0.0 and recognition <= 0.0 and brain.wait < 0.0 and brain.state != &"CHASE":
+		if travel < float(decision.speed) * delta * 0.2:
+			stuck_time += delta
+		else:
+			stuck_time = maxf(0.0, stuck_time - delta * 2.0)
+	else:
+		stuck_time = 0.0
 	stride += travel
 	if stride >= 0.79:
 		stride -= 0.79

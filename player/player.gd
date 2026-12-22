@@ -17,8 +17,6 @@ signal bottle_thrown
 
 const BOTTLE: PackedScene = preload("res://items/bottle_thrown.tscn")
 
-const DEATH_SCREEN: String = "res://ui/death_screen.tscn"
-
 var is_hidden: bool = false
 var is_alive: bool = true
 ## True only while the light really burns (switched on and charged). The monster reads this.
@@ -109,9 +107,6 @@ func play_death(monster: Node3D) -> void:
 
 func _on_death_finished() -> void:
 	Game.player_died.emit()
-	# Until U2 adds the death screen nothing else leaves the level.
-	if not ResourceLoader.exists(DEATH_SCREEN):
-		Game.go_to_menu()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -151,7 +146,14 @@ func throw_bottle() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_alive or is_hidden:
+	if not is_alive:
+		return
+	if is_hidden:
+		var hidden_before: float = stamina.value
+		is_sprinting = false
+		stamina.tick(delta, false, Tuning.STAMINA_HIDDEN_RECOVER_FACTOR)
+		if stamina.value != hidden_before:
+			stamina_changed.emit(stamina.value)
 		return
 	var input := Vector2.ZERO
 	var wants_crouch: bool = false
@@ -220,7 +222,7 @@ func _step() -> void:
 	var radius: float = Tuning.NOISE_STEP
 	if is_crouching:
 		radius = Tuning.NOISE_CROUCH
-	elif is_sprinting:
+	elif is_sprinting or Vector2(velocity.x, velocity.z).length() > Tuning.WALK_SPEED + 0.4:
 		radius = Tuning.NOISE_SPRINT
 	# Emit from the body origin: audio_manager skips noises within 0.12 m of the player.
 	get_node("/root/Noise").call("emit", global_position, radius)

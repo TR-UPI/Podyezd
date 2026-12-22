@@ -1,6 +1,7 @@
 extends RefCounted
 ## Visual fittings only. Keep the item scripts, hinges and interaction shapes intact.
 const StairTrim := preload("res://world/stair_trim.gd")
+const LandingProps := preload("res://world/landing_props.gd")
 const STEEL := preload("res://world/mat_steel.tres")
 const PAINT := preload("res://world/mat_enamel.tres")
 const WOOD := preload("res://world/mat_door.tres")
@@ -50,6 +51,7 @@ func power(on: bool) -> void:
 
 func dress(interior: Node3D, slots: Node3D) -> void:
 	StairTrim.new().install(interior, aged)
+	LandingProps.new().install(interior, aged)
 	cabinet_front.set_shader_parameter("cabinet", true)
 	dark.albedo_color = Color("1c2120")
 	brass.albedo_color = Color("b5945d")

@@ -28,6 +28,10 @@ const CROUCH_TRANSITION_TIME: float = 0.2   # seconds to go fully down or up
 const STAMINA_SPRINT_TIME: float = 6.0      # seconds of sprint from full
 const STAMINA_RECOVER_TIME: float = 8.0     # seconds from empty to full
 const STAMINA_RESUME_FRACTION: float = 0.3  # may sprint again once above this
+const STAMINA_REGEN_DELAY: float = 1.0           # pause after sprinting before recovery starts (B1)
+const SPRINT_START_COST: float = 0.05            # fraction spent when starting a sprint burst (B1)
+const STAMINA_MIN_START_FRACTION: float = 0.15   # below this, starting/releasing locks until RESUME_FRACTION
+const STAMINA_HIDDEN_RECOVER_FACTOR: float = 0.5 # slower recovery while hidden in a closet (B3)
 
 # --- Camera / input ---
 const MOUSE_SENSITIVITY: float = 0.002      # rad per pixel, multiplied by settings

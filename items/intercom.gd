@@ -2,9 +2,6 @@ extends StaticBody3D
 ## Intercom (I3). Dead without power; with power it opens the keypad overlay (ui/keypad.tscn).
 ## The right code opens the exit door and emits Game.player_escaped.
 
-const WIN_SCREEN: String = "res://ui/win_screen.tscn"
-const WIN_HOLD: float = 4.0  # AGENTS.md §1: "Ты выбрался" for 4 s, then the menu
-
 var escaped: bool = false
 
 
@@ -34,6 +31,3 @@ func _on_code_accepted() -> void:
 		if node.get(&"is_exit") == true and node.has_method(&"open"):
 			node.call(&"open")
 	Game.player_escaped.emit()
-	# Until U2 adds the win screen nothing else leaves the level.
-	if not ResourceLoader.exists(WIN_SCREEN):
-		get_tree().create_timer(WIN_HOLD).timeout.connect(Game.go_to_menu)

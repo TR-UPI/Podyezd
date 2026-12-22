@@ -15,6 +15,9 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	# Binary scene export strips .tscn connections to nodes inside non-editable sub-scenes (Yard/Entrance).
+	if not $Yard/Entrance.is_connected(&"entered", _on_entered):
+		$Yard/Entrance.connect(&"entered", _on_entered)
 	for lamp: OmniLight3D in $Yard/Model.find_children("Натриевый свет*", "OmniLight3D", true, false):
 		if absf(lamp.position.x + 11.64) < 0.1:
 			lamp.add_child(FLICKER.new())
