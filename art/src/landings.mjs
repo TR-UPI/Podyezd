@@ -1,6 +1,6 @@
 // node art/src/landings.mjs. Stairwell trim and one set of belongings per floor.
 // Props: front +Z, back plane at Z=0, base at Y=0. Trim: floor-local coordinates.
-import {add,mul,tone,part,save,face,bridge,box,beam,tube,shell,oval,fabric,metal,glass,paper,wood} from './mesh.mjs'
+import {Y,Z,add,mul,tone,part,save,face,bridge,box,beam,tube,shell,oval,fabric,metal,glass,paper,wood} from './mesh.mjs'
 const {PI,sin,cos,hypot,ceil}=Math
 const concrete='8d887b',board='5b3a2a',iron='4d4a42',edge='99948a',oxide='7d4327',dark='1b1b1a',bone='cfc4a4'
 const red='8f2a1f',zinc='8b9290',plank='94693f',felt='4b4742'
@@ -236,4 +236,278 @@ asset('lino',()=>{
   for(const k of [.24,.71]){
     const p=add(mul(a,1-k),mul(b,k));tube([p,add(p,[-.5,20,-.4])],92,'a69670',fabric,14)
   }
+})
+
+// --- Doors. Panel-local, face of the leaf at Z=45. Keep the plate at (0,610) uncovered.
+const FACE=45
+// Stuffed lozenges between the existing tack rows. The wires stay in the valleys.
+// Cut a face to the leaf, interpolating depth along the edge.
+function trimmed(verts,limits){
+  for(const [axis,sign,limit] of limits){
+    const out=[]
+    for(const [i,p] of verts.entries()){
+      const q=verts[(i+1)%verts.length],d=limit-sign*p[axis],e=limit-sign*q[axis]
+      if(d>=0)out.push(p)
+      if(d*e<0)out.push(p.map((v,k)=>v+(q[k]-v)*d/(d-e)))
+    }
+    verts=out
+    if(verts.length<3)return []
+  }
+  return verts
+}
+function cell(verts,c){
+  const v=trimmed(verts,[[0,1,512],[0,-1,512],[1,1,1000],[1,-1,1000]])
+  const area=v.reduce((a,p,i)=>{const q=v[(i+1)%v.length];return a+p[0]*q[1]-q[0]*p[1]},0)
+  if(v.length>2&&Math.abs(area)>60)face(v,c,fabric)
+}
+function quilt(name,c){
+  asset(name,()=>{
+    const cx=i=>-420+i*210,cy=j=>-900+j*150
+    for(let i=-1;i<=5;i++)for(let j=-1;j<=13;j++){
+      if((i+j)%2===0)continue
+      const mid=[cx(i),cy(j)]
+      const rim=[[1,0],[0,1],[-1,0],[0,-1]].map(([u,v])=>[mid[0]+u*210,mid[1]+v*150])
+      const ring=(k,z)=>rim.map(([x,y])=>[mid[0]+(x-mid[0])*k,mid[1]+(y-mid[1])*k,FACE+z])
+      // Pressed flat below the lever and its back plate.
+      const lock=Math.abs(mid[0]+440)<130&&Math.abs(mid[1]+20)<230
+      const sag=(lock?.25:.86)+.09*((i*5+j*3+40)%4)*(lock?0:1)
+      const steps=[ring(.97,1),ring(.66,9*sag),ring(.3,13*sag)]
+      for(const [k,gain] of [.62,.86].entries())for(let e=0;e<4;e++)
+        cell([steps[k][e],steps[k][(e+1)%4],steps[k+1][(e+1)%4],steps[k+1][e]],tone(c,gain))
+      cell(steps[2],tone(c,1))
+    }
+  })
+}
+quilt('quilt_red','471a16');quilt('quilt_dark','2b2725')
+asset('door_steel',()=>{
+  const c='4d5552'
+  box([0,0,FACE+4],[1080,2050,8],tone(c,.8),metal)
+  for(const s of [-1,1]){box([s*522,0,FACE+11],[36,2050,22],c,metal);box([0,s*1007,FACE+11],[1080,36,22],c,metal)}
+  for(const [y,h] of [[-560,700],[290,560]])for(const s of [-1,1]){
+    box([s*330,y,FACE+12],[14,h,10],tone(c,1.15),metal);box([0,y+s*h/2,FACE+12],[674,14,10],tone(c,1.15),metal)
+  }
+  // Welded hinges, lock plates and a pull bent from bar.
+  for(const y of [-740,0,740]){tube([[-545,y-62,FACE+14],[-545,y+62,FACE+14]],15,iron,metal,8);tube([[-545,y-3,FACE+14],[-545,y+3,FACE+14]],17,dark,metal,8)}
+  for(const y of [-40,190]){
+    box([442,y,FACE+15],[96,150,12],edge,metal)
+    tube([[442,y-24,FACE+20],[442,y-24,FACE+26]],20,'a98549',metal,10);box([442,y-24,FACE+27],[5,20,3],dark,metal)
+    for(const [u,v] of [[-36,62],[36,62],[-36,-62],[36,-62]])tube([[442+u,y+v,FACE+20],[442+u,y+v,FACE+24]],6,iron,metal,6)
+  }
+  tube([[372,-150,FACE+10],[372,-140,FACE+62],[372,110,FACE+62],[372,120,FACE+10]],11,edge,metal,6)
+  for(let i=0;i<22;i++)tube([[-500+i*47.6,-1007,FACE+22],[-500+i*47.6,-1007,FACE+25]],6,i%5?iron:oxide,metal,5)
+})
+asset('door_sealed',()=>{
+  for(const [i,[a,b]] of [[[-590,330],[585,250]],[[-585,-330],[590,-190]],[[-570,-760],[575,-820]]].entries()){
+    beam([a[0],a[1],FACE+26+i*2],[b[0],b[1],FACE+26+i*2],126,24,tone(plank,.55+.12*i),wood)
+    for(const p of [a,b])for(const s of [-1,1]){
+      const x=p[0]*.95,y=p[1]+s*28;tube([[x,y,FACE+36],[x+3*s,y+2,FACE+46]],7,oxide,metal,6)
+    }
+  }
+  // Paper seal across the leaf and frame, stamped twice.
+  box([-500,60,FACE+4],[230,74,2],bone,paper)
+  for(const x of [-440,-560])tube([[x,60,FACE+5],[x,60,FACE+6.5]],25,'5b4a86',paper,12)
+  for(const y of [42,60,78])box([-500,y,FACE+7],[70,4,1],'4a4740',paper)
+})
+asset('door_patched',()=>{
+  box([0,-690,FACE+5],[1040,560,8],tone('8b8d86',.8),metal)
+  for(let i=0;i<9;i++)for(const y of [-955,-425])tube([[-480+i*120,y,FACE+9],[-480+i*120,y,FACE+12]],8,oxide,metal,6)
+  for(const [x,y,r] of [[-120,-760,46],[190,-640,34],[40,-860,28]])shell([[x,y,FACE+9,1,1],[x,y+.1,FACE+9.5,1,1]],oxide,metal,4)
+  box([-436,200,FACE+9],[104,128,16],tone('8b8d86',.95),metal)
+  tube([[-436,200,FACE+16],[-436,200,FACE+26]],23,'a98549',metal,10);box([-436,200,FACE+27],[5,22,3],dark,metal)
+  box([-30,130,FACE+3],[210,297,2],bone,paper)
+  for(let i=0;i<8;i++)box([-34-(i%3)*8,228-i*27,FACE+5],[150-(i%3)*18,i?5:13,1],'4a4740',paper)
+  for(const s of [-1,1])tube([[-30+s*92,266,FACE+3],[-30+s*92,266,FACE+7]],7,red,glass,6)
+})
+asset('peephole',()=>{
+  tube([[0,0,0],[0,0,8],[0,0,13]],[29,28,24],'a98549',metal,12)
+  tube([[0,0,12],[0,0,14]],12,'0c1012',glass,10)
+})
+asset('mat',()=>{
+  box([0,4,0],[640,8,430],'2a2623',fabric)
+  for(let i=0;i<23;i++){
+    const z=-195+i*17.7,band=i<3||i>19
+    extrude([-306,8,z],[306,8,z],[0,0,1],[[-7,0],[-4,7+(i*5%3)],[4,7+(i*3%3)],[7,0]],tone(band?'6b2b22':'6a5a42',.62+.1*(i%3)),fabric)
+  }
+  for(const s of [-1,1])for(let i=0;i<20;i++)box([s*329,4,-200+i*21],[24,4,7],tone('6a5a42',.6),fabric)
+})
+
+// --- Half-landings. Same convention as the floor props.
+asset('stool',()=>{
+  for(const [x,z] of [[-125,42],[125,42],[-125,258],[125,258]])beam([x*1.12,0,150+(z-150)*1.12],[x*.86,440,150+(z-150)*.86],34,34,tone(plank,.6),wood)
+  for(const z of [48,252])box([0,170,z],[250,30,18],tone(plank,.52),wood)
+  for(const s of [-1,1])box([s*128,210,150],[18,30,200],tone(plank,.55),wood)
+  box([0,452,150],[320,26,290],tone('8d8676',.8),wood)
+  // Coffee tin used as an ashtray, and a folded newspaper.
+  lathe(-60,170,[[465,40],[469,42],[556,42,edge],[560,44,edge],[560,38,dark],[520,36,dark]],'7d2f22',metal,12)
+  for(const [a,l] of [[.4,60],[2.1,52],[4,66]])tube([[-60+sin(a)*10,536,170+cos(a)*10],[-60+sin(a)*44,536+l*.55,170+cos(a)*44]],4.5,bone,paper,6)
+  box([72,472,140],[120,12,180],'b3a98c',paper)
+  for(let i=0;i<5;i++)box([72,479,80+i*26],[92,1,i?7:16],'5a564c',paper)
+})
+asset('broom',()=>{
+  tube([[-60,120,190],[-22,1360,30]],13,tone(plank,.85),wood,8)
+  tube([[-66,70,206],[-62,150,190],[-58,220,182]],[62,48,20],'6f5a34',fabric,10)
+  for(let i=0;i<17;i++){const a=2*PI*i/17;tube([[-64+sin(a)*40,120,196+cos(a)*28],[-68+sin(a)*88,4,212+cos(a)*56]],6,i%3?'8a7040':'5f4c2b',fabric,4)}
+  for(const y of [138,166])tube([[-62,y,190],[-61,y+9,189]],50,'41382a',fabric,10)
+  // Tin dustpan leaning beside the broom.
+  face([[60,10,214],[300,10,214],[280,262,96],[80,262,96]],zinc,metal)
+  for(const s of [-1,1])face([[180+s*120,10,214],[180+s*100,262,96],[180+s*100,262,136],[180+s*120,20,226]],tone(zinc,.7),metal)
+  face([[80,262,96],[280,262,96],[280,262,136],[80,262,136]],tone(zinc,.8),metal)
+  tube([[180,262,116],[176,560,34]],12,edge,metal,6)
+})
+asset('cartons',()=>{
+  const c='846644'
+  for(const [i,[x,y,z,w,h,d]] of [[-60,130,150,420,260,280],[-90,355,140,330,190,240]].entries()){
+    box([x,y,z],[w,h,d],tone(c,.72+.16*i),paper);box([x,y,z+d/2+1],[52,h,2],tone('b09a6a',.85),paper)
+    box([x,y+h/2+1,z],[52,2,d],tone('b09a6a',.85),paper)
+  }
+  face([[-255,452,20],[75,452,20],[92,520,-4],[-262,528,4]],tone(c,.85),paper)
+  face([[-255,450,260],[75,450,260],[70,410,330],[-240,402,336]],tone(c,.95),paper)
+  for(let i=0;i<4;i++)lathe(190+(i%2)*82,90+Math.floor(i/2)*86,[[0,33],[6,36],[150,36],[196,15],[238,14],[242,17],[250,17]],i%2?'1f4a2c':'3d2a16',glass,10)
+})
+asset('smoking',()=>{
+  box([0,0,5],[330,230,8],'c9c1a6',metal)
+  for(const s of [-1,1]){box([s*160,0,10],[8,226,3],red,metal);box([0,s*110,10],[326,8,3],red,metal)}
+  const ring=(r,z)=>Array.from({length:20},(_,i)=>[-72+sin(i*PI/10)*r,8+cos(i*PI/10)*r,z])
+  bridge(ring(74,11),ring(57,11),red,metal)
+  box([-80,8,11],[86,14,3],dark,metal);box([-30,8,12],[14,14,3],'b06a2a',metal)
+  beam([-120,-40,14],[-24,56,14],3,15,red,metal);beam([-120,-40,14],[-24,56,14],15,3,red,metal)
+  for(const [y,w] of [[56,120],[28,96],[0,112],[-30,74]])box([84,y,11],[w,12,3],dark,metal)
+  for(const x of [-150,150])for(const y of [-100,100])tube([[x,y,9],[x,y,14]],6,oxide,metal,6)
+})
+asset('shovel',()=>{
+  tube([[40,300,170],[-30,1420,26]],15,tone(plank,.8),wood,8)
+  const blade=[[-190,6,226],[270,6,226],[250,400,150],[-170,400,150]]
+  face(blade,tone('7a6a50',.9),wood);face(blade.map(([x,y,z])=>[x,y,z+9]),tone('7a6a50',.75),wood)
+  beam([-192,14,236],[272,14,236],34,5,zinc,metal)
+  for(const x of [-60,130])beam([x+6,40,242],[x,380,170],24,8,edge,metal)
+  // Sand pail for icy steps.
+  lathe(-300,140,[[0,98],[5,104],[250,134],[262,140],[262,130],[214,122]],'6a2c22',metal,14)
+  shell([[-300,214,140,122,122],[-296,238,142,80,84],[-292,250,140,26,28]],'8a7752',fabric,12)
+})
+
+const vestibule=()=>{
+  for(const [a,b] of [[6,900],[2200,3890]])skirting([-7994,0,a],[-7994,0,b],[1,0,0])
+  for(const [a,b] of [[6,650],[2450,3890]])skirting([-4206,0,a],[-4206,0,b],[-1,0,0])
+  skirting([-7994,0,3894],[-4206,0,3894],[0,0,-1])
+  skirting([-7994,0,6],[-6960,0,6],[0,0,1]);skirting([-5240,0,6],[-4206,0,6],[0,0,1])
+}
+asset('trim_vestibule',vestibule)
+
+// --- Cellar. Basement-local where noted.
+// Replaces the plain block inside the same 1700 x 2000 x 1600 footprint.
+asset('boiler',()=>{
+  const c='4a5250',arc=(w,y,h,z)=>[[-w,150,z],...Array.from({length:13},(_,i)=>[-cos(i*PI/12)*w,y+sin(i*PI/12)*h,z]),[w,150,z]]
+  box([0,70,0],[1690,140,1590],'6a665c',fabric)
+  const rings=[[790,-770,0],[830,-762,.7],[830,-420,.86],[842,-416,1.2],[842,-366,1.2],[830,-362,.86],[830,170,.86],[842,174,1.2],[842,224,1.2],[830,228,.86],[830,690,.86],[800,712,.7]]
+  let last
+  for(const [w,z,k] of rings){const r=arc(w,1190,w-60,z);if(last)bridge(last,r,tone(c,k),metal,false);last=r}
+  face(last,tone(c,.6),metal)
+  for(let i=0;i<13;i++){const a=i*PI/12;for(const z of [-391,199])tube([[-cos(a)*840,1190+sin(a)*780,z],[-cos(a)*852,1190+sin(a)*792,z]],13,iron,metal,6)}
+  const f=712
+  box([0,760,f+16],[620,470,32],tone(c,.95),metal);box([0,760,f+40],[520,370,26],tone(c,1.15),metal)
+  box([0,340,f+16],[620,250,32],tone(c,.85),metal);box([0,340,f+38],[520,170,20],tone(c,1.05),metal)
+  for(let i=0;i<5;i++)box([0,284+i*28,f+50],[420,11,6],dark,metal)
+  for(const y of [650,870,340]){box([-268,y,f+50],[120,44,18],iron,metal);tube([[-320,y-36,f+44],[-320,y+36,f+44]],17,edge,metal,8)}
+  tube([[238,690,f+50],[238,690,f+74],[238,840,f+74]],14,edge,metal,7);tube([[238,836,f+74],[238,846,f+74]],24,iron,metal,8)
+  // Spy hole, gauges and a cast maker plate.
+  tube([[0,780,f+52],[0,780,f+62]],46,iron,metal,12);tube([[0,780,f+61],[0,780,f+64]],31,'3a1c10',glass,12)
+  for(const x of [-250]){
+    tube([[x,1390,f-8],[x,1390,f+44]],78,iron,metal,14);tube([[x,1390,f+42],[x,1390,f+47]],66,'c6bd9f',paper,14)
+    for(let i=0;i<9;i++){const a=-2.2+i*.55;box([x+sin(a)*52,1390+cos(a)*52,f+48],[5,12,2],dark,paper,[[cos(a),-sin(a),0],[sin(a),cos(a),0],Z])}
+    beam([x,1390,f+49],[x-38,1360+x*.05,f+49],4,4,red,metal)
+  }
+  box([120,1450,f+6],[380,120,14],iron,metal);for(const y of [1474,1450,1426])box([120,y,f+14],[y===1450?300:230,9,4],edge,metal)
+  // Water glass between two cocks.
+  tube([[330,1080,f+34],[330,1330,f+34]],13,'9aa39a',glass,8)
+  for(const y of [1080,1330]){tube([[330,y,f-6],[330,y,f+46]],24,'a98549',metal,8);tube([[330,y,f+34],[396,y,f+34]],9,edge,metal,6)}
+  // Flue, safety valve and feed connections out to both wall mains.
+  tube([[0,1820,-430],[0,2560,-430],[0,2790,-430]],190,'3b3e3c',metal,16)
+  for(const y of [2060,2480])tube([[0,y,-430],[0,y+46,-430]],206,iron,metal,16)
+  tube([[0,2766,-430],[0,2798,-430]],270,'5c574b',metal,16)
+  tube([[0,1900,300],[0,2120,300]],44,'7a5a38',metal,10);tube([[0,2120,300],[150,2120,300]],34,'7a5a38',metal,8)
+  for(const s of [-1,1]){
+    tube([[s*420,1780,-120],[s*420,2370,-120],[s*450,2400,-120],[s*3650,2400,-120]],58,s>0?'6d3a2b':'4d5a66',metal,10)
+    for(const x of [900,1900,2900])tube([[s*x,2400,-120],[s*(x+44),2400,-120]],82,iron,metal,10)
+    tube([[s*420,2060,-120],[s*420,2170,-120]],84,iron,metal,10);tube([[s*420,2110,-120],[s*420,2110,90]],19,edge,metal,7)
+    tube(Array.from({length:13},(_,i)=>[s*420+sin(i*PI/6)*92,2110+cos(i*PI/6)*92,84]),12,red,metal,6)
+    for(const a of [0,PI/2])beam([s*420-cos(a)*88,2110-sin(a)*88,84],[s*420+cos(a)*88,2110+sin(a)*88,84],14,10,red,metal)
+  }
+  // Coal spilled at the ash door.
+  for(let i=0;i<34;i++){const x=-430+((i*197)%860),z=f+90+((i*83)%190),r=16+((i*7)%22);oval([x,r*.5,z],[r,r*.7,r*.85],i%4?'141416':'242528',fabric,5)}
+})
+// Basement-local. Lagged mains with torn cloth, hangers and a slim return.
+asset('mains',()=>{
+  for(const s of [-1,1]){
+    const x=s*3730,y=2400,bare=s>0?[[-1900,-1300],[5600,6100]]:[[-3300,-2800],[2300,2800]]
+    tube([[x,y,-5190],[x,y,8190]],70,'5e2f22',metal,10)
+    let from=-5190
+    for(const [a,b] of [...bare,[8190,8190]]){
+      const n=ceil((a-from)/330),path=[],r=[]
+      for(let i=0;i<=n;i++){path.push([x+4*sin(i*2),y+5*cos(i*3),from+(a-from)*i/n]);r.push(i===0||i===n?86:101+7*sin(i*1.7+s))}
+      tube(path,r,tone('837a66',.85),fabric,10)
+      for(let i=1;i<n;i++)tube([[path[i][0],path[i][1],path[i][2]-9],[path[i][0],path[i][1],path[i][2]+9]],r[i]+3,'4c4638',fabric,10)
+      if(a<8000){
+        for(let k=0;k<3;k++)face([[x-70+k*48,y-80,a-20],[x-30+k*48,y-84,a+10],[x-36+k*46,y-190-40*k%70,a+34],[x-62+k*46,y-160,a+22]],tone('837a66',.7),fabric)
+        tube([[x,y,(a+b)/2-34],[x,y,(a+b)/2-6]],112,iron,metal,12);tube([[x,y,(a+b)/2+6],[x,y,(a+b)/2+34]],112,iron,metal,12)
+        for(let i=0;i<6;i++)tube([[x+sin(i*PI/3)*92,y+cos(i*PI/3)*92,(a+b)/2-46],[x+sin(i*PI/3)*92,y+cos(i*PI/3)*92,(a+b)/2+46]],10,oxide,metal,6)
+      }
+      from=b
+    }
+    for(let z=-4600;z<8000;z+=1700){
+      const hoop=[[0,-116],[82,-82],[116,0],[82,82],[0,116],[-82,82],[-116,0],[-82,-82]].map(([u,v])=>[x+u,y+v,z])
+      for(const [i,p] of hoop.entries())beam(p,hoop[(i+1)%8],26,7,iron,metal)
+      tube([[x,y+108,z],[x,2800,z]],9,iron,metal,5)
+    }
+    tube([[s*3920,2640,-5190],[s*3920,2640,8190]],24,'6b6a5d',metal,7)
+  }
+  // Lintel across the partitions and the joint between the two slabs.
+  box([0,2712,4700],[7990,184,330],tone(concrete,.82),fabric)
+  box([0,2742,3900],[7990,160,150],tone(concrete,.76),fabric)
+  // Caged bulkhead fitting beneath the bulb that bursts.
+  const l=[1000,2820,880]
+  tube([l,add(l,[0,-46,0])],82,iron,metal,12)
+  for(let i=0;i<6;i++){const a=i*PI/3;tube([add(l,[sin(a)*72,-40,cos(a)*72]),add(l,[sin(a)*70,-150,cos(a)*70]),add(l,[0,-196,0])],5,edge,metal,4)}
+  tube([add(l,[0,0,-80]),add(l,[0,-14,-900])],12,dark,metal,5)
+})
+asset('stall',()=>{
+  box([0,1000,12],[960,2000,24],'100e0c',wood)
+  for(const s of [-1,1])box([s*462,1010,42],[72,2020,84],tone('6d5842',.62),wood)
+  box([0,2016,42],[996,72,84],tone('6d5842',.62),wood)
+  for(let i=0;i<7;i++)box([-363+i*121,975+(i*13%5)*4,46],[i===4?96:112,1910-(i*29%4)*16,22],tone(i%3?'7b6247':'6a5238',.6+.09*(i*5%4)),wood)
+  for(const y of [360,1560])box([0,y,66],[840,96,22],tone('6d5842',.75),wood)
+  beam([-370,400,66],[370,1520,66],92,20,tone('6d5842',.68),wood)
+  for(const y of [360,1560]){box([-300,y,80],[300,38,8],iron,metal);tube([[-440,y-40,84],[-440,y+40,84]],13,iron,metal,7)}
+  box([384,980,72],[170,40,10],iron,metal)
+  tube([[414,950,84],[414,992,84],[430,1008,84],[446,992,84],[446,950,84]],6,edge,metal,6)
+  box([430,914,84],[74,72,30],'5d5136',metal);tube([[430,910,98],[430,910,101]],8,dark,metal,6)
+  box([0,1330,60],[150,120,5],bone,paper)
+})
+asset('shelves',()=>{
+  for(const s of [-1,1])for(const z of [24,256])box([s*480,850,z],[42,1700,42],tone('6d5842',.6),wood)
+  for(const [i,y] of [[0,180],[1,700],[2,1220],[3,1690]])for(let k=0;k<3;k++)box([0,y+(i*k%2)*3,46+k*94],[1000,24,88],tone('6d5842',.62+.09*((i+k)%3)),wood)
+  const fills=['4c5426','6e2a17','8a7a3a','4c5426','3a2b1c']
+  for(const [n,x] of [-390,-215,-40,150,330].entries())if(n!==3)jar(x,712,140+(n%2)*22,fills[n],n%2?'a98549':'8d8a80')
+  for(const [n,x] of [-370,-190,250].entries())jar(x,1232,132+n*12,fills[(n+2)%5],'8d8a80')
+  // Paint tins, a coil of hose and a rag on the lower boards.
+  for(const [x,h,c] of [[-380,190,'76777a'],[-190,150,'39614e'],[40,190,'7b3a26']]){
+    lathe(x,146,[[192,80],[196,84],[192+h,84],[196+h,88,edge],[200+h,80,edge]],c,metal,14)
+    box([x+24,192+h*.6,230],[26,h*.7,3],bone,paper)
+  }
+  for(let k=0;k<4;k++)tube(Array.from({length:17},(_,i)=>[320+sin(i*PI/8)*(112-k*4),208+k*27,145+cos(i*PI/8)*(96-k*3)]),13,'1e211f',glass,6)
+  box([90,1246,140],[190,28,170],'5b5148',fabric)
+})
+asset('bedframe',()=>{
+  const at=(x,t,z=0)=>[x,30+t*1800,210-t*170+z]
+  for(const s of [-1,1])tube([at(s*430,0),at(s*430,1)],19,'5c6260',metal,7)
+  for(const t of [0,1])tube([at(-430,t),at(430,t)],19,'5c6260',metal,7)
+  for(let i=1;i<9;i++)tube([at(-430+i*95.5,0,-4),at(-430+i*95.5,.5,-26),at(-430+i*95.5,1,-4)],4,i%3?edge:oxide,metal,4)
+  for(let i=1;i<16;i++)tube([at(-430,i/16,-4),at(0,i/16,-24),at(430,i/16,-4)],4,i%4?edge:oxide,metal,4)
+  for(const s of [-1,1])for(const t of [.04,.96])tube([at(s*430,t,-18),at(s*430,t,40)],25,iron,metal,8)
+})
+asset('rubble',()=>{
+  for(let i=0;i<15;i++){
+    const layer=i<9?0:i<13?1:2,x=[-330,-190,-40,110,250,-260,-110,40,190,-200,-60,80,150,-90,40][i],a=sin(i*3.1)*.7
+    box([x,34+layer*62,110+((i*61)%130)-layer*12],[230,60,112],tone(i%4===1?'8b8375':'7a4231',.62+.09*(i%4)),fabric,[[cos(a),0,sin(a)],Y,[-sin(a),0,cos(a)]])
+  }
+  for(let i=0;i<26;i++){const r=12+(i*11%20);oval([-420+((i*173)%800),r*.4,60+((i*97)%250)],[r,r*.6,r*.9],i%3?'7d776a':'6b3b2c',fabric,5)}
 })

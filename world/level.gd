@@ -32,7 +32,7 @@ func _ready() -> void:
 	for part: String in ["West", "WestPaint", "FrameDoor0", "Panel0", "Knob0", "Doormat0"]:
 		var node := interior.get_node("Floor1/" + part) as Node3D
 		node.position.x -= 4.0
-	# The second floor alone has a back passage through the return wall.
+	# The second floor alone has a back door (Items/Door8Back) in the return wall.
 	for part: String in ["ReturnR", "ReturnRPaint"]:
 		var wall := interior.get_node("Floor2/" + part) as CSGBox3D
 		wall.position.x = 2.22

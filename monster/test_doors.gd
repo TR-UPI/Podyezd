@@ -20,6 +20,11 @@ func run() -> void:
 		func(at: Vector3) -> bool: return at.y < 1.0, "Pinned behind the open door of flat 8")
 	await walk(Vector3(1.9, 9.0, 0.5), Vector3(9.45, 9.05, 1.25), "Door16", 0.0,
 		func(at: Vector3) -> bool: return at.x > 6.0, "Never entered flat 16")
+	# The back door of flat 8 closes the escape loop, he must get through it both ways.
+	await walk(Vector3(3.1, 3.0, 1.2), Vector3(3.1, 3.05, -1.8), "Door8Back", 0.0,
+		func(at: Vector3) -> bool: return at.z < -1.0, "Never entered the back door of flat 8")
+	await walk(Vector3(3.1, 3.0, -1.8), Vector3(2.9, 3.05, 1.5), "Door8Back", 0.0,
+		func(at: Vector3) -> bool: return at.z > 0.8, "Never left through the back door of flat 8")
 	print("Door failures: ", failures)
 	quit(1 if failures else 0)
 

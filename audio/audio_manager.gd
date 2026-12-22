@@ -281,7 +281,7 @@ func bind_actor(player: Node3D) -> void:
 		actor.connect(&"died", _silence_tenant)
 	if actor.has_signal("footstep"):
 		actor.connect("footstep", _footstep)
-	for slot: String in ["ExitDoor", "FlatDoor", "Door8", "Door16", "ServiceDoor"]:
+	for slot: String in ["ExitDoor", "FlatDoor", "Door8", "Door8Back", "Door16", "ServiceDoor"]:
 		var marker := get_node_or_null("../Level/Items/" + slot)
 		if marker and marker.get_child_count() > 0:
 			var door := marker.get_child(0) as Node3D

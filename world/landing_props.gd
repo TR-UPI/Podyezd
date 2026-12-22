@@ -14,6 +14,25 @@ const CHEST := preload("res://art/models/land_chest.glb")
 const LEAK := preload("res://art/models/land_leak.glb")
 const PLANKS := preload("res://art/models/land_planks.glb")
 const LINO := preload("res://art/models/land_lino.glb")
+const QUILT_RED := preload("res://art/models/land_quilt_red.glb")
+const QUILT_DARK := preload("res://art/models/land_quilt_dark.glb")
+const DOOR_STEEL := preload("res://art/models/land_door_steel.glb")
+const DOOR_SEALED := preload("res://art/models/land_door_sealed.glb")
+const DOOR_PATCHED := preload("res://art/models/land_door_patched.glb")
+const PEEPHOLE := preload("res://art/models/land_peephole.glb")
+const MAT := preload("res://art/models/land_mat.glb")
+const STOOL := preload("res://art/models/land_stool.glb")
+const BROOM := preload("res://art/models/land_broom.glb")
+const CARTONS := preload("res://art/models/land_cartons.glb")
+const SMOKING := preload("res://art/models/land_smoking.glb")
+const SHOVEL := preload("res://art/models/land_shovel.glb")
+const TRIM_VESTIBULE := preload("res://art/models/land_trim_vestibule.glb")
+const BOILER := preload("res://art/models/land_boiler.glb")
+const MAINS := preload("res://art/models/land_mains.glb")
+const STALL := preload("res://art/models/land_stall.glb")
+const SHELVES := preload("res://art/models/land_shelves.glb")
+const BEDFRAME := preload("res://art/models/land_bedframe.glb")
+const RUBBLE := preload("res://art/models/land_rubble.glb")
 const SOUTH := 3.892
 const NORTH := 0.008
 
@@ -34,11 +53,74 @@ func install(hall: Node3D, material: ShaderMaterial) -> void:
 	_place(hall.get_node("Floor5"), LEAK, Vector3(0.72, 0.0, 3.71), 0.0, material)
 	_place(hall.get_node("Floor5"), PLANKS, Vector3(-1.2, 0.0, SOUTH - 0.03), PI, material)
 	_place(hall.get_node("Floor5"), LINO, Vector3(3.66, 0.0, SOUTH - 0.03), PI, material)
+	_place(hall, TRIM_VESTIBULE, Vector3.ZERO, 0.0, material)
+	_doors(hall, material)
+	_half_landings(hall, material)
+	_cellar(hall.get_node("Basement"), material)
 
-func _place(parent: Node3D, scene: PackedScene, at: Vector3, yaw: float, material: ShaderMaterial) -> void:
+# Panel0 faces +X and the south pair faces -Z. The number plates stay on top.
+# The fittings in floor_typical.tscn are mirrored, so the overlays keep their lock side at -X.
+func _doors(hall: Node3D, material: ShaderMaterial) -> void:
+	var special := {"Floor1/Panel2": DOOR_PATCHED, "Floor3/Panel2": DOOR_STEEL,
+		"Floor4/Panel0": DOOR_STEEL, "Floor5/Panel2": DOOR_SEALED}
+	for i in 5:
+		var landing := hall.get_node("Floor%d" % (i + 1)) as Node3D
+		for j in 3:
+			var path := "Floor%d/Panel%d" % [i + 1, j]
+			var panel := hall.get_node(path) as Node3D
+			var yaw := PI / 2 if j == 0 else PI
+			var facing := Vector3.RIGHT if j == 0 else Vector3.FORWARD
+			_place(panel, PEEPHOLE, facing * 0.062 + Vector3.UP * 0.43, yaw, material)
+			if special.has(path):
+				_place(panel, special[path], Vector3.ZERO, yaw, material)
+				if special[path] == DOOR_STEEL:
+					(panel.get_node("Padding" if j == 0 else "Fittings") as Node3D).hide()
+			elif j < 2:
+				_place(panel, QUILT_DARK if j == 0 else QUILT_RED, Vector3.ZERO, yaw, material)
+		for mat: String in ["Doormat0", "Doormat1"]:
+			var old := landing.get_node(mat) as Node3D
+			for part: MeshInstance3D in old.find_children("*", "MeshInstance3D", true, false):
+				part.hide()
+			_place(old, MAT, Vector3.ZERO, 0.0, material)
+
+# Stairs%d carries the half-landing 1.5 m above its foot. Corners only: the sills hold items.
+func _half_landings(hall: Node3D, material: ShaderMaterial) -> void:
+	_place(hall.get_node("Stairs0"), SHOVEL, Vector3(-1.985, 1.5, -4.2), PI / 2, material)
+	_place(hall.get_node("Stairs1"), SMOKING, Vector3(1.992, 3.15, -4.25), -PI / 2, material)
+	_place(hall.get_node("Stairs1"), STOOL, Vector3(1.965, 1.5, -4.3), -PI / 2, material)
+	_place(hall.get_node("Stairs2"), CARTONS, Vector3(-1.965, 1.5, -4.2), PI / 2, material)
+	_place(hall.get_node("Stairs3"), BROOM, Vector3(1.965, 1.5, -4.35), -PI / 2, material)
+	_place(hall.get_node("Stairs4"), SMOKING, Vector3(-1.992, 3.15, -4.25), PI / 2, material)
+
+func _cellar(cellar: Node3D, material: ShaderMaterial) -> void:
+	# The plain blocks keep their colliders. Only their surfaces are replaced.
+	for block: String in ["Boiler", "Pipe0", "Pipe2"]:
+		(cellar.get_node(block) as Node3D).hide()
+	_place(cellar, BOILER, Vector3(0.0, 0.0, 6.65), PI, material)
+	_place(cellar, MAINS, Vector3.ZERO, 0.0, material)
+	var number := 1
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-3.9, -2.3, -0.7, 1.4]:
+			var stall := _place(cellar, STALL, Vector3(side * 3.992, 0.0, z), -side * PI / 2, material)
+			var label := Label3D.new()
+			label.text = str(number)
+			label.font_size = 44
+			label.pixel_size = 0.0021
+			label.outline_size = 0
+			label.modulate = Color("3a332a")
+			label.shaded = true
+			label.position = Vector3(0.0, 1.33, 0.064)
+			stall.add_child(label)
+			number += 1
+	_place(cellar, SHELVES, Vector3(-3.1, 0.0, -5.19), 0.0, material)
+	_place(cellar, BEDFRAME, Vector3(3.1, 0.0, -5.19), 0.0, material)
+	_place(cellar, RUBBLE, Vector3(-2.6, 0.0, 4.555), PI, material)
+
+func _place(parent: Node3D, scene: PackedScene, at: Vector3, yaw: float, material: ShaderMaterial) -> Node3D:
 	var prop := scene.instantiate() as Node3D
 	for part: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = material
 	parent.add_child(prop)
 	prop.position = at
 	prop.rotation.y = yaw
+	return prop

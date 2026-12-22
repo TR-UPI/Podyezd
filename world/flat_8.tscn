@@ -90,6 +90,16 @@ size = Vector3(1.9, 3, 0.2)
 material = ExtResource("paper")
 use_collision = true
 
+[node name="PassageSide" type="CSGBox3D" parent="."]
+position = Vector3(2.225, 1.41, -1.85)
+size = Vector3(0.03, 2.82, 3.3)
+material = ExtResource("paper")
+
+[node name="PassageReturn" type="CSGBox3D" parent="."]
+position = Vector3(2.325, 1.41, -0.22)
+size = Vector3(0.23, 2.82, 0.03)
+material = ExtResource("paper")
+
 [node name="PassageJamb" type="CSGBox3D" parent="."]
 position = Vector3(3.94, 1.41, -0.1)
 size = Vector3(0.32, 2.82, 0.2)

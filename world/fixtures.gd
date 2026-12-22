@@ -101,7 +101,7 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 		if mesh.material_override:
 			continue
 		match slot.name:
-			&"ExitDoor", &"FlatDoor", &"Door8", &"Door16":
+			&"ExitDoor", &"FlatDoor", &"Door8", &"Door8Back", &"Door16":
 				mesh.material_override = ENTRY if slot.name == &"ExitDoor" else WOOD
 				var width := (mesh.mesh as BoxMesh).size.x
 				if slot.name != &"ExitDoor":
@@ -114,6 +114,9 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 					mesh.add_child(anchor)
 					anchor.position = Vector3(0,0.54,0.039)
 					_plate(anchor, int(slot.get_meta("number")))
+				if slot.name == &"Door8Back":
+					for side: float in [-1.0,1.0]:
+						_box(slot,Vector3(side*0.65,1.05,-0.15),Vector3(0.05,2.1,0.26),CABINET)
 				if slot.name == &"FlatDoor":
 					slot.add_child(FLAT_TRIM.instantiate())
 					for side: float in [-1.0, 1.0]:

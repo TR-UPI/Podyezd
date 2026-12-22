@@ -491,6 +491,11 @@ rotation = Vector3(0, -1.5708, 0)
 metadata/scene = "door"
 metadata/number = 8
 
+[node name="Door8Back" type="Marker3D" parent="Items"]
+position = Vector3(3.11, 3, 0.07)
+metadata/scene = "door"
+metadata/width = 1.24
+
 [node name="Door16" type="Marker3D" parent="Items"]
 position = Vector3(4.05, 9, 1.51)
 rotation = Vector3(0, -1.5708, 0)

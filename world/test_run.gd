@@ -160,6 +160,7 @@ func run() -> void:
 	await frames(30)
 	check(item("FlatDoor").get("is_open"), "Apartment locked")
 	await use_item("Door8",Vector3(2.85,3.01,1.51))
+	await use_item("Door8Back",Vector3(3.11,3.01,1.3))
 	await use_item("Door16",Vector3(2.85,9.01,1.51))
 	await check_stash()
 	await use_item("ServiceDoor",Vector3(-6.1,0.01,1.3))
