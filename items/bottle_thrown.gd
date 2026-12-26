@@ -19,10 +19,12 @@ func launch(direction: Vector3, carried: Vector3) -> void:
 	angular_velocity = Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 12.0
 
 
-func _on_body_entered(_body: Node) -> void:
+func _on_body_entered(body: Node) -> void:
 	if _broken:
 		return
 	_broken = true
+	if body.is_in_group(&"monster") and body.has_method(&"stun"):
+		body.call(&"stun", Tuning.BOTTLE_STUN_TIME)
 	# The "Noise" autoload is shadowed by the engine class Noise, so reach it by path.
 	get_node("/root/Noise").call("emit", global_position, Tuning.NOISE_BOTTLE)
 	_burst()

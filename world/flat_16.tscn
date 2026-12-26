@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://items/hide_bed.gd" id="hide_bed"]
 [ext_resource type="Script" path="res://world/sliding_panel.gd" id="slide"]
 [ext_resource type="PackedScene" path="res://art/models/well_tracksuit.glb" id="tracksuit"]
 
@@ -22,7 +23,20 @@ albedo_color = Color(0.81, 0.63, 0.33, 1)
 metallic = 0.35
 roughness = 0.51
 
+[sub_resource type="BoxShape3D" id="bed_shape"]
+size = Vector3(1.18, 0.63, 2.56)
+
 [node name="Flat16" type="Node3D"]
+
+[node name="UnderBed" type="StaticBody3D" parent="." groups=["interactable", "hide_spot"]]
+position = Vector3(10.58, 0, 2.35)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("hide_bed")
+
+[node name="Shape" type="CollisionShape3D" parent="UnderBed"]
+position = Vector3(0, 0.315, 0)
+shape = SubResource("bed_shape")
 
 [node name="Floor" type="CSGBox3D" parent="."]
 position = Vector3(7.65, -0.09, 0.2)

@@ -4,6 +4,7 @@ extends Node
 signal objective_changed(text_key: StringName)
 signal item_picked(item_id: StringName)
 signal power_changed(on: bool)
+signal lives_changed(remaining: int)
 signal player_died
 signal player_escaped
 
@@ -20,6 +21,10 @@ var power_on: bool = false:
 		_update_objective()
 var door_code: String = ""
 var deaths: int = 0
+var lives: int = 1:
+	set(value):
+		lives = value
+		lives_changed.emit(lives)
 var input_locked: bool = false
 ## The player has read the door code (player/code_spotter.gd). Reset every run.
 var code_seen: bool = false
@@ -62,6 +67,7 @@ func mark_code_seen() -> void:
 
 ## Starts a fresh run. Does not touch `deaths`.
 func reset() -> void:
+	lives = 1
 	inventory.clear()
 	input_locked = false
 	code_seen = false

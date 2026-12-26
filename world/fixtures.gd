@@ -3,6 +3,7 @@ extends RefCounted
 const StairTrim := preload("res://world/stair_trim.gd")
 const LandingProps := preload("res://world/landing_props.gd")
 const RoomProps := preload("res://world/room_props.gd")
+const KnockDoor := preload("res://items/knock_door.gd")
 const STEEL := preload("res://world/mat_steel.tres")
 const PAINT := preload("res://world/mat_enamel.tres")
 const WOOD := preload("res://world/mat_door.tres")
@@ -61,6 +62,7 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 	brass.albedo_color = Color("b5945d")
 	brass.metallic = 0.45
 	paper.albedo_color = Color("c7bb94")
+	_living_room(interior.get_node("Flat12"))
 	for i in 5:
 		var floor_node := interior.get_node("Floor%d" % (i+1)) as Node3D
 		var number := interior.get_node("Number%d" % i) as Label3D
@@ -74,6 +76,7 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 			anchor.rotation.y = PI/2 if j == 0 else PI
 			anchor.position = Vector3(0.051,0.61,0) if j == 0 else Vector3(0,0.61,-0.051)
 			_plate(anchor,i*4+j+1)
+			KnockDoor.install(anchor, i * 4 + j + 1, 1.13)
 		if interior.has_node("EastDoor%d" % i):
 			var panel := interior.get_node("EastDoor%d" % i) as Node3D
 			var anchor := Node3D.new()
@@ -81,6 +84,7 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 			anchor.rotation.y = -PI/2
 			anchor.position = Vector3(-0.116,0.54,0)
 			_plate(anchor,i*4+4)
+			KnockDoor.install(anchor, i * 4 + 4, 1.60)
 			_handle(anchor, Vector3(0.48,-0.69,0.04))
 		# A painted service conduit along the south wall.
 		_box(floor_node,Vector3(0,2.58,3.84),Vector3(8,0.04,0.04),STEEL)
@@ -155,6 +159,52 @@ func dress(interior: Node3D, slots: Node3D) -> void:
 		interior.get_node("Lock%d" % i).hide()
 		_attach(box, MAIL, aged)
 		_number(box,Vector3(-0.051,-0.038,0.112),i+1,0.00099,dark.albedo_color)
+
+func _living_room(flat: Node3D) -> void:
+	var seat := flat.get_node("Armchair") as Node3D
+	var cloth := preload("res://world/mat_carpet.tres")
+	var oak := preload("res://world/mat_oak.tres")
+	_box(seat, Vector3(0, 0.21, 0), Vector3(0.84, 0.29, 0.72), oak)
+	_box(seat, Vector3(0, 0.37, -0.06), Vector3(0.69, 0.15, 0.65), cloth)
+	_box(seat, Vector3(0, 0.68, 0.3), Vector3(0.85, 0.87, 0.18), cloth)
+	for side: float in [-1.0, 1.0]:
+		_box(seat, Vector3(side * 0.39, 0.47, -0.04), Vector3(0.12, 0.4, 0.71), cloth)
+		_box(seat, Vector3(side * 0.39, 0.68, -0.04), Vector3(0.13, 0.035, 0.73), oak)
+	var tv := preload("res://items/television.gd").new()
+	tv.name = "TenantTV"
+	flat.add_child(tv)
+	tv.position = Vector3(8.54, 1.16, -0.72)
+	tv.rotation.y = PI / 2
+	_box(tv, Vector3(0, -0.415, 0), Vector3(1.24, 0.07, 0.67), oak)
+	for side: float in [-1.0, 1.0]:
+		_box(tv, Vector3(side * 0.48, -0.61, -0.255), Vector3(0.055, 0.36, 0.065), dark)
+		_box(tv, Vector3(side * 0.48, -0.47, -0.03), Vector3(0.055, 0.06, 0.5), dark)
+	_box(tv, Vector3.ZERO, Vector3(1.12, 0.76, 0.55), oak)
+	_box(tv, Vector3(-0.1, 0, 0.302), Vector3(0.85, 0.64, 0.12), dark)
+	for i in 8:
+		_box(tv, Vector3(0.435, -0.26 + i * 0.025, 0.28), Vector3(0.14, 0.012, 0.02), dark)
+	for y: float in [0.04, 0.21]:
+		var knob := MeshInstance3D.new()
+		var dial := CylinderMesh.new()
+		dial.top_radius = 0.058
+		dial.bottom_radius = 0.065
+		dial.height = 0.06
+		dial.material = brass
+		knob.mesh = dial
+		knob.rotation.x = PI / 2
+		knob.position = Vector3(0.435, y, 0.3)
+		tv.add_child(knob)
+	# Player-only collision keeps the chair accessible to its owner.
+	var body := StaticBody3D.new()
+	body.collision_layer = 16
+	body.collision_mask = 0
+	seat.add_child(body)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.87, 0.98, 0.74)
+	shape.shape = box
+	shape.position.y = 0.49
+	body.add_child(shape)
 
 # Warm light from the occupied rooms, cold from the TV flat. Attach the
 # sliver to the leaf so the light never hangs across an open doorway.

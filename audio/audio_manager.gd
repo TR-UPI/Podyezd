@@ -278,7 +278,14 @@ func bind_actor(player: Node3D) -> void:
 		game.connect("player_escaped", _exit)
 		game.connect("player_died", _silence_tenant)
 	if actor.has_signal(&"died"):
-		actor.connect(&"died", _silence_tenant)
+		actor.connect(&"died", func() -> void:
+			if game.get("lives") == 0:
+				_silence_tenant()
+			else:
+				sting.stop()
+				_isolate(false)
+				tension = 0.0
+		)
 	if actor.has_signal("footstep"):
 		actor.connect("footstep", _footstep)
 	for slot: String in ["ExitDoor", "FlatDoor", "Door8", "Door8Back", "Door16", "ServiceDoor"]:
@@ -466,6 +473,10 @@ func _check_doors() -> void:
 		door_voices[door] = play_at("open" if opened else "shut", door.global_position, Tuning.NOISE_DOOR, -3.0)
 
 func _noise(at: Vector3, radius: float) -> void:
+	if is_equal_approx(radius, Tuning.NOISE_KNOCK):
+		_hush()
+		neighbour_delay = 9.0
+		detail_delay = maxf(detail_delay, 9.0)
 	if is_equal_approx(radius, Tuning.NOISE_BOTTLE):
 		play_at("glass", at, radius)
 

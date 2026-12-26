@@ -39,6 +39,10 @@ func get_prompt() -> StringName:
 	return &"prompt_close" if is_open else &"prompt_open"
 
 
+func is_closing() -> bool:
+	return not is_open and _tween != null and _tween.is_running()
+
+
 func interact(player: Node) -> void:
 	if is_exit and not is_open:
 		return

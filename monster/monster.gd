@@ -21,12 +21,92 @@ const DOOR_REACH := 1.65
 const DOOR_OPEN_REACH := 1.15
 const STUCK_LIMIT := 1.6
 var passing_doors: Array[Node3D] = []
+var entry_sides: Dictionary[Node3D, float] = {}
 var doors: Array[Node3D] = []
 var stuck_time := 0.0
 var points: Array[Node] = []
 var patrol_bag: Array[Node] = []
 var first_sweep := true
+var home: Marker3D
+var witnessed: Node3D
+var scan_yaw := 0.0
+var seated := false
+var stun_left := 0.0
+var television: StaticBody3D
+var ignore_player := false
 @onready var agent: NavigationAgent3D = $Agent
+
+func return_home() -> void:
+	home = get_node("../Level/NavigationRegion3D/Interior/Flat12/Armchair")
+	global_transform = home.global_transform
+	velocity = Vector3.ZERO
+	brain = Brain.new(brain.rules)
+	brain.go(&"PATROL", global_position)
+	brain.wait = 1.0
+	television = home.get_node("../TenantTV")
+	television.call("watch", true)
+	seated = true
+	stun_left = 0.0
+	motion.dazed = 0.0
+	motion.sitting = 1.0
+	witnessed = null
+	heard = Vector3.INF
+	next_point = Vector3.INF
+	previous_goal = Vector3.INF
+	recognition = 0.0
+	startle_cooldown = 0.0
+	stuck_time = 0.0
+	travel = 0.0
+	_release_doors()
+	reset_physics_interpolation()
+	ai_enabled = true
+
+func set_ignore_player(enabled: bool) -> void:
+	ignore_player = enabled
+	if not enabled:
+		return
+	heard = Vector3.INF
+	witnessed = null
+	if brain.state in [&"CHASE", &"SEARCH", &"INVESTIGATE"]:
+		brain = Brain.new(brain.rules)
+		next_point = Vector3.INF
+		previous_goal = Vector3.INF
+		recognition = 0.0
+		stuck_time = 0.0
+		velocity = Vector3.ZERO
+
+func stun(seconds: float) -> void:
+	if not ai_enabled or brain.state == &"KILL":
+		return
+	stun_left = seconds
+	velocity = Vector3.ZERO
+	travel = 0.0
+	recognition = 0.0
+	heard = Vector3.INF
+	stuck_time = 0.0
+
+func _in_cone(player: Node3D) -> bool:
+	var offset := player.global_position - global_position
+	var cone := float(brain.rules.get("MONSTER_SIGHT_ANGLE_DEG", 90.0))
+	var sight := float(brain.rules.get("MONSTER_SIGHT_RANGE", 15.0))
+	# Sneaking reduces peripheral detection, but cannot break an active chase.
+	if player.get("is_crouching") and not player.get("flashlight_on") and brain.state != &"CHASE" and not brain.stalking:
+		sight = minf(sight, Tuning.SNEAK_SIGHT_RANGE)
+		cone = minf(cone, Tuning.SNEAK_SIGHT_ANGLE_DEG)
+	return offset.length() <= sight and -global_basis.z.dot(offset.normalized()) >= cos(deg_to_rad(cone * 0.5))
+
+func _sight_ray(to: Vector3) -> Dictionary:
+	var eye := global_position + Vector3.UP * (1.72 - 0.47 * motion.sitting)
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, to, 1 | 8))
+
+# Called before the player moves inside. Never infer a sighting from chase state or proximity.
+func observe_cover(spot: Node3D, player: CharacterBody3D) -> void:
+	witnessed = null
+	if ignore_player or not ai_enabled or stun_left > 0.0 or not _in_cone(player):
+		return
+	var camera := player.call("get_camera") as Camera3D
+	if _sight_ray(camera.global_position).is_empty():
+		witnessed = spot
 
 func _ready() -> void:
 	motion.bind($Model)
@@ -59,17 +139,19 @@ func _ready() -> void:
 	points = get_tree().get_nodes_in_group("patrol_point")
 
 func _hear(at: Vector3, radius: float) -> void:
-	if ai_enabled and not opening_door and radius > 0.0 and global_position.distance_to(at) <= radius:
+	if ignore_player:
+		return
+	if ai_enabled and stun_left <= 0.0 and not opening_door and radius > 0.0 and global_position.distance_to(at) <= radius:
 		heard = at
 
 func get_face_anchor() -> Node3D:
 	return $FaceAnchor
 
 func is_stalking() -> bool:
-	return brain.stalking
+	return stun_left <= 0.0 and brain.stalking
 
 func get_state() -> StringName:
-	return brain.state
+	return &"STUNNED" if stun_left > 0.0 else brain.state
 
 # A footfall around a corner can lead to a short flanking route. Work from that
 # single observation, never from the live position of a player behind cover.
@@ -107,22 +189,29 @@ func _perception(delta: float) -> Dictionary:
 		"arrived": nav_done}
 	heard = Vector3.INF
 	scan -= delta
-	if player == null or not player.get("is_alive"):
+	if ignore_player or player == null or not player.get("is_alive"):
 		return p
 	p.player = player.global_position
 	p.distance = global_position.distance_to(player.global_position)
 	p.hidden = player.get("is_hidden")
+	p.invulnerable = player.get("god_mode") == true
+	if not p.hidden:
+		witnessed = null
+	elif is_instance_valid(witnessed):
+		p.witnessed = true
+		var approach: Vector3 = witnessed.call("inspection_point")
+		p.approach = approach
+		var hit := _sight_ray(witnessed.global_position + Vector3.UP * 0.42)
+		p.can_inspect = global_position.distance_to(approach) < 0.68 and (hit.is_empty() or hit.collider == witnessed)
 	var camera := player.call("get_camera") as Camera3D
 	var direction := player.global_position - global_position
-	var cone := float(brain.rules.get("MONSTER_SIGHT_ANGLE_DEG", 90.0))
-	var in_view: bool = p.distance <= brain.rules.get("MONSTER_SIGHT_RANGE", 15.0) and -global_basis.z.dot(direction.normalized()) >= cos(deg_to_rad(cone * 0.5))
+	var in_view := _in_cone(player)
 	var lit: bool = scan <= 0.0 and player.get("flashlight_on") and p.distance <= brain.rules.get("MONSTER_FLASHLIGHT_RANGE", 25.0)
 	if scan <= 0.0:
 		scan = 0.2
 	if not p.hidden and (in_view or lit):
 		var head := camera.global_position if camera else player.global_position + Vector3.UP * 1.6
-		var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.72, head, 1 | 8)
-		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		if _sight_ray(head).is_empty():
 			p.sees = in_view
 			p.light = lit
 			if camera and absf(direction.y) < 1.35:
@@ -140,6 +229,8 @@ func _perception(delta: float) -> Dictionary:
 # Visit each marker before repeating a route. If the entrance was empty,
 # sweep downstairs first instead of going straight back up the same stairs.
 func _patrol_goal() -> Vector3:
+	if home and global_position.distance_to(home.global_position) > 0.65:
+		return home.global_position
 	if patrol_bag.is_empty():
 		patrol_bag.assign(points)
 		patrol_bag.shuffle()
@@ -175,6 +266,8 @@ func _try_door(dir: Vector3) -> void:
 			continue
 		if door.get("is_exit") or not door.has_method("interact"):
 			continue
+		if door in passing_doors and door.call("is_closing"):
+			continue
 		if absf(door.global_position.y - global_position.y) >= 1.2 and door not in touched:
 			continue
 		var flat_dist := Vector2(door.global_position.x - global_position.x, door.global_position.z - global_position.z).length()
@@ -182,8 +275,7 @@ func _try_door(dir: Vector3) -> void:
 			# Leaving a flat opens the door onto the landing, across the route to the stairs.
 			# Slip past the open panel instead of pressing into it forever.
 			if (door in touched or flat_dist < DOOR_REACH) and door not in passing_doors:
-				passing_doors.append(door)
-				add_collision_exception_with(door)
+				_begin_crossing(door)
 		else:
 			var ahead := (door.global_position - global_position).slide(Vector3.UP).dot(dir) > 0.0
 			if door in touched or (flat_dist < DOOR_OPEN_REACH and ahead):
@@ -192,23 +284,55 @@ func _try_door(dir: Vector3) -> void:
 				door.call("interact", self)
 				opening_door = false
 				if door not in passing_doors:
-					passing_doors.append(door)
-					add_collision_exception_with(door)
+					_begin_crossing(door)
 				break
+
+# The marker stays fixed while the panel swings around the hinge.
+func _door_offset(door: Node3D, point: Vector3) -> Vector3:
+	var marker := door.get_parent_node_3d()
+	var at := marker.to_local(point)
+	at.z -= door.position.z
+	return at
+
+func _begin_crossing(door: Node3D) -> void:
+	entry_sides[door] = signf(_door_offset(door, global_position).z)
+	passing_doors.append(door)
+	add_collision_exception_with(door)
 
 func _release_doors() -> void:
 	for door: Node3D in passing_doors.duplicate():
-		if is_instance_valid(door) and door.get("is_open") and door.global_position.distance_to(global_position) < DOOR_CLEARANCE:
+		if is_instance_valid(door) and door.call("is_closing"):
 			continue
+		if is_instance_valid(door) and door.get("is_open"):
+			var at := _door_offset(door, global_position)
+			if at.z * entry_sides[door] < -0.68 and absf(at.y) < 1.2:
+				var player := get_tree().get_first_node_in_group(&"player") as Node3D
+				if player:
+					var other := _door_offset(door, player.global_position)
+					if absf(other.z) < 0.56 and absf(other.x) < float(door.get("width")) * 0.5 + 0.4 and absf(other.y) < 1.2:
+						continue
+				opening_door = true
+				door.call("interact", self)
+				opening_door = false
+				continue
+			elif door.global_position.distance_to(global_position) < DOOR_CLEARANCE:
+				continue
+		entry_sides.erase(door)
 		passing_doors.erase(door)
 		if is_instance_valid(door):
 			remove_collision_exception_with(door)
 
 func _physics_process(delta: float) -> void:
+	motion.dazed = move_toward(motion.dazed, 1.0 if stun_left > 0.0 else 0.0, delta * 6.0)
+	motion.sitting = move_toward(motion.sitting, 1.0 if seated else 0.0, delta * 2.6)
+	motion.peek = smoothstep(0.0, 0.55, brain.inspection) if brain.state != &"KILL" else 0.0
 	motion.pose(delta, travel, brain.state == &"CHASE", brain.stalking, brain.state == &"KILL")
 	$FaceAnchor.global_position = motion.head.to_global(Vector3(0,0.105,-0.15))
 	travel = 0.0
 	if not ai_enabled or brain.state == &"KILL" or points.is_empty():
+		return
+	if stun_left > 0.0:
+		stun_left = maxf(0.0, stun_left - delta)
 		return
 	if NavigationServer3D.map_get_iteration_id(agent.get_navigation_map()) == 0:
 		return
@@ -218,8 +342,33 @@ func _physics_process(delta: float) -> void:
 			next_point = _patrol_goal()
 	var old := brain.state
 	var perception := _perception(delta)
+	var by_chair := home != null and global_position.distance_to(home.global_position) < 0.65
+	if by_chair:
+		perception.pause = 1.0
+		if seated and television.get("powered"):
+			brain.wait = 1.0
 	var was_stalking := brain.stalking
+	var inspecting := brain.inspection > 0.0
+	var waiting := brain.wait >= 0.0
 	var decision := brain.tick(delta, perception)
+	if brain.tracked_hiding and brain.state == &"SEARCH":
+		witnessed = null
+	if old == &"PATROL" and brain.state != old:
+		next_point = Vector3.INF
+	var was_seated := seated
+	seated = by_chair and brain.state == &"PATROL" and brain.wait >= 0.0
+	if television and was_seated != seated:
+		television.call("watch", seated)
+	if seated:
+		rotation.y = rotate_toward(rotation.y, home.rotation.y, delta * 4.5)
+		global_position = global_position.move_toward(home.global_position, delta * 1.2)
+	if not inspecting and brain.inspection > 0.0:
+		witnessed.call("inspect")
+		var audio := get_node_or_null("../Audio")
+		if audio:
+			audio.call("play_at", "timber", witnessed.global_position, 5.0, -6.0)
+	if not waiting and decision.looking:
+		scan_yaw = rotation.y
 	startle_cooldown = maxf(0.0, startle_cooldown - delta)
 	recognition = maxf(0.0, recognition - delta)
 	if brain.state == &"KILL":
@@ -229,13 +378,7 @@ func _physics_process(delta: float) -> void:
 		if facing.length_squared() > 0.001:
 			rotation.y = atan2(-facing.x, -facing.z)
 		if perception.hidden:
-			# Clear the inner panels for the death camera without moving the player.
-			for spot: Node3D in get_tree().get_nodes_in_group(&"hide_spot"):
-				if spot.has_method(&"get_hide_transform") and spot.has_method(&"set_occupied"):
-					var hiding_place: Transform3D = spot.call(&"get_hide_transform")
-					if hiding_place.origin.is_equal_approx(perception.player):
-						spot.call(&"set_occupied", false)
-						break
+			witnessed.call("set_occupied", false)
 		get_tree().get_first_node_in_group("player").call("play_death", self)
 		return
 	if brain.state == &"CHASE" and old != brain.state:
@@ -260,9 +403,12 @@ func _physics_process(delta: float) -> void:
 			var heading := atan2(-dir.x, -dir.z)
 			rotation.y = rotate_toward(rotation.y, heading, delta * (10.0 if brain.state == &"CHASE" else 4.5))
 			motion.look = clampf(angle_difference(rotation.y, heading), -0.72, 0.72)
+	elif brain.inspection > 0.0:
+		var offset: Vector3 = perception.player - global_position
+		rotation.y = rotate_toward(rotation.y, atan2(-offset.x, -offset.z), delta * 9.0)
 	elif decision.looking:
-		rotate_y(delta * 1.85)
-	if recognition > 0.0:
+		rotation.y = rotate_toward(rotation.y, scan_yaw + 0.62 * sin(brain.wait * 2.5), delta * 1.5)
+	if recognition > 0.0 or (by_chair and motion.sitting > 0.15):
 		dir = Vector3.ZERO
 	velocity = dir * float(decision.speed)
 	velocity.y = -0.3 if is_on_floor() else -3.5

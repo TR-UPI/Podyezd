@@ -32,6 +32,12 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.physical_keycode == KEY_Q and event.pressed and not event.echo:
+		var tv := _target()
+		if _can_act() and not _player.get("is_hidden") and tv and tv.has_method("power_off"):
+			tv.call("power_off")
+			get_viewport().set_input_as_handled()
+		return
 	if not event.is_action_pressed(&"interact") or not _can_act():
 		return
 	if _player.get("is_hidden"):
@@ -44,7 +50,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _can_act() -> bool:
-	return _player.get("is_alive") and not Game.input_locked
+	return _player.get("is_alive") and not _player.get("noclip") and not Game.input_locked
 
 
 func _target() -> Node:

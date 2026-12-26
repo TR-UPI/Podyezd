@@ -15,6 +15,9 @@ var look := 0.0
 var jaw: Node3D
 var caught_time := 0.0
 var reach := 1.0
+var sitting := 0.0
+var peek := 0.0
+var dazed := 0.0
 var face_material := ShaderMaterial.new()
 
 func bind(model: Node3D) -> void:
@@ -58,6 +61,12 @@ func pose(delta: float, travel: float, running: bool, stalking: bool, caught: bo
 	var fixed := Vector3(-0.035 + lunge * 0.61 + twitch * 0.13, 0.1 * swing, -spine.rotation.z - 0.055 - 0.21 * snap + twitch * 0.18)
 	head.rotation = idle.lerp(fixed, attack)
 	head.rotation.y += look
+	pelvis.position.y -= 0.47 * sitting + 0.12 * peek
+	spine.rotation.x -= 0.16 * sitting + 0.32 * peek
+	head.rotation.x += 0.19 * sitting + 0.23 * peek
+	spine.rotation.x -= 0.45 * dazed
+	head.rotation.z += 0.28 * dazed
+	head.rotation.x -= 0.32 * dazed
 	look = move_toward(look, 0.0, delta * 3.0)
 	if jaw:
 		jaw.rotation.x = -0.014 * (1.0 + breath) - 0.024 * attack - 0.41 * snap + twitch * 0.09
@@ -66,10 +75,15 @@ func pose(delta: float, travel: float, running: bool, stalking: bool, caught: bo
 		var side := -1.0 if i == 0 else 1.0
 		var knee := move * (0.21+0.68*attack) * maxf(0.0,-side*cos(phase))
 		var thigh := swing*side*(0.40+0.22*attack)+knee*0.5+0.11*creep
+		thigh = lerpf(thigh, 1.53, sitting)
 		legs[i].rotation.x = thigh
 		var shin := legs[i].get_child(0) as Node3D
-		shin.rotation.x = -knee-0.19*creep
+		shin.rotation.x = lerpf(-knee-0.19*creep, -1.53, sitting)
 		shin.get_child(0).rotation.x = -thigh-shin.rotation.x+0.3*knee
 		arms[i].rotation = Vector3(0.11-swing*side*(0.27-0.21*attack)+attack*0.12+lunge*3.0,
 			0.06*side,side*(0.028+attack*0.12))
 		arms[i].get_child(0).rotation.x = 0.06+0.21*attack+0.04*breath
+		arms[i].rotation.x += 0.62 * sitting + 1.34 * peek
+		arms[i].get_child(0).rotation.x += 0.88 * sitting
+		arms[i].rotation.x = lerpf(arms[i].rotation.x, 1.12, dazed)
+		arms[i].get_child(0).rotation.x = lerpf(arms[i].get_child(0).rotation.x, 1.86, dazed)

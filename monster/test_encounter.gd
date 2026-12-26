@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --fixed-fps 60 -s res://monster/test_encounter.gd
-## Start with the real hidden yard actor, without injecting sightings or sounds.
+## A normal entrance leaves him watching TV. A smashed bottle draws him downstairs.
 var failures := 0
 
 func _initialize() -> void:
@@ -42,10 +42,14 @@ func encounter(route: String) -> void:
 	var found := false
 	var visited_entry := false
 	var start := tenant.position
-	for i in 1800:
+	for i in 120:
+		await physics_frame
+	check(tenant.get("seated") and tenant.position.distance_to(Vector3(10.65,6,-0.72)) < 0.1, "Not at home")
+	root.get_node("Noise").call("emit", player.position, Tuning.NOISE_BOTTLE)
+	for i in 2700:
 		await physics_frame
 		if i == 2:
-			check(tenant.call("get_state") == &"INVESTIGATE", "The tenant did not hear the entrance")
+			check(tenant.call("get_state") == &"INVESTIGATE", "The tenant did not hear the bottle")
 		check(tenant.position.distance_to(start) < 0.22, "Discontinuous movement")
 		start = tenant.position
 		if not waypoints.is_empty():
@@ -56,11 +60,13 @@ func encounter(route: String) -> void:
 			player.velocity = flat.normalized() * 2.6 + Vector3.DOWN
 			player.move_and_slide()
 		if tenant.position.y < 0.15 and tenant.position.z > 1.5:
+			if not visited_entry and route == "down":
+				root.get_node("Noise").call("emit", player.position, Tuning.NOISE_SPRINT)
 			visited_entry = true
 		if route == "hidden":
 			if tenant.call("get_state") == &"CHASE":
 				break
-			found = visited_entry and tenant.position.y < -2.8
+			found = visited_entry and tenant.get("seated")
 		else:
 			found = tenant.call("get_state") == &"CHASE" and tenant.position.distance_to(player.position) < 4.5
 		if found:

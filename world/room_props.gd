@@ -75,6 +75,8 @@ func _flat_12(flat: Node3D) -> void:
 	_place(flat, CLOCK, Vector3(8.256, 1.95, -0.7), PI / 2)
 
 func _flat_16(flat: Node3D) -> void:
+	# UnderBed takes over collision after navigation baking.
+	flat.get_node("Bed").use_collision = false
 	_replace(flat, ["Bed", "Mattress", "Pillow", "Sideboard", "TVStand"])
 	_place(flat, TRIM_16, Vector3.ZERO)
 	_paper_entrance(flat)

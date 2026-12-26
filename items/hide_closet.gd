@@ -10,6 +10,8 @@ const STAND_Z: float = 0.12     # player's feet, local Z (towards the doors, kee
 const WOOD: Color = Color(0.16, 0.1, 0.06)
 
 var _inside: Node3D
+var _leaves: Array[Node3D] = []
+var _opening: Tween
 
 
 func _ready() -> void:
@@ -33,7 +35,22 @@ func get_hide_transform() -> Transform3D:
 
 ## Shows the inner walls only while someone is inside; from outside they would just z-fight.
 func set_occupied(occupied: bool) -> void:
+	if _opening:
+		_opening.kill()
+	for leaf in _leaves:
+		leaf.rotation.y = 0.0
 	_inside.visible = occupied
+	$Mesh.visible = not occupied
+
+
+func inspection_point() -> Vector3:
+	return to_global(Vector3(0, 0, 1.02))
+
+
+func inspect() -> void:
+	_opening = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD)
+	for leaf in _leaves:
+		_opening.tween_property(leaf, "rotation:y", signf(leaf.position.x) * 1.3, 0.55)
 
 
 ## The outer box is back-face culled, so from inside it is invisible: add thin inner panels.
@@ -53,7 +70,11 @@ func _build_inside() -> Node3D:
 	_panel(root, material, Vector3(inner.x, PANEL, inner.z), Vector3(0.0, SIZE.y - INSET, 0.0))
 	var leaf: float = (inner.x - SLIT) * 0.5
 	for side: float in [-1.0, 1.0]:
-		_panel(root, material, Vector3(leaf, inner.y, PANEL), Vector3(side * (SLIT + leaf) * 0.5, mid_y, front_z))
+		var hinge := Node3D.new()
+		hinge.position = Vector3(side * side_x, mid_y, front_z)
+		root.add_child(hinge)
+		_leaves.append(hinge)
+		_panel(hinge, material, Vector3(leaf, inner.y, PANEL), Vector3(-side * leaf * 0.5, 0, 0))
 	return root
 
 

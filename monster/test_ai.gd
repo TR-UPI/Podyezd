@@ -32,9 +32,17 @@ func run() -> void:
 	brain.tick(0.1,p)
 	p.sees = false
 	p.hidden = true
-	check(brain.tick(0.1,p).state == &"CHASE", "closet")
+	check(brain.tick(0.5,p).state == &"SEARCH" and not brain.tracked_hiding, "Unseen entry")
+	p.witnessed = true
+	p.approach = Vector3.RIGHT
+	p.can_inspect = false
+	check(brain.tick(0.1,p).target == p.approach, "Approach the witnessed doors")
 	p.distance = 1.1
-	check(brain.tick(0.1,p).state == &"KILL", "kill")
+	check(brain.tick(1.0,p).state == &"CHASE", "No kill through a wall")
+	p.can_inspect = true
+	check(brain.tick(0.4,p).speed == 0.0, "Stop to inspect")
+	check(brain.tick(0.5,p).state == &"KILL", "kill")
+	p.witnessed = false
 	var stalk := Brain.new()
 	p.merge({"player": Vector3.FORWARD * 7, "sees": true, "behind": true, "distance": 7.0,
 		"hidden": false, "arrived": false}, true)

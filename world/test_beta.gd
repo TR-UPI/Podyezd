@@ -31,10 +31,8 @@ func visit(slot: String, at: Vector3) -> void:
 		tenant.set("ai_enabled", false)
 		print(slot, " to ", target, " reached ", tenant.position)
 		check(tenant.position.distance_to(target) < 0.7, slot + " route blocked")
-		check(door.get("is_open"), slot + " failed to open")
-		if door.get("is_open"):
-			door.call("interact", actor)
-			await frames(36)
+		check(not door.get("is_open"), slot + " left open")
+		await frames(36)
 
 func run() -> void:
 	var main := (load("res://main.tscn") as PackedScene).instantiate()

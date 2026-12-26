@@ -34,6 +34,8 @@ func begin() -> void:
 	check(paused and game.get("input_locked"), "Run active before selection")
 	panel.find_child(["Easy","Medium","Hard"][choice], true, false).emit_signal("pressed")
 	check(not paused, "Difficulty selection did not start the run")
+	check(not current_scene.has_node("Overlays/DevConsole"), "Console should be opt-in")
+	check(game.get("lives") == [3, 3, 1][choice], "Wrong starting lives")
 	view = current_scene.get_node("World/SubViewport")
 	actor = view.get_node("Player")
 	tenant = view.get_node("Monster")
@@ -109,10 +111,8 @@ func check_door_route() -> void:
 		tenant.set("ai_enabled", false)
 		print("Door route to ", x, " reached ", tenant.position)
 		check(absf(tenant.position.x - x) < 0.9, "Tenant stuck at door")
-		check(door.get("is_open"), "Tenant crossed closed door")
-		if door.get("is_open"):
-			door.call("interact", actor)
-			await frames(35)
+		check(not door.get("is_open"), "Tenant left door open")
+		await frames(35)
 	check(not item("ExitDoor").get("is_open"), "Tenant unlocked exit")
 
 func check_closet_capture(slot: String, offset: Vector3) -> void:
@@ -131,17 +131,56 @@ func check_closet_capture(slot: String, offset: Vector3) -> void:
 	check(tenant.call("get_state") == &"CHASE", "No chase at " + slot)
 	closet.call("interact", actor)
 	check(closet.get_node("Inside").visible, "Missing closet interior")
-	await frames(85)
+	await frames(145)
 	print(slot, " capture ", tenant.call("get_state"), " at ", tenant.position)
 	check(not actor.get("is_alive"), "Tenant lost witnessed hiding spot " + slot)
 	check(not closet.get_node("Inside").visible, "Closet doors block death camera")
 	await frames(360)
+
+func check_cover() -> void:
+	var bed := level.get_node("NavigationRegion3D/Interior/Flat16/UnderBed") as Node3D
+	var camera := actor.call("get_camera") as Camera3D
+	var ray := camera.get_node("InteractRay") as RayCast3D
+	var feet := Vector3(9.3, 9.01, 2.35)
+	actor.position = feet
+	camera.look_at(bed.get_node("Shape").global_position)
+	ray.force_raycast_update()
+	check(ray.get_collider() == bed, "Bed interaction blocked")
+	bed.call("interact", actor)
+	check(actor.get("is_hidden") and camera.position.y < 0.2, "Bed camera")
+	actor.call("leave_hiding")
+	check(actor.position.is_equal_approx(feet) and camera.position.y > 1.4, "Bed exit")
+	var closet := item("ClosetFlat")
+	actor.position = closet.to_global(Vector3(0, 0.01, 1.15))
+	tenant.position = closet.to_global(Vector3(0, 0.01, 3.1))
+	tenant.look_at(actor.position)
+	actor.look_at(tenant.position)
+	camera.rotation = Vector3.ZERO
+	tenant.set("ai_enabled", true)
+	await frames(4)
+	check(tenant.call("get_state") == &"CHASE", "Expected pursuit")
+	tenant.rotate_y(PI)
+	closet.call("interact", actor)
+	await frames(300)
+	check(actor.get("is_alive") and not tenant.get("brain").tracked_hiding, "Spotted behind his back")
+	check(tenant.position.distance_to(closet.global_position) > 2.2, "Camping near closet")
+	actor.call("leave_hiding")
+	actor.position = feet
+	tenant.position = Vector3(8.0, 9.01, 2.35)
+	tenant.look_at(feet)
+	bed.call("interact", actor)
+	await frames(110)
+	check(not actor.get("is_alive"), "Ignored witnessed bed entry")
+	await frames(ceili((Tuning.SCARE_DURATION + Tuning.SCARE_FADE_DURATION) * 60) + 5)
+	check(actor.get("is_alive") and not actor.get("is_hidden") and camera.position.y > 1.4, "Still under bed on respawn")
+	tenant.set("ai_enabled", false)
 
 func run() -> void:
 	game = root.get_node("Game")
 	game.connect("player_escaped",func() -> void: wins += 1)
 	game.connect("player_died",func() -> void: deaths += 1)
 	await begin()
+	await check_cover()
 	var pause := current_scene.get_node("Overlays/Pause")
 	pause.call("open")
 	check(paused, "Pause did not stop the tree")
@@ -214,6 +253,18 @@ func run() -> void:
 	check(current_scene.scene_file_path == "res://ui/main_menu.tscn","Win did not return to menu")
 	await begin()
 	game.set("power_on",true)
+	var saved_code: String = game.get("door_code")
+	game.call("add_item", &"bottle")
+	for remaining in [2, 1]:
+		await use_item("Intercom",Vector3(-1.1,0.01,2.3))
+		tenant.position = actor.position + Vector3.FORWARD
+		tenant.rotation.y = PI
+		tenant.set("ai_enabled", true)
+		await frames(190)
+		check(actor.get("is_alive") and game.get("lives") == remaining, "Respawn failed")
+		check(game.get("door_code") == saved_code and game.get("power_on") and game.call("has_item", &"bottle"), "Lost progress")
+		check(not game.get("input_locked") and tenant.get("seated") and not view.get_node("Audio").get("finished_run"), "Incomplete respawn")
+		tenant.set("ai_enabled", false)
 	await use_item("Intercom",Vector3(-1.1,0.01,2.3))
 	pad = get_first_node_in_group("keypad")
 	tenant.position = actor.position + Vector3.FORWARD
@@ -224,7 +275,7 @@ func run() -> void:
 	await frames(365)
 	check(deaths == 1 and wins == 1 and current_scene.scene_file_path == "res://ui/main_menu.tscn","Death or return to menu")
 	await begin()
-	check(game.get("deaths") == 1 and not item("ExitDoor").get("is_open"),"Restart state")
+	check(game.get("deaths") == 4 and not item("ExitDoor").get("is_open"),"Restart state")
 	await check_closet_capture("ClosetFlat", Vector3(0,0.01,3.1))
 	await begin()
 	await check_closet_capture("ServiceLocker", Vector3(1.0,0.01,2.35))

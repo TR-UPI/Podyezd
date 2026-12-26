@@ -75,18 +75,20 @@ func _install_tv(tv: Node3D) -> void:
 	var screen := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.75,0.54)
-	tube = ShaderMaterial.new()
-	tube.shader = preload("res://world/crt.gdshader")
-	quad.material = tube
+	var crt := ShaderMaterial.new()
+	crt.shader = preload("res://world/crt.gdshader")
+	quad.material = crt
 	screen.mesh = quad
 	screen.position = Vector3(-0.1,0,0.37)
 	tv.add_child(screen)
-	glow = OmniLight3D.new()
-	glow.light_color = Color(0.44, 0.67, 1.0)
-	glow.light_energy = 0.0
-	glow.omni_range = 4.3
-	glow.position = Vector3(-0.1,0,0.69)
-	tv.add_child(glow)
+	var spill := OmniLight3D.new()
+	spill.light_color = Color(0.44, 0.67, 1.0)
+	spill.light_energy = 0.0
+	spill.omni_range = 4.3
+	spill.position = Vector3(-0.1,0,0.69)
+	tv.add_child(spill)
+	tube = crt
+	glow = spill
 
 func _room_events(delta: float) -> void:
 	var audio := get_node_or_null("../../Audio")

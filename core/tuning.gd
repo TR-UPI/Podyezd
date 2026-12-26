@@ -50,10 +50,12 @@ const NOISE_STEP: float = 3.0
 const NOISE_SPRINT: float = 10.0
 const NOISE_CROUCH: float = 0.0
 const NOISE_DOOR: float = 10.0
+const NOISE_KNOCK: float = 6.5
 const NOISE_BOTTLE: float = 14.0
 
 # --- Bottle (m/s, m, s) ---
 const BOTTLE_THROW_SPEED: float = 8.0
+const BOTTLE_STUN_TIME: float = 2.5
 const BOTTLE_SPAWN_AHEAD: float = 0.4       # in front of the camera, so it does not start inside the player
 const BOTTLE_LIFETIME: float = 10.0         # removed if it never hits anything
 
@@ -67,6 +69,8 @@ const MONSTER_INVESTIGATE_SPEED: float = 2.5
 const MONSTER_CHASE_SPEED: float = 4.8
 const MONSTER_SIGHT_RANGE: float = 15.0
 const MONSTER_SIGHT_ANGLE_DEG: float = 90.0
+const SNEAK_SIGHT_RANGE: float = 4.0
+const SNEAK_SIGHT_ANGLE_DEG: float = 60.0
 const MONSTER_FLASHLIGHT_RANGE: float = 25.0
 const MONSTER_KILL_DISTANCE: float = 1.2
 const MONSTER_CLOSET_DISTANCE: float = 4.0

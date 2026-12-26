@@ -12,6 +12,8 @@ signal stamina_changed(value: float)
 signal light_changed(fraction: float, lit: bool)
 ## The death scare has started (Game.player_died follows after the fade).
 signal died
+signal revived
+signal entering_cover(spot: Node3D, player: CharacterBody3D)
 ## A bottle left the inventory and is flying (I5). For the HUD's bottle count.
 signal bottle_thrown
 
@@ -33,6 +35,9 @@ var current_prompt: StringName:
 var stamina: Stamina = Stamina.new()
 var is_sprinting: bool = false
 var is_crouching: bool = false
+var god_mode := false
+var noclip := false
+var _flight_origin: Transform3D
 
 var _crouch: float = 0.0  # 0 = standing, 1 = fully crouched
 var _bob_phase: float = 0.0  # advances PI per step
@@ -40,6 +45,7 @@ var _bob_amount: float = 0.0  # current amplitude, eases to the target
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _hide_return: Transform3D
 var _hide_spot: Node3D
+var _eye_return: Transform3D
 
 @onready var _camera: Camera3D = $Camera
 @onready var _interactor: Interactor = $Camera/InteractRay
@@ -59,9 +65,49 @@ func get_camera() -> Camera3D:
 	return _camera
 
 
-func hide_in(closet: Node3D) -> void:
-	if is_hidden:
+func set_flight(enabled: bool, restore := false) -> bool:
+	if enabled == noclip:
+		return true
+	if enabled:
+		leave_hiding()
+		_flight_origin = global_transform
+	elif restore:
+		global_transform = _flight_origin
+	else:
+		# Refuse to solidify in a wall or beyond the playable floor.
+		var space := get_world_3d().direct_space_state
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = _capsule
+		query.transform = _shape.global_transform.translated(Vector3.UP * 0.015)
+		query.collision_mask = collision_mask
+		query.exclude = [get_rid()]
+		var floor_ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.05, global_position + Vector3.DOWN * 80.0, 1)
+		if not space.intersect_shape(query, 1).is_empty() or space.intersect_ray(floor_ray).is_empty():
+			return false
+	noclip = enabled
+	_shape.disabled = enabled
+	velocity = Vector3.ZERO
+	is_sprinting = false
+	_bob_amount = 0.0
+	reset_physics_interpolation()
+	return true
+
+
+func _fly(delta: float) -> void:
+	if Game.input_locked:
 		return
+	var stick := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	var direction := _camera.global_basis * Vector3(stick.x, 0, stick.y)
+	direction.y += float(Input.is_key_pressed(KEY_SPACE)) - Input.get_action_strength(&"crouch")
+	var speed := 15.0 if Input.is_action_pressed(&"sprint") else 5.0
+	global_position += direction.limit_length() * speed * delta
+
+
+func hide_in(closet: Node3D) -> void:
+	if is_hidden or not is_alive or noclip:
+		return
+	entering_cover.emit(closet, self)
+	_eye_return = _camera.transform
 	_hide_return = global_transform
 	_hide_spot = closet
 	is_hidden = true
@@ -71,6 +117,8 @@ func hide_in(closet: Node3D) -> void:
 	if closet.has_method(&"get_hide_transform"):
 		global_transform = closet.call(&"get_hide_transform")
 		_camera.rotation.x = 0.0
+		if closet.has_method("eye_height"):
+			_camera.position = Vector3.UP * float(closet.call("eye_height"))
 	else:
 		global_position = closet.global_position
 	if closet.has_method(&"set_occupied"):
@@ -86,27 +134,48 @@ func leave_hiding() -> void:
 		_hide_spot.call(&"set_occupied", false)
 	_hide_spot = null
 	global_transform = _hide_return
+	_camera.transform = _eye_return
 	_shape.disabled = false
 	reset_physics_interpolation()
 
 
 ## Death scare, then Game.player_died. Works with any Node3D; get_face_anchor() is optional.
 func play_death(monster: Node3D) -> void:
-	if not is_alive:
+	if not is_alive or god_mode:
 		return
 	is_alive = false
 	Game.input_locked = true
 	velocity = Vector3.ZERO
+	Game.lives = maxi(0, Game.lives - 1)
 	died.emit()
 	Game.deaths += 1
 	var death := PlayerDeath.new()
 	add_child(death)
-	death.finished.connect(_on_death_finished)
+	death.finished.connect(_on_death_finished.bind(death))
 	death.start(_camera, monster)
 
 
-func _on_death_finished() -> void:
-	Game.player_died.emit()
+func _on_death_finished(death: PlayerDeath) -> void:
+	if Game.lives == 0:
+		Game.player_died.emit()
+		return
+	leave_hiding()
+	set_flight(false, true)
+	var entry := get_tree().get_first_node_in_group(&"interior_entry") as Node3D
+	global_transform = entry.global_transform
+	_camera.transform = Transform3D(Basis.IDENTITY, Vector3.UP * (Tuning.STAND_HEIGHT - Tuning.EYE_BELOW_TOP))
+	_camera.fov = Tuning.CAMERA_FOV
+	_crouch = 0.0
+	_bob_amount = 0.0
+	_update_crouch(0.0, false)
+	is_sprinting = false
+	stamina = Stamina.new()
+	stamina_changed.emit(stamina.value)
+	is_alive = true
+	Game.input_locked = false
+	reset_physics_interpolation()
+	revived.emit()
+	death.queue_free()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -147,6 +216,9 @@ func throw_bottle() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if not is_alive:
+		return
+	if noclip:
+		_fly(delta)
 		return
 	if is_hidden:
 		var hidden_before: float = stamina.value

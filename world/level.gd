@@ -76,7 +76,7 @@ func _on_entered() -> void:
 	var monster := get_node_or_null("../Monster") as Node3D
 	if monster:
 		monster.show()
-		monster.set("ai_enabled", true)
+		monster.call("return_home")
 	# Wake the tenant before reporting the entry noise. The yard itself is disabled
 	# after the transition, so use the interior hinge as the sound origin.
 	var noise := get_node_or_null("/root/Noise")

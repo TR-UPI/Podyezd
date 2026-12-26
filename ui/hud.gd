@@ -21,6 +21,9 @@ const DOT_ACTIVE: Color = Color(1, 1, 1, 0.9)
 @onready var _stamina_bar: ProgressBar = %StaminaBar
 @onready var _bottles: Label = %Bottles
 
+var _lives := Label.new()
+var _reply := Label.new()
+var _speaking_flat := 0
 var _player: Node = null
 var _prompt_key: StringName = &""
 var _objective_key: StringName = &""
@@ -30,6 +33,24 @@ var _stamina_tween: Tween
 
 
 func _ready() -> void:
+	add_to_group(&"resident_subtitles")
+	add_child(_reply)
+	_reply.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_reply.offset_left = 28
+	_reply.offset_right = -28
+	_reply.offset_top = -192
+	_reply.offset_bottom = -108
+	_reply.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reply.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_reply.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reply.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reply.add_theme_font_size_override("font_size", 15)
+	_reply.modulate = Color("efdfbf")
+	_reply.hide()
+	_lives.position = Vector2(32, 62)
+	_lives.add_theme_font_size_override("font_size", 15)
+	add_child(_lives)
+	Game.lives_changed.connect(_show_lives)
 	_light_fill = (_light_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).duplicate()
 	_light_bar.add_theme_stylebox_override(&"fill", _light_fill)
 	_stamina_box.modulate.a = 0.0
@@ -52,6 +73,7 @@ func _process(_delta: float) -> void:
 	player.connect(&"stamina_changed", _show_stamina)
 	player.connect(&"light_changed", _show_light)
 	player.connect(&"died", hide)
+	player.connect(&"revived", show)
 	player.connect(&"bottle_thrown", _show_bottles)
 	_show_prompt(player.get(&"current_prompt"))
 	var light: Node = player.get_node_or_null(^"Camera/Flashlight")
@@ -72,6 +94,18 @@ func _fit_picture() -> void:
 	grow_vertical = Control.GROW_DIRECTION_END
 	size = picture.floor()
 	position = ((screen - picture) * 0.5).floor()
+
+
+func show_reply(flat: int, words: String, child := false) -> void:
+	_speaking_flat = flat
+	var label := Strings.t(&"flat_child_reply" if child else &"flat_reply")
+	_reply.text = (label % flat) + "  —  " + words
+	_reply.show()
+
+
+func clear_reply(flat: int) -> void:
+	if _speaking_flat == flat:
+		_reply.hide()
 
 
 func _show_objective(key: StringName) -> void:
@@ -115,7 +149,13 @@ func _show_bottles() -> void:
 	_bottles.text = "%s x%d" % [Strings.t(&"hud_bottle"), count]
 
 
+func _show_lives(count: int) -> void:
+	_lives.text = "%s  %d" % [Strings.t(&"hud_lives"), count]
+	_lives.modulate = Color(1, 0.52, 0.4) if count == 1 else Color.WHITE
+
+
 func _refresh_texts() -> void:
+	_show_lives(Game.lives)
 	_show_objective(_objective_key)
 	_show_prompt(_prompt_key)
 	_light_label.text = Strings.t(&"hud_light")
